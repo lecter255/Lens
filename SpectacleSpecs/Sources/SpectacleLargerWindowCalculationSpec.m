@@ -2,7 +2,7 @@
 
 #import "Spectacle-Swift.h"
 #import "SpectacleTestHelpers.h"
-#import "SpectacleWindowPositionCalculator.h"
+#import "SpectacleWindowAction.h"
 
 @interface SpectacleLargerWindowCalculationTests : XCTestCase
 @end

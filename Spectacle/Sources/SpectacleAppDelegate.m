@@ -2,19 +2,15 @@
 
 #import "Spectacle-Swift.h"
 
-#import "SpectacleAccessibilityElement.h"
 #import "SpectacleDefaultShortcutHelpers.h"
 #import "SpectacleMigratingShortcutStorage.h"
 #import "SpectaclePreferencesController.h"
-#import "SpectacleScreenDetector.h"
 #import "SpectacleShortcut.h"
 #import "SpectacleShortcutJSONStorage.h"
 #import "SpectacleShortcutManager.h"
 #import "SpectacleShortcutTranslations.h"
 #import "SpectacleShortcutUserDefaultsStorage.h"
 #import "SpectacleUtilities.h"
-#import "SpectacleWindowPositionCalculator.h"
-#import "SpectacleWindowPositionManager.h"
 
 static BOOL SpectacleIsRunningUnitTests(void)
 {
@@ -120,14 +116,8 @@ static BOOL SpectacleIsRunningUnitTests(void)
   _shortcutStorage = [[SpectacleMigratingShortcutStorage alloc] initWithShortcutStorage:[SpectacleShortcutUserDefaultsStorage new]
                                                                    migrationDestination:[SpectacleShortcutJSONStorage new]];
   _shortcutManager = [[SpectacleShortcutManager alloc] initWithShortcutStorage:_shortcutStorage];
-  // A script error is a bug in Spectacle, not something the user can act on, so log it (visible in
-  // Console.app) rather than interrupting them with a modal alert. The action itself fails with the
-  // usual beep because the calculator returns no result.
-  SpectacleWindowPositionCalculator *windowPositionCalculator = [[SpectacleWindowPositionCalculator alloc] initWithErrorHandler:^(NSString *errorMessage) {
-    NSLog(@"Spectacle: window position calculation failed: %@", errorMessage);
-  }];
   _windowPositionManager = [[SpectacleWindowPositionManager alloc] initWithScreenDetector:[SpectacleScreenDetector new]
-                                                                 windowPositionCalculator:windowPositionCalculator
+                                                                 windowPositionCalculator:[SpectacleWindowPositionCalculator new]
                                                                           sharedWorkspace:[NSWorkspace sharedWorkspace]];
   _windowPositionManager.showsSnapHUD = YES;
   [self addDisplaySettingsMenuItems];

@@ -1,7 +1,6 @@
 #import "SpectaclePreferencesController.h"
 
 #import "Spectacle-Swift.h"
-#import "SpectacleAccessibilityElement.h"
 #import "SpectacleDefaultShortcutHelpers.h"
 #import "SpectacleLoginItemHelper.h"
 #import "SpectacleRegisteredShortcutValidator.h"
@@ -11,7 +10,6 @@
 #import "SpectacleShortcutStorage.h"
 #import "SpectacleShortcutValidation.h"
 #import "SpectacleUtilities.h"
-#import "SpectacleWindowPositionManager.h"
 
 @interface SpectaclePreferencesController () <SpectacleSettingsDataSource>
 @end
