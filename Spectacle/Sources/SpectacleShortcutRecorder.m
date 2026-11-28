@@ -2,10 +2,8 @@
 
 #import <Carbon/Carbon.h>
 
-#import "SpectacleShortcut.h"
-#import "SpectacleShortcutRecorder.h"
+#import "Spectacle-Swift.h"
 #import "SpectacleShortcutRecorderDelegate.h"
-#import "SpectacleShortcutTranslations.h"
 #import "SpectacleShortcutValidation.h"
 
 static const NSTrackingAreaOptions kTrackingAreaOptions = (NSTrackingMouseEnteredAndExited
@@ -300,7 +298,7 @@ static const NSEventModifierFlags kCocoaModifierFlagsMask = (NSEventModifierFlag
   }
   NSEventModifierFlags modifierFlags = [NSEvent modifierFlags] & kCocoaModifierFlagsMask;
   if (_isRecording && modifierFlags) {
-    label = SpectacleTranslateModifiers(modifierFlags);
+    label = [SpectacleShortcutTranslations translateModifiers:modifierFlags];
   }
   [self _drawString:label inRect:rect];
 }

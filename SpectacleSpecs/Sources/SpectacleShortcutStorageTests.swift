@@ -51,7 +51,7 @@ final class SpectacleShortcutStorageTests: XCTestCase {
   func testDefaultShortcutsRunTheGivenAction() {
     var triggered: [String] = []
     let shortcuts = SpectacleDefaultShortcuts.shortcuts(action: { shortcut in
-      triggered.append(shortcut?.shortcutName ?? "")
+      triggered.append(shortcut.shortcutName ?? "")
     })
 
     shortcuts.first?.triggerShortcutAction()
@@ -70,7 +70,7 @@ final class SpectacleShortcutStorageTests: XCTestCase {
 
   func testJSONStorageRoundTripsShortcuts() {
     let storage = jsonStorage()
-    let cleared = SpectacleShortcut(shortcutName: "MoveToCenter", shortcutKeyBinding: nil, shortcutAction: nil)!
+    let cleared = SpectacleShortcut(shortcutName: "MoveToCenter", shortcutKeyBinding: nil, shortcutAction: nil)
     let shortcuts = [cleared] + SpectacleDefaultShortcuts.shortcuts(action: nil).dropFirst()
 
     storage.storeShortcuts(shortcuts)

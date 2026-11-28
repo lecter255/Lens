@@ -3,9 +3,7 @@
 #import "Spectacle-Swift.h"
 
 #import "SpectaclePreferencesController.h"
-#import "SpectacleShortcut.h"
 #import "SpectacleShortcutManager.h"
-#import "SpectacleShortcutTranslations.h"
 #import "SpectacleUtilities.h"
 
 static BOOL SpectacleIsRunningUnitTests(void)
@@ -168,7 +166,7 @@ static BOOL SpectacleIsRunningUnitTests(void)
     if (shortcut.isClearedShortcut || shortcut.shortcutKeyCode != event.keyCode) {
       continue;
     }
-    NSUInteger shortcutModifiers = SpectacleConvertModifiersToCocoaIfNecessary(shortcut.shortcutModifiers) & relevantModifiers;
+    NSUInteger shortcutModifiers = [SpectacleShortcutTranslations convertModifiersToCocoaIfNecessary:shortcut.shortcutModifiers] & relevantModifiers;
     if (shortcutModifiers == eventModifiers) {
       return shortcut.shortcutName;
     }
@@ -393,7 +391,7 @@ static BOOL SpectacleIsRunningUnitTests(void)
 
 - (void)manageShortcuts
 {
-  SpectacleShortcutAction action = ^(SpectacleShortcut *shortcut) {
+  void (^action)(SpectacleShortcut *) = ^(SpectacleShortcut *shortcut) {
     [self->_windowPositionManager moveFrontmostWindowElement:[SpectacleAccessibilityElement frontmostWindowElement]
                                                       action:shortcut.windowAction];
   };
@@ -533,8 +531,8 @@ static BOOL SpectacleIsRunningUnitTests(void)
     NSMenuItem *shortcutMenuItem = _shortcutMenuItems[shortcutName];
     SpectacleShortcut *shortcut = [_shortcutManager shortcutForShortcutName:shortcutName];
     if (shortcut) {
-      shortcutMenuItem.keyEquivalent = [SpectacleTranslateKeyCode(shortcut.shortcutKeyCode) lowercaseString];
-      shortcutMenuItem.keyEquivalentModifierMask = SpectacleConvertModifiersToCocoaIfNecessary(shortcut.shortcutModifiers);
+      shortcutMenuItem.keyEquivalent = [[SpectacleShortcutTranslations translateKeyCode:shortcut.shortcutKeyCode] lowercaseString];
+      shortcutMenuItem.keyEquivalentModifierMask = [SpectacleShortcutTranslations convertModifiersToCocoaIfNecessary:shortcut.shortcutModifiers];
     } else {
       shortcutMenuItem.keyEquivalent = @"";
       shortcutMenuItem.keyEquivalentModifierMask = 0;

@@ -4,7 +4,6 @@
 
 #import "Spectacle-Swift.h"
 #import "SpectacleShortcutHolder.h"
-#import "SpectacleShortcut.h"
 
 static EventHotKeyID currentShortcutID = {
   .signature = 'ZERO',

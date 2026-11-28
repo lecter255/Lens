@@ -2,8 +2,7 @@
 
 #import <Carbon/Carbon.h>
 
-#import "SpectacleShortcut.h"
-#import "SpectacleShortcutTranslations.h"
+#import "Spectacle-Swift.h"
 #import "SpectacleShortcutValidator.h"
 
 @implementation SpectacleShortcutValidation
@@ -69,7 +68,7 @@
                    description:(NSString *)description
             recoverySuggestion:(NSString *)recoverySuggestion
 {
-  NSString *shortcutString = SpectacleTranslateShortcut(shortcut);
+  NSString *shortcutString = [shortcut displayString];
   return [NSError errorWithDomain:NSCocoaErrorDomain
                              code:0
                          userInfo:@{
