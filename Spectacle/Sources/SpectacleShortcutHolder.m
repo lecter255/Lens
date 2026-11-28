@@ -1,6 +1,6 @@
 #import "SpectacleShortcutHolder.h"
 
-#import "SpectacleShortcut.h"
+#import "Spectacle-Swift.h"
 
 @implementation SpectacleShortcutHolder
 

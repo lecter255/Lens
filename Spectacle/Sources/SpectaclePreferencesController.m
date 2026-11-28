@@ -3,7 +3,6 @@
 #import "Spectacle-Swift.h"
 #import "SpectacleLoginItemHelper.h"
 #import "SpectacleRegisteredShortcutValidator.h"
-#import "SpectacleShortcut.h"
 #import "SpectacleShortcutManager.h"
 #import "SpectacleShortcutRecorder.h"
 #import "SpectacleShortcutValidation.h"
