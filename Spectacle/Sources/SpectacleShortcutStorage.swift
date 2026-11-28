@@ -188,7 +188,7 @@ final class SpectacleShortcutUserDefaultsStorage: NSObject, SpectacleShortcutSto
     SpectacleShortcutNames.all.compactMap { shortcutName in
       userDefaults.data(forKey: shortcutName)
         .flatMap(Self.unarchiveShortcut)
-        .flatMap { $0.copy(withShortcutAction: action) }
+        .flatMap { $0.copy(shortcutAction: action) }
     }
   }
 
