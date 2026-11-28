@@ -426,13 +426,22 @@ func keycaps(for shortcut: String) -> [String] {
   return caps
 }
 
-/// The name printed under a modifier keycap, so the symbols make sense on any keyboard.
-func keycapCaption(for label: String) -> String? {
+/// The text on a keycap. Modifiers are spelled out, because a bare ⌃ reads as a caret.
+func keycapTitle(for label: String) -> String {
   switch label {
   case "⌃": return "Ctrl"
-  case "⌥": return "Option / Alt"
-  case "⇧": return "Shift"
-  case "⌘": return "Cmd / Win"
+  case "⌥": return "⌥ Option"
+  case "⇧": return "⇧ Shift"
+  case "⌘": return "⌘ Cmd"
+  default: return label
+  }
+}
+
+/// A note under a keycap for keys that are named differently on a Windows keyboard.
+func keycapCaption(for label: String) -> String? {
+  switch label {
+  case "⌥": return "Alt on a PC keyboard"
+  case "⌘": return "Windows key on a PC keyboard"
   default: return nil
   }
 }
@@ -443,20 +452,19 @@ struct Keycap: View {
   var body: some View {
     VStack(spacing: 4) {
       cap
-      if let caption = keycapCaption(for: label) {
-        Text(caption)
-          .font(.system(size: 10.5))
-          .foregroundColor(.secondary)
-          .fixedSize()
-      }
+      Text(keycapCaption(for: label) ?? " ")
+        .font(.system(size: 10.5))
+        .foregroundColor(.secondary)
+        .fixedSize()
     }
   }
 
   private var cap: some View {
-    Text(label)
-      .font(.system(size: 22, weight: .medium))
+    let title = keycapTitle(for: label)
+    return Text(title)
+      .font(.system(size: title.count > 1 ? 17 : 22, weight: .medium))
       .frame(minWidth: 52, minHeight: 52)
-      .padding(.horizontal, label.count > 1 ? 10 : 0)
+      .padding(.horizontal, title.count > 1 ? 14 : 0)
       .background(
         RoundedRectangle(cornerRadius: 10)
           .fill(Color(NSColor.controlBackgroundColor))
