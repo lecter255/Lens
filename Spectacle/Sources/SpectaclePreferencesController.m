@@ -1,13 +1,11 @@
 #import "SpectaclePreferencesController.h"
 
 #import "Spectacle-Swift.h"
-#import "SpectacleDefaultShortcutHelpers.h"
 #import "SpectacleLoginItemHelper.h"
 #import "SpectacleRegisteredShortcutValidator.h"
 #import "SpectacleShortcut.h"
 #import "SpectacleShortcutManager.h"
 #import "SpectacleShortcutRecorder.h"
-#import "SpectacleShortcutStorage.h"
 #import "SpectacleShortcutValidation.h"
 #import "SpectacleUtilities.h"
 
@@ -115,10 +113,10 @@ didClearExistingShortcut:(SpectacleShortcut *)shortcut
 - (void)settingsRestoreDefaultShortcuts
 {
   [SpectacleUtilities displayRestoreDefaultsAlertWithConfirmationCallback:^() {
-    NSArray<SpectacleShortcut *> *shortcuts = SpectacleDefaultShortcutsWithAction(^(SpectacleShortcut *shortcut) {
+    NSArray<SpectacleShortcut *> *shortcuts = [SpectacleDefaultShortcuts shortcutsWithAction:^(SpectacleShortcut *shortcut) {
       [self->_windowPositionManager moveFrontmostWindowElement:[SpectacleAccessibilityElement frontmostWindowElement]
                                                         action:shortcut.windowAction];
-    });
+    }];
     [self->_shortcutManager updateShortcuts:shortcuts];
     [[NSNotificationCenter defaultCenter] postNotificationName:@"SpectacleRestoreDefaultShortcutsNotification"
                                                         object:self];
