@@ -1,12 +1,11 @@
 #import <Cocoa/Cocoa.h>
 #import <XCTest/XCTest.h>
 
+#import "Spectacle-Swift.h"
 #import "SpectacleAccessibilityElement.h"
-#import "SpectacleScreenDetectionResult.h"
 #import "SpectacleScreenDetector.h"
 #import "SpectacleTestHelpers.h"
 #import "SpectacleWindowMover.h"
-#import "SpectacleWindowPositionCalculationResult.h"
 #import "SpectacleWindowPositionCalculator.h"
 #import "SpectacleWindowPositionManager.h"
 

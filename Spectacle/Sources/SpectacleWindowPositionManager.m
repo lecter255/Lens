@@ -3,14 +3,10 @@
 #import "Spectacle-Swift.h"
 #import "SpectacleAccessibilityElement.h"
 #import "SpectacleBestEffortWindowMover.h"
-#import "SpectacleHistory.h"
-#import "SpectacleHistoryItem.h"
 #import "SpectacleQuantizedWindowMover.h"
-#import "SpectacleScreenDetectionResult.h"
 #import "SpectacleScreenDetector.h"
 #import "SpectacleShortcut.h"
 #import "SpectacleStandardWindowMover.h"
-#import "SpectacleWindowPositionCalculationResult.h"
 #import "SpectacleWindowPositionCalculator.h"
 
 @implementation SpectacleWindowPositionManager
