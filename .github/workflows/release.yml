@@ -1,0 +1,112 @@
+name: Release
+
+# Builds Lens.app and publishes it as a GitHub Release. The one-line installer (scripts/install.sh)
+# always downloads Lens.zip from the latest release.
+#
+# Run it from the Actions tab ("Release" > "Run workflow") and enter a version such as 0.1.0, or push
+# a tag named v0.1.0. The build is ad-hoc signed but not notarized (that needs a paid Apple Developer
+# account), so a copy downloaded with a web browser has to be opened with right-click > Open once.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, e.g. 0.1.0 (the tag will be v0.1.0)"
+        required: true
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so the "Update CFBundleVersion" build phase can count commits.
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+){1,2}([-+][0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$version' is not a version number like 0.1.0"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build (universal, Release)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Spectacle.xcodeproj \
+            -scheme Spectacle \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Stamp version and sign
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          app="build/Build/Products/Release/Lens.app"
+          test -d "$app"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$app/Contents/Info.plist"
+          # Ad-hoc signature over the whole bundle. Apple Silicon refuses to run unsigned code, and the
+          # Info.plist edit above invalidates any signature the build made.
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -archs "$app/Contents/MacOS/Lens"
+          ditto -c -k --keepParent "$app" Lens.zip
+          shasum -a 256 Lens.zip | tee Lens.zip.sha256
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          cat > notes.md <<NOTES
+          ## Install
+
+          Paste this into Terminal:
+
+          \`\`\`
+          curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/master/scripts/install.sh | bash
+          \`\`\`
+
+          Or download **Lens.zip** below, unzip it, move Lens to Applications, then right-click it and
+          choose **Open** the first time (this build is not notarized by Apple yet).
+
+          Lens needs Accessibility access to move windows: System Settings > Privacy & Security >
+          Accessibility, then turn on Lens.
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Lens.zip Lens.zip.sha256 --clobber
+          else
+            gh release create "$TAG" Lens.zip Lens.zip.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "Lens $TAG" \
+              --notes-file notes.md \
+              --latest
+          fi

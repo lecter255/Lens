@@ -21,6 +21,20 @@ See [CHANGELOG.md](CHANGELOG.md) for what has changed relative to the last Spect
 
 Lens, like Spectacle, is distributed under the MIT License; see [LICENSE.md](LICENSE.md). The original copyright notice is retained as the license requires.
 
+## Install
+
+Paste this into Terminal:
+
+```
+curl -fsSL https://raw.githubusercontent.com/lecter255/spectacle/master/scripts/install.sh | bash
+```
+
+It downloads the latest release, puts Lens in your Applications folder and opens it. Run the same command again to update. Then give Lens Accessibility access, which it needs to move windows: **System Settings > Privacy & Security > Accessibility**, and turn on Lens.
+
+You can also download `Lens.zip` from the [latest release](https://github.com/lecter255/spectacle/releases/latest). Lens is not notarized by Apple yet, so a copy downloaded with a browser has to be opened the first time by right-clicking it and choosing **Open** (on macOS 15, open it once, then allow it under **System Settings > Privacy & Security**).
+
+New releases are built by the [Release workflow](.github/workflows/release.yml): run it from the Actions tab with a version number, or push a tag such as `v0.2.0`.
+
 ## System requirements
 
 macOS 11 (Big Sur) or later. Building requires a recent version of Xcode (CI builds with the default Xcode on GitHub's `macos-15` runner).
