@@ -1,0 +1,291 @@
+import Carbon
+import Foundation
+
+/// Registers system-wide hot keys and reports when one is pressed. The app uses
+/// `SpectacleCarbonHotKeyRegistrar`; tests use a fake.
+protocol SpectacleHotKeyRegistrar: AnyObject {
+  /// Called with the id of a registered hot key when it is pressed.
+  var hotKeyPressed: ((UInt32) -> Void)? { get set }
+
+  /// Registers a hot key under `id`. Returns false if the system refused it, usually because
+  /// another app already has those keys.
+  func registerHotKey(keyCode: Int, modifiers: UInt, id: UInt32) -> Bool
+
+  /// Unregisters the hot key with `id`. Returns false if the system reported an error.
+  func unregisterHotKey(id: UInt32) -> Bool
+}
+
+/// Hot keys through Carbon's `RegisterEventHotKey`, which needs no Accessibility or Input
+/// Monitoring permission. Modifiers are Carbon flags.
+final class SpectacleCarbonHotKeyRegistrar: SpectacleHotKeyRegistrar {
+  /// 'ZERO', the signature Spectacle has always used.
+  private static let signature: OSType = 0x5A45_524F
+
+  var hotKeyPressed: ((UInt32) -> Void)?
+  private var hotKeyRefs: [UInt32: EventHotKeyRef] = [:]
+  private var eventHandler: EventHandlerRef?
+
+  init() {
+    var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+    InstallEventHandler(
+      GetApplicationEventTarget(),
+      { _, event, userData -> OSStatus in
+        guard let event = event, let userData = userData else {
+          return OSStatus(eventNotHandledErr)
+        }
+        return Unmanaged<SpectacleCarbonHotKeyRegistrar>.fromOpaque(userData).takeUnretainedValue()
+          .handleHotKeyEvent(event)
+      },
+      1,
+      &eventType,
+      Unmanaged.passUnretained(self).toOpaque(),
+      &eventHandler)
+  }
+
+  deinit {
+    for hotKeyRef in hotKeyRefs.values {
+      UnregisterEventHotKey(hotKeyRef)
+    }
+    if let eventHandler = eventHandler {
+      RemoveEventHandler(eventHandler)
+    }
+  }
+
+  func registerHotKey(keyCode: Int, modifiers: UInt, id: UInt32) -> Bool {
+    var hotKeyRef: EventHotKeyRef?
+    let status = RegisterEventHotKey(
+      UInt32(truncatingIfNeeded: keyCode),
+      UInt32(truncatingIfNeeded: modifiers),
+      EventHotKeyID(signature: Self.signature, id: id),
+      GetEventDispatcherTarget(),
+      OptionBits(kEventHotKeyNoOptions),
+      &hotKeyRef)
+    guard status == noErr, let registeredHotKeyRef = hotKeyRef else {
+      return false
+    }
+    hotKeyRefs[id] = registeredHotKeyRef
+    return true
+  }
+
+  func unregisterHotKey(id: UInt32) -> Bool {
+    guard let hotKeyRef = hotKeyRefs[id] else {
+      return true
+    }
+    let status = UnregisterEventHotKey(hotKeyRef)
+    guard status == noErr else {
+      NSLog("Received error code %d when unregistering hot key %u", status, id)
+      return false
+    }
+    hotKeyRefs[id] = nil
+    return true
+  }
+
+  private func handleHotKeyEvent(_ event: EventRef) -> OSStatus {
+    var hotKeyID = EventHotKeyID()
+    let status = GetEventParameter(
+      event,
+      EventParamName(kEventParamDirectObject),
+      EventParamType(typeEventHotKeyID),
+      nil,
+      MemoryLayout<EventHotKeyID>.size,
+      nil,
+      &hotKeyID)
+    guard status == noErr else {
+      return status
+    }
+    if GetEventKind(event) == UInt32(kEventHotKeyPressed) {
+      hotKeyPressed?(hotKeyID.id)
+    }
+    return noErr
+  }
+}
+
+/// Keeps the user's shortcuts registered as system-wide hot keys, runs a shortcut's action when its
+/// keys are pressed, and saves every change to the shortcut storage.
+///
+/// Shortcuts are keyed by name; each holds one hot key id for its lifetime. While shortcuts are
+/// disabled (an app on the disabled list is frontmost, or the user turned them off for an hour),
+/// changes are recorded and registered once they're enabled again.
+@objc(SpectacleShortcutManager)
+final class SpectacleShortcutManager: NSObject {
+  private struct Registration {
+    var id: UInt32
+    var shortcut: SpectacleShortcut
+    var isRegistered = false
+  }
+
+  private let shortcutStorage: SpectacleShortcutStorage
+  private let hotKeyRegistrar: SpectacleHotKeyRegistrar
+  private var registrations: [String: Registration] = [:]
+  /// Shortcut names in the order they were added, so storage and menus are stable.
+  private var shortcutNames: [String] = []
+  private var lastHotKeyID: UInt32 = 0
+  private var areShortcutsEnabled = true
+
+  init(shortcutStorage: SpectacleShortcutStorage, hotKeyRegistrar: SpectacleHotKeyRegistrar) {
+    self.shortcutStorage = shortcutStorage
+    self.hotKeyRegistrar = hotKeyRegistrar
+    super.init()
+    hotKeyRegistrar.hotKeyPressed = { [weak self] id in
+      self?.hotKeyPressed(id: id)
+    }
+  }
+
+  @objc(initWithShortcutStorage:)
+  convenience init(shortcutStorage: SpectacleShortcutStorage) {
+    self.init(shortcutStorage: shortcutStorage, hotKeyRegistrar: SpectacleCarbonHotKeyRegistrar())
+  }
+
+  /// Adds shortcuts, skipping any whose name is already managed.
+  @objc(manageShortcuts:)
+  func manageShortcuts(_ shortcuts: [SpectacleShortcut]) {
+    for shortcut in shortcuts {
+      guard let shortcutName = shortcut.shortcutName else {
+        continue
+      }
+      guard registrations[shortcutName] == nil else {
+        NSLog("Unable to add shortcut %@ as it already exists.", shortcutName)
+        continue
+      }
+      lastHotKeyID += 1
+      let registration = Registration(id: lastHotKeyID, shortcut: shortcut)
+      registrations[shortcutName] = areShortcutsEnabled ? register(registration) : registration
+      shortcutNames.append(shortcutName)
+    }
+    storeShortcuts()
+  }
+
+  /// Replaces the keys of the managed shortcut with the same name. A shortcut without an action
+  /// keeps the existing one's.
+  @objc(updateShortcut:)
+  func updateShortcut(_ shortcut: SpectacleShortcut) {
+    guard let shortcutName = shortcut.shortcutName, var registration = registrations[shortcutName] else {
+      NSLog("Unable to update shortcut %@ as it does not exist.", shortcut.shortcutName ?? "")
+      return
+    }
+    if areShortcutsEnabled {
+      guard unregister(&registration) else {
+        NSLog("Unable to unregister the hot key for shortcut %@", shortcutName)
+        return
+      }
+    }
+    registration.shortcut = shortcut.copy(shortcutAction: shortcut.shortcutAction ?? registration.shortcut.shortcutAction)
+    registrations[shortcutName] = areShortcutsEnabled ? register(registration) : registration
+    storeShortcuts()
+  }
+
+  @objc(updateShortcuts:)
+  func updateShortcuts(_ shortcuts: [SpectacleShortcut]) {
+    shortcuts.forEach(updateShortcut)
+  }
+
+  /// Removes the keys from the managed shortcut with the same name, keeping its action.
+  @objc(clearShortcut:)
+  func clearShortcut(_ shortcut: SpectacleShortcut) {
+    guard let shortcutName = shortcut.shortcutName, var registration = registrations[shortcutName] else {
+      NSLog("Unable to clear shortcut %@ as it does not exist.", shortcut.shortcutName ?? "")
+      return
+    }
+    if areShortcutsEnabled {
+      guard unregister(&registration) else {
+        NSLog("Unable to unregister the hot key for shortcut %@", shortcutName)
+        return
+      }
+    }
+    registration.shortcut = Self.clearedCopy(of: registration.shortcut)
+    registrations[shortcutName] = registration
+    storeShortcuts()
+  }
+
+  @objc func shortcuts() -> [SpectacleShortcut] {
+    shortcutNames.compactMap { registrations[$0]?.shortcut }
+  }
+
+  /// The managed shortcut with this name, or nil if there is none or it's cleared.
+  @objc(shortcutForShortcutName:)
+  func shortcut(forShortcutName shortcutName: String) -> SpectacleShortcut? {
+    guard let shortcut = registrations[shortcutName]?.shortcut, !shortcut.isClearedShortcut() else {
+      return nil
+    }
+    return shortcut
+  }
+
+  /// Whether any managed shortcut uses the same keys.
+  @objc(doesShortcutExist:)
+  func doesShortcutExist(_ shortcut: SpectacleShortcut) -> Bool {
+    registrations.values.contains { $0.shortcut.isEqual(to: shortcut) }
+  }
+
+  @objc func registerShortcuts() {
+    guard !areShortcutsEnabled else {
+      return
+    }
+    for shortcutName in shortcutNames {
+      if let registration = registrations[shortcutName] {
+        registrations[shortcutName] = register(registration)
+      }
+    }
+    areShortcutsEnabled = true
+  }
+
+  @objc func unregisterShortcuts() {
+    guard areShortcutsEnabled else {
+      return
+    }
+    for shortcutName in shortcutNames {
+      if var registration = registrations[shortcutName] {
+        _ = unregister(&registration)
+        registrations[shortcutName] = registration
+      }
+    }
+    areShortcutsEnabled = false
+  }
+
+  private func storeShortcuts() {
+    shortcutStorage.storeShortcuts(shortcuts())
+  }
+
+  /// Registers the hot key. If the system refuses it, the shortcut is cleared so the settings window
+  /// shows it as unset.
+  private func register(_ registration: Registration) -> Registration {
+    let shortcut = registration.shortcut
+    guard !registration.isRegistered, !shortcut.isClearedShortcut() else {
+      return registration
+    }
+    var registered = registration
+    if hotKeyRegistrar.registerHotKey(
+      keyCode: shortcut.shortcutKeyCode, modifiers: shortcut.shortcutModifiers, id: registration.id)
+    {
+      registered.isRegistered = true
+    } else {
+      NSLog("There was a problem registering shortcut %@.", shortcut.shortcutName ?? "")
+      registered.shortcut = Self.clearedCopy(of: shortcut)
+    }
+    return registered
+  }
+
+  private func unregister(_ registration: inout Registration) -> Bool {
+    guard registration.isRegistered else {
+      return true
+    }
+    guard hotKeyRegistrar.unregisterHotKey(id: registration.id) else {
+      return false
+    }
+    registration.isRegistered = false
+    return true
+  }
+
+  private func hotKeyPressed(id: UInt32) {
+    guard let registration = registrations.values.first(where: { $0.id == id }) else {
+      NSLog("Unable to handle hot key %u: no shortcut is registered under it.", id)
+      return
+    }
+    registration.shortcut.triggerShortcutAction()
+  }
+
+  private static func clearedCopy(of shortcut: SpectacleShortcut) -> SpectacleShortcut {
+    SpectacleShortcut(
+      shortcutName: shortcut.shortcutName, shortcutKeyCode: -1, shortcutModifiers: 0,
+      shortcutAction: shortcut.shortcutAction)
+  }
+}
