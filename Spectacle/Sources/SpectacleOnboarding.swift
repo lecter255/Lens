@@ -31,6 +31,11 @@ public final class SpectacleOnboardingWindowController: NSObject, NSWindowDelega
   @objc public static let completedDefaultsKey = "SpectacleOnboardingCompleted"
   /// Posted by the settings window's "Show Welcome Tour" button.
   @objc public static let showNotificationName = "SpectacleShowOnboardingNotification"
+  /// Posted by the app whenever one of its global shortcuts moves a window, with the shortcut's
+  /// name under `shortcutNameUserInfoKey`. If the global shortcuts are live while the tour is in
+  /// front, they take the key press before the tour sees it, so the tour listens for this too.
+  @objc public static let shortcutPerformedNotificationName = "SpectacleShortcutPerformedNotification"
+  @objc public static let shortcutNameUserInfoKey = "SpectacleShortcutName"
 
   @objc public static var isCompleted: Bool {
     UserDefaults.standard.bool(forKey: completedDefaultsKey)
@@ -43,6 +48,7 @@ public final class SpectacleOnboardingWindowController: NSObject, NSWindowDelega
   private let model = OnboardingModel()
   private var window: NSWindow?
   private var keyMonitor: Any?
+  private var performedObserver: NSObjectProtocol?
 
   @objc public func show() {
     let window = self.window ?? makeWindow()
@@ -64,6 +70,10 @@ public final class SpectacleOnboardingWindowController: NSObject, NSWindowDelega
       NSEvent.removeMonitor(keyMonitor)
       self.keyMonitor = nil
     }
+    if let performedObserver = performedObserver {
+      NotificationCenter.default.removeObserver(performedObserver)
+      self.performedObserver = nil
+    }
   }
 
   private func close() {
@@ -83,6 +93,16 @@ public final class SpectacleOnboardingWindowController: NSObject, NSWindowDelega
       }
       self.model.didPress(shortcutName)
       return nil
+    }
+    performedObserver = NotificationCenter.default.addObserver(
+      forName: Notification.Name(Self.shortcutPerformedNotificationName), object: nil, queue: .main
+    ) { [weak self] notification in
+      guard let self = self, self.window?.isKeyWindow == true,
+        let shortcutName = notification.userInfo?[Self.shortcutNameUserInfoKey] as? String
+      else {
+        return
+      }
+      self.model.didObserve(shortcutName)
     }
   }
 
@@ -107,10 +127,21 @@ public final class SpectacleOnboardingWindowController: NSObject, NSWindowDelega
 
 /// One "try it" step of the tour.
 struct OnboardingLesson: Equatable {
-  var shortcutName: String
+  /// The shortcuts shown, one row each. Pressing any of them completes the lesson.
+  var shortcutNames: [String]
+  /// A label for each row, such as "Top right". Empty when the lesson shows one shortcut.
+  var rowLabels: [String] = []
+  /// Other shortcuts that also complete the lesson without being shown, such as the left corners.
+  var alsoAccepted: [String] = []
   var heading: String
   var detail: String
   var nextTitle: String
+  /// Shows a tip about Undo, with its shortcut, under the keys.
+  var showsUndoTip = false
+
+  func accepts(_ shortcutName: String) -> Bool {
+    shortcutNames.contains(shortcutName) || alsoAccepted.contains(shortcutName)
+  }
 }
 
 final class OnboardingModel: ObservableObject {
@@ -122,20 +153,23 @@ final class OnboardingModel: ObservableObject {
 
   static let lessons = [
     OnboardingLesson(
-      shortcutName: "MoveToLeftHalf",
+      shortcutNames: ["MoveToLeftHalf"],
       heading: "Snap this window to the left",
       detail: "Then keep the keys held and press the opposite arrow to grow it, or the same arrow to shrink it.",
       nextTitle: "Next: corners"),
     OnboardingLesson(
-      shortcutName: "MoveToUpperRight",
+      shortcutNames: ["MoveToUpperRight", "MoveToLowerRight"],
+      rowLabels: ["Top right", "Bottom right"],
+      alsoAccepted: ["MoveToUpperLeft", "MoveToLowerLeft"],
       heading: "Now try a corner",
-      detail: "Corners resize the same way while you keep the keys held.",
+      detail: "Top corners use the arrow keys. Add Shift for the bottom corners. Use ← instead of → for the left side.",
       nextTitle: "Next: fill the screen"),
     OnboardingLesson(
-      shortcutName: "MoveToFullscreen",
+      shortcutNames: ["MoveToFullscreen"],
       heading: "Fill the screen",
-      detail: "Undo puts a window back where it was, one move at a time.",
-      nextTitle: "Finish"),
+      detail: "The window grows to cover the whole screen, without switching to full-screen mode.",
+      nextTitle: "Finish",
+      showsUndoTip: true),
   ]
 
   weak var delegate: SpectacleOnboardingDelegate?
@@ -153,7 +187,9 @@ final class OnboardingModel: ObservableObject {
     justGranted = false
     var strings: [String: String] = [:]
     for lesson in Self.lessons {
-      strings[lesson.shortcutName] = delegate?.onboardingShortcutDisplayString(forShortcutName: lesson.shortcutName)
+      for name in lesson.shortcutNames {
+        strings[name] = delegate?.onboardingShortcutDisplayString(forShortcutName: name)
+      }
     }
     strings["UndoLastMove"] = delegate?.onboardingShortcutDisplayString(forShortcutName: "UndoLastMove")
     shortcuts = strings
@@ -172,9 +208,15 @@ final class OnboardingModel: ObservableObject {
     permission.stopWaiting()
   }
 
+  /// The tour caught the key press itself, so it moves the window too.
   func didPress(_ shortcutName: String) {
     delegate?.onboardingPerformShortcut(named: shortcutName)
-    if case .lesson(let index) = step, Self.lessons[index].shortcutName == shortcutName {
+    didObserve(shortcutName)
+  }
+
+  /// A shortcut was used, and the window has already moved.
+  func didObserve(_ shortcutName: String) {
+    if case .lesson(let index) = step, Self.lessons[index].accepts(shortcutName) {
       completedLessons.insert(index)
     }
   }
@@ -219,7 +261,7 @@ struct OnboardingView: View {
         case .lesson(let index):
           LessonStep(
             lesson: OnboardingModel.lessons[index],
-            shortcut: model.shortcuts[OnboardingModel.lessons[index].shortcutName],
+            shortcuts: model.shortcuts,
             isComplete: model.completedLessons.contains(index))
         case .done:
           DoneStep()
@@ -305,8 +347,17 @@ struct PermissionStep: View {
 
 struct LessonStep: View {
   let lesson: OnboardingLesson
-  let shortcut: String?
+  let shortcuts: [String: String]
   let isComplete: Bool
+
+  private var rows: [(label: String?, shortcut: String)] {
+    lesson.shortcutNames.enumerated().compactMap { index, name -> (label: String?, shortcut: String)? in
+      guard let shortcut = shortcuts[name] else {
+        return nil
+      }
+      return (index < lesson.rowLabels.count ? lesson.rowLabels[index] : nil, shortcut)
+    }
+  }
 
   var body: some View {
     VStack(spacing: 14) {
@@ -319,10 +370,21 @@ struct LessonStep: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 420)
-      if let shortcut = shortcut {
-        HStack(spacing: 8) {
-          ForEach(Array(keycaps(for: shortcut).enumerated()), id: \.offset) { _, key in
-            Keycap(label: key)
+      if !rows.isEmpty {
+        VStack(spacing: 14) {
+          ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            VStack(spacing: 6) {
+              if let label = row.label {
+                Text(label)
+                  .font(.system(size: 12, weight: .semibold))
+                  .foregroundColor(.secondary)
+              }
+              HStack(alignment: .top, spacing: 8) {
+                ForEach(Array(keycaps(for: row.shortcut).enumerated()), id: \.offset) { _, key in
+                  Keycap(label: key)
+                }
+              }
+            }
           }
         }
         .padding(.top, 8)
@@ -331,7 +393,15 @@ struct LessonStep: View {
           .font(.system(size: 12))
           .foregroundColor(.secondary)
       }
-      Text(isComplete ? "Nice. Try it again, or move on." : "Press the keys above.")
+      if lesson.showsUndoTip, let undo = shortcuts["UndoLastMove"] {
+        Text("Changed your mind? Undo (\(undo)) puts a window back where it was, one move at a time.")
+          .font(.system(size: 11.5))
+          .foregroundColor(.secondary)
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: 420)
+      }
+      Text(isComplete ? "Nice. Try it again, or move on." : rows.count > 1 ? "Press either set of keys." : "Press the keys above.")
         .font(.system(size: 12, weight: .medium))
         .foregroundColor(isComplete ? successGreen : .secondary)
     }
@@ -356,10 +426,33 @@ func keycaps(for shortcut: String) -> [String] {
   return caps
 }
 
+/// The name printed under a modifier keycap, so the symbols make sense on any keyboard.
+func keycapCaption(for label: String) -> String? {
+  switch label {
+  case "⌃": return "Ctrl"
+  case "⌥": return "Option / Alt"
+  case "⇧": return "Shift"
+  case "⌘": return "Cmd / Win"
+  default: return nil
+  }
+}
+
 struct Keycap: View {
   let label: String
 
   var body: some View {
+    VStack(spacing: 4) {
+      cap
+      if let caption = keycapCaption(for: label) {
+        Text(caption)
+          .font(.system(size: 10.5))
+          .foregroundColor(.secondary)
+          .fixedSize()
+      }
+    }
+  }
+
+  private var cap: some View {
     Text(label)
       .font(.system(size: 22, weight: .medium))
       .frame(minWidth: 52, minHeight: 52)

@@ -140,8 +140,12 @@ static const NSEventModifierFlags kCocoaModifierFlagsMask = (NSEventModifierFlag
   [self setNeedsDisplay:YES];
 }
 
-- (void)drawRect:(NSRect)rect
+- (void)drawRect:(NSRect)dirtyRect
 {
+  // Draw into the view's own bounds, never the dirty rect: since macOS 14 views do not clip to
+  // their bounds by default, and the dirty rect can be much larger than the recorder, which drew a
+  // huge grey circle over the settings window.
+  NSRect rect = self.bounds;
   CGFloat radius = NSHeight(rect) / 2.0f;
   [self _drawBorderInRect:rect withRadius:radius];
   [self _drawBackgroundInRect:rect withRadius:radius];
