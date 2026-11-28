@@ -296,7 +296,7 @@ final class SpectacleShortcutTranslations: NSObject {
     }
     var deadKeyState: UInt32 = 0
     var characters = [UniChar](repeating: 0, count: 4)
-    var length: UniCharCount = 0
+    var length = 0
     let status = layoutData.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) -> OSStatus in
       guard let keyboardLayout = buffer.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else {
         return OSStatus(paramErr)
@@ -309,7 +309,7 @@ final class SpectacleShortcutTranslations: NSObject {
         UInt32(LMGetKbdType()),
         OptionBits(kUCKeyTranslateNoDeadKeysBit),
         &deadKeyState,
-        UniCharCount(characters.count),
+        characters.count,
         &length,
         &characters)
     }

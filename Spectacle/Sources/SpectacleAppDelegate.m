@@ -5,6 +5,7 @@
 #import "SpectaclePreferencesController.h"
 #import "SpectacleShortcutManager.h"
 #import "SpectacleUtilities.h"
+#import "SpectacleWindowAction.h"
 
 static BOOL SpectacleIsRunningUnitTests(void)
 {
