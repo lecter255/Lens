@@ -2,10 +2,9 @@
 
 #import "Spectacle-Swift.h"
 #import "SpectacleLoginItemHelper.h"
-#import "SpectacleShortcutRecorder.h"
 #import "SpectacleUtilities.h"
 
-@interface SpectaclePreferencesController () <SpectacleSettingsDataSource>
+@interface SpectaclePreferencesController () <SpectacleSettingsDataSource, SpectacleShortcutRecorderDelegate>
 @end
 
 @implementation SpectaclePreferencesController
