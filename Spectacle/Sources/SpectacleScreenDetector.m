@@ -2,7 +2,6 @@
 
 #import "Spectacle-Swift.h"
 #import "SpectacleAccessibilityElement.h"
-#import "SpectacleScreenDetectionResult.h"
 
 // The screen selection logic lives in SpectacleCore (ScreenSelection.swift), where it is tested
 // on its own. This class maps NSScreen objects to and from the frames that logic works with.

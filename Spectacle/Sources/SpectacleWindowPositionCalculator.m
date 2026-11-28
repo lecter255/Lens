@@ -1,7 +1,6 @@
 #import "SpectacleWindowPositionCalculator.h"
 
 #import "Spectacle-Swift.h"
-#import "SpectacleWindowPositionCalculationResult.h"
 
 @implementation SpectacleWindowPositionCalculator
 
