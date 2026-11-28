@@ -2,14 +2,10 @@
 
 #import "Spectacle-Swift.h"
 
-#import "SpectacleDefaultShortcutHelpers.h"
-#import "SpectacleMigratingShortcutStorage.h"
 #import "SpectaclePreferencesController.h"
 #import "SpectacleShortcut.h"
-#import "SpectacleShortcutJSONStorage.h"
 #import "SpectacleShortcutManager.h"
 #import "SpectacleShortcutTranslations.h"
-#import "SpectacleShortcutUserDefaultsStorage.h"
 #import "SpectacleUtilities.h"
 
 static BOOL SpectacleIsRunningUnitTests(void)
@@ -113,8 +109,7 @@ static BOOL SpectacleIsRunningUnitTests(void)
   }
   _blacklistedApplications = blacklistedApplications;
   _disabledApplications = [NSMutableSet setWithArray:[userDefaults objectForKey:@"DisabledApplications"]];
-  _shortcutStorage = [[SpectacleMigratingShortcutStorage alloc] initWithShortcutStorage:[SpectacleShortcutUserDefaultsStorage new]
-                                                                   migrationDestination:[SpectacleShortcutJSONStorage new]];
+  _shortcutStorage = [SpectacleMigratingShortcutStorage standard];
   _shortcutManager = [[SpectacleShortcutManager alloc] initWithShortcutStorage:_shortcutStorage];
   _windowPositionManager = [[SpectacleWindowPositionManager alloc] initWithScreenDetector:[SpectacleScreenDetector new]
                                                                  windowPositionCalculator:[SpectacleWindowPositionCalculator new]
@@ -406,7 +401,7 @@ static BOOL SpectacleIsRunningUnitTests(void)
   if (shortcuts.count != 0) {
     [_shortcutManager manageShortcuts:shortcuts];
   } else {
-    [_shortcutManager manageShortcuts:SpectacleDefaultShortcutsWithAction(action)];
+    [_shortcutManager manageShortcuts:[SpectacleDefaultShortcuts shortcutsWithAction:action]];
   }
 }
 

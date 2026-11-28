@@ -2,9 +2,9 @@
 
 #import <Carbon/Carbon.h>
 
+#import "Spectacle-Swift.h"
 #import "SpectacleShortcutHolder.h"
 #import "SpectacleShortcut.h"
-#import "SpectacleShortcutStorage.h"
 
 static EventHotKeyID currentShortcutID = {
   .signature = 'ZERO',

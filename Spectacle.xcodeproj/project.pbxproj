@@ -33,13 +33,10 @@
 		2D3A0512194956E100CD96E7 /* SpectacleShortcutValidation.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D3A0509194956E100CD96E7 /* SpectacleShortcutValidation.m */; };
 		2D58AE341D7D19AF00BFEEA2 /* SpectacleShortcutTranslationsSpec.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D58AE331D7D19AF00BFEEA2 /* SpectacleShortcutTranslationsSpec.m */; };
 		2D58AE361D7D2D5300BFEEA2 /* SpectacleShortcutSpec.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D58AE351D7D2D5300BFEEA2 /* SpectacleShortcutSpec.m */; };
+		B8A1993C710A8B815CF0E832 /* SpectacleShortcutStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1E17925784E4B290C0D4B9 /* SpectacleShortcutStorageTests.swift */; };
 		5F85D0CBD9DC6B5907AC18F8 /* SpectacleWindowPositionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F71590010C7C59BE8BBB6900 /* SpectacleWindowPositionManagerTests.swift */; };
-		2D5A83051CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5A83041CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.m */; };
-		2D5A83091CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5A83081CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.m */; };
-		2D5A830F1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5A830E1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.m */; };
 		2D768E8D147ED51A00901E76 /* SpectacleAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D768E8C147ED51A00901E76 /* SpectacleAppDelegate.m */; };
 		2D7752101B83E94C00C022EE /* Spectacle.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC4E3D01AD84E5C0022ABF0 /* Spectacle.xib */; };
-		2D7C114A1B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D7C11491B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.m */; };
 		2D8DA04D147E0FA0003BE1D3 /* Defaults.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0706C0431191092B0068F04B /* Defaults.plist */; };
 		2D8DA056147E113D003BE1D3 /* SpectacleShortcutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 07678096118679C600614FB5 /* SpectacleShortcutManager.m */; };
 		2D8DA057147E113D003BE1D3 /* SpectacleUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = 07BB542C1186662F0045663F /* SpectacleUtilities.m */; };
@@ -57,6 +54,7 @@
 		683B158C431F9BD4D9D5D86B /* WindowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFB2ADD347F838CD12F66DC1 /* WindowLayout.swift */; };
 		8ACFC11844C68C532C63539B /* WindowResizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9840DBC5A2BCE7C21E5DDA01 /* WindowResizer.swift */; };
 		092855FF2A8965B0CBB456E0 /* SpectacleCoreConversions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68761428070F746922ED5830 /* SpectacleCoreConversions.swift */; };
+		C6D2186009460D0A559C4953 /* SpectacleShortcutStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */; };
 		CAF0AB4D470CB989F1A34841 /* SpectacleWindowMovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */; };
 		48F018D3BBD07381FE1B6BF8 /* SpectacleWindowPositionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6686E1C088FB06275A4A24E5 /* SpectacleWindowPositionManager.swift */; };
 		7048422470FA91DA9E86439C /* SpectacleWindowPositionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754DE3595F4662C937F87FD9 /* SpectacleWindowPositionCalculator.swift */; };
@@ -141,19 +139,10 @@
 		2D3A050A194956E100CD96E7 /* SpectacleShortcutValidator.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectacleShortcutValidator.h; path = Spectacle/Sources/SpectacleShortcutValidator.h; sourceTree = "<group>"; };
 		2D58AE331D7D19AF00BFEEA2 /* SpectacleShortcutTranslationsSpec.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SpectacleShortcutTranslationsSpec.m; path = Sources/SpectacleShortcutTranslationsSpec.m; sourceTree = "<group>"; };
 		2D58AE351D7D2D5300BFEEA2 /* SpectacleShortcutSpec.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = SpectacleShortcutSpec.m; path = Sources/SpectacleShortcutSpec.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
+		CE1E17925784E4B290C0D4B9 /* SpectacleShortcutStorageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleShortcutStorageTests.swift; path = Sources/SpectacleShortcutStorageTests.swift; sourceTree = "<group>"; };
 		F71590010C7C59BE8BBB6900 /* SpectacleWindowPositionManagerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleWindowPositionManagerTests.swift; path = Sources/SpectacleWindowPositionManagerTests.swift; sourceTree = "<group>"; };
-		2D5A83031CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectacleShortcutJSONStorage.h; path = Spectacle/Sources/SpectacleShortcutJSONStorage.h; sourceTree = "<group>"; };
-		2D5A83041CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = SpectacleShortcutJSONStorage.m; path = Spectacle/Sources/SpectacleShortcutJSONStorage.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
-		2D5A83071CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectacleMigratingShortcutStorage.h; path = Spectacle/Sources/SpectacleMigratingShortcutStorage.h; sourceTree = "<group>"; };
-		2D5A83081CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SpectacleMigratingShortcutStorage.m; path = Spectacle/Sources/SpectacleMigratingShortcutStorage.m; sourceTree = "<group>"; };
-		2D5A830C1CDC363B00EBE80A /* SpectacleShortcutStorageMigrationDestination.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SpectacleShortcutStorageMigrationDestination.h; path = Spectacle/Sources/SpectacleShortcutStorageMigrationDestination.h; sourceTree = "<group>"; };
-		2D5A830D1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectacleDefaultShortcutHelpers.h; path = Spectacle/Sources/SpectacleDefaultShortcutHelpers.h; sourceTree = "<group>"; };
-		2D5A830E1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = SpectacleDefaultShortcutHelpers.m; path = Spectacle/Sources/SpectacleDefaultShortcutHelpers.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
 		2D768E8B147ED51A00901E76 /* SpectacleAppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; name = SpectacleAppDelegate.h; path = Spectacle/Sources/SpectacleAppDelegate.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
 		2D768E8C147ED51A00901E76 /* SpectacleAppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = SpectacleAppDelegate.m; path = Spectacle/Sources/SpectacleAppDelegate.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
-		2D7C11471B86C63A00B81E11 /* SpectacleShortcutStorage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SpectacleShortcutStorage.h; path = Spectacle/Sources/SpectacleShortcutStorage.h; sourceTree = "<group>"; };
-		2D7C11481B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectacleShortcutUserDefaultsStorage.h; path = Spectacle/Sources/SpectacleShortcutUserDefaultsStorage.h; sourceTree = "<group>"; };
-		2D7C11491B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SpectacleShortcutUserDefaultsStorage.m; path = Spectacle/Sources/SpectacleShortcutUserDefaultsStorage.m; sourceTree = "<group>"; };
 		2D98D72C1ADDBBF6007AD995 /* fr */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = fr; path = Spectacle/Resources/Localizations/fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2D98D72D1ADDBBF6007AD995 /* fr */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = fr; path = Spectacle/Resources/Localizations/fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2D98D72E1ADDBBF6007AD995 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = fr; path = Spectacle/Resources/Localizations/fr.lproj/Credits.rtf; sourceTree = "<group>"; };
@@ -187,6 +176,7 @@
 		EFB2ADD347F838CD12F66DC1 /* WindowLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WindowLayout.swift; path = SpectacleCore/Sources/SpectacleCore/WindowLayout.swift; sourceTree = "<group>"; };
 		9840DBC5A2BCE7C21E5DDA01 /* WindowResizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WindowResizer.swift; path = SpectacleCore/Sources/SpectacleCore/WindowResizer.swift; sourceTree = "<group>"; };
 		68761428070F746922ED5830 /* SpectacleCoreConversions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleCoreConversions.swift; path = Spectacle/Sources/SpectacleCoreConversions.swift; sourceTree = "<group>"; };
+		ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleShortcutStorage.swift; path = Spectacle/Sources/SpectacleShortcutStorage.swift; sourceTree = "<group>"; };
 		29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleWindowMovers.swift; path = Spectacle/Sources/SpectacleWindowMovers.swift; sourceTree = "<group>"; };
 		6686E1C088FB06275A4A24E5 /* SpectacleWindowPositionManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleWindowPositionManager.swift; path = Spectacle/Sources/SpectacleWindowPositionManager.swift; sourceTree = "<group>"; };
 		754DE3595F4662C937F87FD9 /* SpectacleWindowPositionCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleWindowPositionCalculator.swift; path = Spectacle/Sources/SpectacleWindowPositionCalculator.swift; sourceTree = "<group>"; };
@@ -317,6 +307,7 @@
 				2D20F0131CD18ED7003DDA5B /* SpectacleRightHalfWindowCalculationSpec.m */,
 				2DE03E471D7B8F5A004E80D6 /* SpectacleShortcutKeyBindingsSpec.m */,
 				2D58AE351D7D2D5300BFEEA2 /* SpectacleShortcutSpec.m */,
+				CE1E17925784E4B290C0D4B9 /* SpectacleShortcutStorageTests.swift */,
 				F71590010C7C59BE8BBB6900 /* SpectacleWindowPositionManagerTests.swift */,
 				2D58AE331D7D19AF00BFEEA2 /* SpectacleShortcutTranslationsSpec.m */,
 				2D20F0141CD18ED7003DDA5B /* SpectacleSmallerWindowCalculationSpec.m */,
@@ -331,14 +322,6 @@
 		2D7C11461B86C61800B81E11 /* Shortcut Storage */ = {
 			isa = PBXGroup;
 			children = (
-				2D5A83071CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.h */,
-				2D5A83081CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.m */,
-				2D7C11471B86C63A00B81E11 /* SpectacleShortcutStorage.h */,
-				2D5A830C1CDC363B00EBE80A /* SpectacleShortcutStorageMigrationDestination.h */,
-				2D5A83031CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.h */,
-				2D5A83041CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.m */,
-				2D7C11481B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.h */,
-				2D7C11491B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.m */,
 			);
 			name = "Shortcut Storage";
 			sourceTree = "<group>";
@@ -348,6 +331,7 @@
 			children = (
 				7C13004E0239AD8C5622A05C /* SpectacleCore */,
 				68761428070F746922ED5830 /* SpectacleCoreConversions.swift */,
+				ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */,
 				29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */,
 				6686E1C088FB06275A4A24E5 /* SpectacleWindowPositionManager.swift */,
 				754DE3595F4662C937F87FD9 /* SpectacleWindowPositionCalculator.swift */,
@@ -434,8 +418,6 @@
 				2DC8A0111B84E17400ABEBD5 /* Shortcut Management */,
 				2DC8A0121B84E18400ABEBD5 /* Shortcut Recorder */,
 				2D7C11461B86C61800B81E11 /* Shortcut Storage */,
-				2D5A830D1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.h */,
-				2D5A830E1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.m */,
 				2D3A04FF194956E100CD96E7 /* SpectacleShortcut.h */,
 				2D3A0500194956E100CD96E7 /* SpectacleShortcut.m */,
 				2D24ACB51CC8728E00AB3984 /* SpectacleShortcutHolder.h */,
@@ -615,19 +597,15 @@
 				2D8DA05E147E113D003BE1D3 /* main.m in Sources */,
 				2D768E8D147ED51A00901E76 /* SpectacleAppDelegate.m in Sources */,
 				83C55128225C57C9A9C8FC4C /* SpectacleAccessibilityPermission.swift in Sources */,
-				2D5A830F1CDC475B00EBE80A /* SpectacleDefaultShortcutHelpers.m in Sources */,
 				2DC8A0171B85097900ABEBD5 /* SpectacleLoginItemHelper.m in Sources */,
-				2D5A83091CDB020A00EBE80A /* SpectacleMigratingShortcutStorage.m in Sources */,
 				07838603148BD517001E7BD7 /* SpectaclePreferencesController.m in Sources */,
 				2D1AE52515D715F400EAC5BD /* SpectacleRegisteredShortcutValidator.m in Sources */,
 				2D3A050E194956E100CD96E7 /* SpectacleShortcut.m in Sources */,
 				2D24ACB71CC8728E00AB3984 /* SpectacleShortcutHolder.m in Sources */,
-				2D5A83051CDAFDEB00EBE80A /* SpectacleShortcutJSONStorage.m in Sources */,
 				2DE03E4B1D7B98D6004E80D6 /* SpectacleShortcutKeyBindings.m in Sources */,
 				2D8DA056147E113D003BE1D3 /* SpectacleShortcutManager.m in Sources */,
 				2D3A050F194956E100CD96E7 /* SpectacleShortcutRecorder.m in Sources */,
 				2D3A0511194956E100CD96E7 /* SpectacleShortcutTranslations.m in Sources */,
-				2D7C114A1B86C7CD00B81E11 /* SpectacleShortcutUserDefaultsStorage.m in Sources */,
 				2D3A0512194956E100CD96E7 /* SpectacleShortcutValidation.m in Sources */,
 				2D8DA057147E113D003BE1D3 /* SpectacleUtilities.m in Sources */,
 				2D24ACB41CC723F600AB3984 /* SpectacleWindowAction.m in Sources */,
@@ -638,6 +616,7 @@
 				683B158C431F9BD4D9D5D86B /* WindowLayout.swift in Sources */,
 				8ACFC11844C68C532C63539B /* WindowResizer.swift in Sources */,
 				092855FF2A8965B0CBB456E0 /* SpectacleCoreConversions.swift in Sources */,
+				C6D2186009460D0A559C4953 /* SpectacleShortcutStorage.swift in Sources */,
 				CAF0AB4D470CB989F1A34841 /* SpectacleWindowMovers.swift in Sources */,
 				48F018D3BBD07381FE1B6BF8 /* SpectacleWindowPositionManager.swift in Sources */,
 				7048422470FA91DA9E86439C /* SpectacleWindowPositionCalculator.swift in Sources */,
@@ -676,6 +655,7 @@
 				2D20F0231CD18ED7003DDA5B /* SpectacleRightHalfWindowCalculationSpec.m in Sources */,
 				2DE03E481D7B8F5A004E80D6 /* SpectacleShortcutKeyBindingsSpec.m in Sources */,
 				2D58AE361D7D2D5300BFEEA2 /* SpectacleShortcutSpec.m in Sources */,
+				B8A1993C710A8B815CF0E832 /* SpectacleShortcutStorageTests.swift in Sources */,
 				5F85D0CBD9DC6B5907AC18F8 /* SpectacleWindowPositionManagerTests.swift in Sources */,
 				2D58AE341D7D19AF00BFEEA2 /* SpectacleShortcutTranslationsSpec.m in Sources */,
 				2D20F0241CD18ED7003DDA5B /* SpectacleSmallerWindowCalculationSpec.m in Sources */,
