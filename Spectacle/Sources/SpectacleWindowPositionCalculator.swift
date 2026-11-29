@@ -24,7 +24,7 @@ class SpectacleWindowPositionCalculator: NSObject {
       fractionDenominator: 2)
   }
 
-  /// The frame for the window after `action` (a `kSpectacleWindowAction…` constant), or nil if the
+  /// The frame for the window after `action` (a `WindowAction` raw value), or nil if the
   /// action isn't a layout action (undo, redo, none).
   ///
   /// For halves and corners the window takes `fractionNumerator / fractionDenominator` of the

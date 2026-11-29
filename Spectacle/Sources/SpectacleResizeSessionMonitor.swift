@@ -5,7 +5,7 @@ import Foundation
 /// what share of the screen the window should take.
 @objc(SpectacleResizeLayout)
 public final class SpectacleResizeLayout: NSObject {
-  /// A `kSpectacleWindowAction…` constant.
+  /// A `WindowAction` raw value.
   @objc public let action: String
   @objc public let fractionNumerator: Double
   @objc public let fractionDenominator: Double
@@ -29,9 +29,6 @@ public final class SpectacleResizeLayout: NSObject {
 ///
 /// Polling `CGEventSource.flagsState` needs no extra permission and no event tap, and only runs
 /// while a session is active (at most a few seconds at a time).
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
 @objc(SpectacleResizeSessionMonitor)
 public final class SpectacleResizeSessionMonitor: NSObject {
   /// The modifier keys that make up shortcuts. Other flags (Caps Lock, and the numeric pad and Fn

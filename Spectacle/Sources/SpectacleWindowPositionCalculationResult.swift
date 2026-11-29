@@ -4,7 +4,7 @@ import Foundation
 /// A calculated window frame and the action that produced it.
 @objc(SpectacleWindowPositionCalculationResult)
 final class SpectacleWindowPositionCalculationResult: NSObject {
-  /// A `kSpectacleWindowAction…` constant.
+  /// A `WindowAction` raw value.
   @objc let action: String
   @objc let windowRect: CGRect
 

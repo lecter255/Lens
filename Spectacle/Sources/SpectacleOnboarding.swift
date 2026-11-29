@@ -1,10 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// What the first-run tour needs from the Objective-C side.
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
+/// What the first-run tour needs from the app delegate.
 @objc(SpectacleOnboardingDelegate)
 public protocol SpectacleOnboardingDelegate: AnyObject {
   /// The shortcut's display string, such as "⌥⌘←", or nil if it has none.

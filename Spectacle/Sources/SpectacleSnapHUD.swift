@@ -6,9 +6,6 @@ import SwiftUI
 ///
 /// It never takes focus or clicks, follows the app's light or dark appearance, and can be turned
 /// off with the `SpectacleSnapHUDEnabled` user default ("Show Snap HUD" in the status menu).
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
 @objc(SpectacleSnapHUD)
 public final class SpectacleSnapHUD: NSObject {
   @objc public static let shared = SpectacleSnapHUD()
@@ -40,7 +37,7 @@ public final class SpectacleSnapHUD: NSObject {
   /// Shows the HUD for a layout that was just applied.
   ///
   /// - Parameters:
-  ///   - actionName: A `kSpectacleWindowAction…` constant. Actions SpectacleCore doesn't lay out
+  ///   - actionName: A `WindowAction` raw value. Actions SpectacleCore doesn't lay out
   ///     (undo, redo) show nothing.
   ///   - windowRect: The window's new frame, in AppKit's bottom-left-origin screen coordinates.
   ///   - visibleFrame: The visible frame of the screen the window is on, in the same coordinates.
