@@ -31,7 +31,24 @@ Lens is inspired by, and started from the code of, [Spectacle](https://github.co
 7. **Light and dark appearance**, following the system or forced either way.
 8. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
 
-Design mockups of the interface are in [docs/screenshots](docs/screenshots/README.md). They are mockups, not screenshots, so the shipping app may differ in detail.
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/app/corners.png" alt="Four windows snapped into the four corners of the screen with Lens" width="800">
+</p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app/menu-bar-panel.png" alt="The Lens menu bar panel with a grid of layouts and their shortcuts" width="380"><br>Menu bar panel</td>
+    <td align="center"><img src="docs/screenshots/app/settings-layouts.png" alt="Lens Settings, Layouts tab, with a card and shortcut for each layout" width="420"><br>Settings: every layout and its shortcut</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app/snap-hud-closeup.png" alt="The snap HUD reading Right Half, one half" width="380"><br>Snap HUD after a move</td>
+    <td align="center"><img src="docs/screenshots/app/tour-3-corner.png" alt="The welcome tour step Now try a corner" width="420"><br>First-run tour</td>
+  </tr>
+</table>
+
+More screenshots, plus the design mockups explored before Lens was built, are in [docs/screenshots](docs/screenshots/README.md).
 
 ## Install
 

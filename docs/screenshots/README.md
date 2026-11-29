@@ -2,9 +2,25 @@
 
 Images of Lens, a keyboard-first window manager for macOS based on [Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny. Use them for a portfolio, a README or a release page.
 
-**These are design mockups and the app icon, not screenshots of the running app.** The mockups were drawn while choosing the new interface (November 2026) and rendered to PNG at 2x. The shipping SwiftUI interface follows directions B and C below but may differ in detail. Some mockups show "Tiler", a placeholder name used before the app was named Lens.
+The screenshots in `app/` are of the running app (Lens 0.1.6 on macOS, dark appearance, Mac key labels), captured on a Retina display, so pixel sizes are twice the size in points. The demo windows are TextEdit and Finder.
 
-All mockups are 2x PNGs; sizes below are in points (pixels are double).
+## Screenshots of the app
+
+| File | What it shows |
+|---|---|
+| [app/menu-bar-panel.png](app/menu-bar-panel.png) | The menu bar panel open under the Lens icon: a grid of layouts for the front window with each shortcut, undo and redo, and quick toggles. |
+| [app/snap-hud.png](app/snap-hud.png) | Full screen, mid-snap: a Finder window has just snapped to the right half and the HUD names the layout and size. |
+| [app/snap-hud-closeup.png](app/snap-hud-closeup.png) | A close crop of the snap HUD ("Right Half · ½" with the size steps). |
+| [app/halves.png](app/halves.png) | Two windows side by side in the left and right halves. |
+| [app/corners.png](app/corners.png) | Four windows, one in each corner. |
+| [app/settings-layouts.png](app/settings-layouts.png) | Settings, Layouts tab: every layout as a card with its shortcut, and a side panel for editing the selected one and the sizes a held-key resize steps through. |
+| [app/settings-general.png](app/settings-general.png) | Settings, General tab: startup, appearance, the snap HUD switch, Mac or PC key labels, and the welcome tour. |
+| [app/tour-1-keyboard.png](app/tour-1-keyboard.png) | Welcome tour: choosing a Mac or PC keyboard. |
+| [app/tour-2-snap-left.png](app/tour-2-snap-left.png) | Welcome tour: snap the tour's window to the left. |
+| [app/tour-3-corner.png](app/tour-3-corner.png) | Welcome tour: "Now try a corner". |
+| [app/tour-4-fill.png](app/tour-4-fill.png) | Welcome tour: fill the screen. |
+| [app/tour-5-undo.png](app/tour-5-undo.png) | Welcome tour: "Undo a move". |
+| [app/tour-6-done.png](app/tour-6-done.png) | Welcome tour: the final step. |
 
 ## App icon
 
@@ -13,20 +29,9 @@ All mockups are 2x PNGs; sizes below are in points (pixels are double).
 | [icon/lens-app-icon-1024.png](icon/lens-app-icon-1024.png) | The Lens app icon as it ships in the app (1024×1024): a single lens with its left half tinted, a nod to Spectacle without copying its icon. |
 | [icon/lens-app-icon-dark-1024.png](icon/lens-app-icon-dark-1024.png) | The dark-appearance variant of the same icon, from the design exploration. |
 
-## Chosen interface direction (mockups)
+## Design mockups
 
-Lens uses direction **B, the layout map** (edit shortcuts on a picture of the screen) together with the **snap HUD** from direction C.
-
-| File | Size | What it shows |
-|---|---|---|
-| [mockups/chosen/layout-map-editor.png](mockups/chosen/layout-map-editor.png) | 880×580 | Settings window: every window position as a card with its shortcut, and a side panel for editing the selected one, including which sizes a repeated press cycles through (½ → ⅔ → ¾ → ¼ → ⅓). |
-| [mockups/chosen/snap-hud.png](mockups/chosen/snap-hud.png) | 880×580 | The snap HUD: after a shortcut, a small overlay names the position and the current step in the size cycle. |
-| [mockups/chosen/menu-bar-layout-grid.png](mockups/chosen/menu-bar-layout-grid.png) | 420×580 | Menu bar panel: a grid of positions for moving the front window with one click, plus the size cycle and display buttons. |
-| [mockups/chosen/first-run-try-it.png](mockups/chosen/first-run-try-it.png) | 640×580 | First-run tour: after Accessibility access is granted, it asks you to try a shortcut and shows the result. |
-
-## Other directions explored (mockups)
-
-Kept to show the design process. None of these were built.
+Design mockups drawn in November 2026 while choosing the interface, rendered to PNG at 2x. Lens went with a layout map in Settings plus a snap HUD; the directions below were explored and not built. Some show "Tiler", a placeholder name used before the app was named Lens.
 
 | File | Direction |
 |---|---|
