@@ -391,6 +391,10 @@ static BOOL SpectacleIsRunningUnitTests(void)
   void (^action)(SpectacleShortcut *) = ^(SpectacleShortcut *shortcut) {
     [self->_windowPositionManager moveFrontmostWindowElement:[SpectacleAccessibilityElement frontmostWindowElement]
                                                       action:shortcut.windowAction];
+    // Lets the first-run tour see the shortcut even when the hot key took the key press first.
+    [[NSNotificationCenter defaultCenter] postNotificationName:SpectacleOnboardingWindowController.shortcutPerformedNotificationName
+                                                        object:self
+                                                      userInfo:@{SpectacleOnboardingWindowController.shortcutNameUserInfoKey: shortcut.shortcutName}];
   };
   NSArray<SpectacleShortcut *> *shortcuts = [_shortcutStorage loadShortcutsWithAction:action];
   if (shortcuts.count != 0) {

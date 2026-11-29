@@ -78,15 +78,31 @@ final class SettingsModel: ObservableObject {
   @Published private(set) var isStatusItemEnabled = true
   @Published private(set) var appearance = AppearancePreference.system
   @Published private(set) var isSnapHUDEnabled = true
+  @Published private(set) var keyboardStyle = KeyboardStyle.current
+  private var keyboardObserver: NSObjectProtocol?
 
   init(dataSource: SpectacleSettingsDataSource) {
     self.dataSource = dataSource
+    keyboardObserver = NotificationCenter.default.addObserver(
+      forName: Notification.Name(KeyboardStyle.changedNotificationName), object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.reload()
+    }
+  }
+
+  var keyboardStyleBinding: Binding<KeyboardStyle> {
+    Binding(get: { self.keyboardStyle }, set: { style in
+      KeyboardStyle.current = style
+      self.reload()
+    })
   }
 
   func reload() {
     var strings: [String: String] = [:]
+    keyboardStyle = KeyboardStyle.current
     for entry in ShortcutCatalog.entries {
       strings[entry.shortcutName] = dataSource?.settingsShortcutDisplayString(forShortcutName: entry.shortcutName)
+        .map { keyboardStyle.format($0) }
     }
     displayStrings = strings
     isLoginItemEnabled = dataSource?.settingsIsLoginItemEnabled() ?? false
@@ -273,6 +289,8 @@ struct ShortcutChip: View {
     Text(text ?? "None")
       .font(.system(size: 11.5, weight: .medium))
       .foregroundColor(text == nil ? .secondary : .primary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
       .padding(.horizontal, 7)
       .padding(.vertical, 3)
       .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.08)))
@@ -373,6 +391,21 @@ struct GeneralSettings: View {
           .frame(width: 300)
         }
         Toggle("Show the snap HUD after each move", isOn: model.snapHUDBinding)
+        HStack {
+          Text("Keyboard")
+          Picker("", selection: model.keyboardStyleBinding) {
+            ForEach(KeyboardStyle.allCases, id: \.self) { style in
+              Text(style.title).tag(style)
+            }
+          }
+          .pickerStyle(SegmentedPickerStyle())
+          .labelsHidden()
+          .frame(width: 300)
+        }
+        Text("Changes how shortcuts are written: ⌃ ⌥ ⌘ on a Mac keyboard, Ctrl, Alt and Win on a PC keyboard.")
+          .font(.system(size: 11))
+          .foregroundColor(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
       SettingsGroup(title: "Shortcuts") {
         Button("Restore Default Shortcuts…") {
