@@ -146,6 +146,7 @@ struct OnboardingLesson: Equatable {
 
 final class OnboardingModel: ObservableObject {
   enum Step: Equatable {
+    case keyboard
     case permission
     case lesson(Int)
     case done
@@ -175,7 +176,8 @@ final class OnboardingModel: ObservableObject {
   weak var delegate: SpectacleOnboardingDelegate?
   var onClose: () -> Void = {}
 
-  @Published var step: Step = .permission
+  @Published var step: Step = .keyboard
+  @Published var keyboardStyle = KeyboardStyle.current
   @Published var justGranted = false
   @Published var completedLessons: Set<Int> = []
   @Published var shortcuts: [String: String] = [:]
@@ -193,6 +195,15 @@ final class OnboardingModel: ObservableObject {
     }
     strings["UndoLastMove"] = delegate?.onboardingShortcutDisplayString(forShortcutName: "UndoLastMove")
     shortcuts = strings
+    keyboardStyle = KeyboardStyle.current
+    step = .keyboard
+  }
+
+  /// Saves the keyboard picked on the first step and moves on.
+  func choose(_ style: KeyboardStyle) {
+    KeyboardStyle.current = style
+    keyboardStyle = style
+    NotificationCenter.default.post(name: Notification.Name(KeyboardStyle.changedNotificationName), object: nil)
     if SpectacleAccessibilityPermission.isGranted {
       step = .lesson(0)
     } else {
@@ -223,6 +234,8 @@ final class OnboardingModel: ObservableObject {
 
   func next() {
     switch step {
+    case .keyboard:
+      choose(keyboardStyle)
     case .permission:
       step = .lesson(0)
     case .lesson(let index):
@@ -235,7 +248,7 @@ final class OnboardingModel: ObservableObject {
 
   var progress: Double {
     switch step {
-    case .permission: return 0
+    case .keyboard, .permission: return 0
     case .lesson(let index): return Double(index + (completedLessons.contains(index) ? 1 : 0)) / Double(Self.lessons.count)
     case .done: return 1
     }
@@ -256,18 +269,21 @@ struct OnboardingView: View {
         }
         Spacer(minLength: 0)
         switch model.step {
+        case .keyboard:
+          KeyboardStep(model: model)
         case .permission:
           PermissionStep(model: model)
         case .lesson(let index):
           LessonStep(
             lesson: OnboardingModel.lessons[index],
             shortcuts: model.shortcuts,
-            isComplete: model.completedLessons.contains(index))
+            isComplete: model.completedLessons.contains(index),
+            style: model.keyboardStyle)
         case .done:
           DoneStep()
         }
         Spacer(minLength: 0)
-        if model.step != .permission {
+        if model.step != .permission && model.step != .keyboard {
           ProgressBar(value: model.progress)
             .frame(width: 220, height: 5)
         }
@@ -285,7 +301,7 @@ struct OnboardingView: View {
         }
         Spacer()
         switch model.step {
-        case .permission:
+        case .keyboard, .permission:
           EmptyView()
         case .lesson(let index):
           Button(OnboardingModel.lessons[index].nextTitle) { model.next() }
@@ -322,6 +338,59 @@ struct Banner: View {
   }
 }
 
+struct KeyboardStep: View {
+  @ObservedObject var model: OnboardingModel
+
+  var body: some View {
+    VStack(spacing: 14) {
+      Text("Which keyboard do you use?")
+        .font(.system(size: 22, weight: .bold))
+        .multilineTextAlignment(.center)
+      Text("\(appDisplayName) writes its shortcuts with the key names on your keyboard. You can change this later in Settings.")
+        .font(.system(size: 13))
+        .foregroundColor(.secondary)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 420)
+      HStack(spacing: 16) {
+        KeyboardChoice(style: .mac, keys: "⌃ Control   ⌥ Option   ⌘ Command") { model.choose(.mac) }
+        KeyboardChoice(style: .pc, keys: "Ctrl   Alt   Win") { model.choose(.pc) }
+      }
+      .padding(.top, 8)
+    }
+  }
+}
+
+struct KeyboardChoice: View {
+  let style: KeyboardStyle
+  let keys: String
+  let onChoose: () -> Void
+
+  var body: some View {
+    Button(action: onChoose) {
+      VStack(spacing: 8) {
+        Text(style == .mac ? "Mac keyboard" : "PC / Windows keyboard")
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundColor(.primary)
+        Text(keys)
+          .font(.system(size: 12))
+          .foregroundColor(.secondary)
+      }
+      .frame(width: 220, height: 84)
+      .background(
+        RoundedRectangle(cornerRadius: 10)
+          .fill(Color(NSColor.controlBackgroundColor))
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 10)
+          .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+      )
+      .contentShape(RoundedRectangle(cornerRadius: 10))
+    }
+    .buttonStyle(PlainButtonStyle())
+  }
+}
+
 struct PermissionStep: View {
   @ObservedObject var model: OnboardingModel
 
@@ -349,6 +418,7 @@ struct LessonStep: View {
   let lesson: OnboardingLesson
   let shortcuts: [String: String]
   let isComplete: Bool
+  let style: KeyboardStyle
 
   private var rows: [(label: String?, shortcut: String)] {
     lesson.shortcutNames.enumerated().compactMap { index, name -> (label: String?, shortcut: String)? in
@@ -381,7 +451,7 @@ struct LessonStep: View {
               }
               HStack(alignment: .top, spacing: 8) {
                 ForEach(Array(keycaps(for: row.shortcut).enumerated()), id: \.offset) { _, key in
-                  Keycap(label: key)
+                  Keycap(label: key, style: style)
                 }
               }
             }
@@ -394,7 +464,7 @@ struct LessonStep: View {
           .foregroundColor(.secondary)
       }
       if lesson.showsUndoTip, let undo = shortcuts["UndoLastMove"] {
-        Text("Changed your mind? Undo (\(undo)) puts a window back where it was, one move at a time.")
+        Text("Changed your mind? Undo (\(style.format(undo))) puts a window back where it was, one move at a time.")
           .font(.system(size: 11.5))
           .foregroundColor(.secondary)
           .multilineTextAlignment(.center)
@@ -426,41 +496,70 @@ func keycaps(for shortcut: String) -> [String] {
   return caps
 }
 
-/// The text on a keycap. Modifiers are spelled out, because a bare ⌃ reads as a caret.
-func keycapTitle(for label: String) -> String {
-  switch label {
-  case "⌃": return "Ctrl"
-  case "⌥": return "⌥ Option"
-  case "⇧": return "⇧ Shift"
-  case "⌘": return "⌘ Cmd"
-  default: return label
+/// Which keyboard people use: a Mac keyboard, or a PC keyboard where Ctrl, Alt and the Windows key
+/// stand in for Control, Option and Command. Picked in the welcome tour and in Settings; it only
+/// changes how shortcuts are written.
+enum KeyboardStyle: String, CaseIterable {
+  case mac
+  case pc
+
+  static let defaultsKey = "LensKeyboardStyle"
+
+  /// Posted when the keyboard changes, so open windows can rewrite their shortcuts.
+  static let changedNotificationName = "LensKeyboardStyleChangedNotification"
+
+  static var current: KeyboardStyle {
+    get { UserDefaults.standard.string(forKey: defaultsKey).flatMap(KeyboardStyle.init(rawValue:)) ?? .mac }
+    set { UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey) }
+  }
+
+  var title: String {
+    switch self {
+    case .mac: return "Mac keyboard"
+    case .pc: return "PC keyboard"
+    }
+  }
+
+  /// The name of a modifier symbol on this keyboard, or nil for a key that is not a modifier.
+  func modifierName(_ symbol: String) -> String? {
+    switch (self, symbol) {
+    case (.mac, "⌃"): return "⌃ Control"
+    case (.mac, "⌥"): return "⌥ Option"
+    case (.mac, "⇧"): return "⇧ Shift"
+    case (.mac, "⌘"): return "⌘ Command"
+    case (.pc, "⌃"): return "Ctrl"
+    case (.pc, "⌥"): return "Alt"
+    case (.pc, "⇧"): return "Shift"
+    case (.pc, "⌘"): return "Win"
+    default: return nil
+    }
+  }
+
+  /// A shortcut's display string, such as "⌃⌘→", written for this keyboard. Mac keeps the symbols;
+  /// PC spells it out as "Ctrl+Win+→".
+  func format(_ shortcut: String) -> String {
+    guard self == .pc else {
+      return shortcut
+    }
+    return keycaps(for: shortcut).map { modifierName($0) ?? $0 }.joined(separator: "+")
   }
 }
 
-/// A note under a keycap for keys that are named differently on a Windows keyboard.
-func keycapCaption(for label: String) -> String? {
-  switch label {
-  case "⌥": return "Alt on a PC keyboard"
-  case "⌘": return "Windows key on a PC keyboard"
-  default: return nil
-  }
+/// The text on a keycap: modifiers spelled out for the keyboard, other keys as they are.
+func keycapTitle(for label: String, style: KeyboardStyle) -> String {
+  style.modifierName(label) ?? label
 }
 
 struct Keycap: View {
   let label: String
+  let style: KeyboardStyle
 
   var body: some View {
-    VStack(spacing: 4) {
-      cap
-      Text(keycapCaption(for: label) ?? " ")
-        .font(.system(size: 10.5))
-        .foregroundColor(.secondary)
-        .fixedSize()
-    }
+    cap
   }
 
   private var cap: some View {
-    let title = keycapTitle(for: label)
+    let title = keycapTitle(for: label, style: style)
     return Text(title)
       .font(.system(size: title.count > 1 ? 17 : 22, weight: .medium))
       .frame(minWidth: 52, minHeight: 52)
