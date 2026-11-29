@@ -2,7 +2,7 @@
 
 Thanks for your interest in Lens! Bug reports, ideas, translations and pull requests are all
 welcome. Please report issues and send pull requests to
-[this repository](https://github.com/lecter255/spectacle), not to the original (archived)
+[this repository](https://github.com/lecter255/Lens), not to the original (archived)
 Spectacle project.
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a
@@ -10,9 +10,9 @@ security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public 
 
 ## Reporting a bug
 
-1. Search the [existing issues](https://github.com/lecter255/spectacle/issues) first, and read the
+1. Search the [existing issues](https://github.com/lecter255/Lens/issues) first, and read the
    [troubleshooting section](README.md#troubleshooting) of the README.
-2. Open a [bug report](https://github.com/lecter255/spectacle/issues/new/choose). The form asks for:
+2. Open a [bug report](https://github.com/lecter255/Lens/issues/new/choose). The form asks for:
    1. your Lens version (hover over the menu bar icon),
    2. your macOS version,
    3. the app whose window misbehaved, and your display setup,
@@ -22,7 +22,7 @@ security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public 
 ## Suggesting a feature
 
 Lens aims to stay a small, keyboard-first window manager. Ideas that fit that goal are the most
-likely to be picked up. Open a [feature request](https://github.com/lecter255/spectacle/issues/new/choose)
+likely to be picked up. Open a [feature request](https://github.com/lecter255/Lens/issues/new/choose)
 and describe the problem you want solved, not only the solution.
 
 ## Sending a pull request

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/lecter255/spectacle/releases/latest) of Lens gets
+Only the [latest release](https://github.com/lecter255/Lens/releases/latest) of Lens gets
 security fixes. Run the install command again to update.
 
 ## Reporting a vulnerability
@@ -10,7 +10,7 @@ security fixes. Run the install command again to update.
 Please **don't** open a public issue for a security problem. Report it privately through GitHub
 instead:
 
-1. Go to the repository's [Security tab](https://github.com/lecter255/spectacle/security).
+1. Go to the repository's [Security tab](https://github.com/lecter255/Lens/security).
 2. Click **Report a vulnerability**, and describe the problem and how to reproduce it.
 
 You should get a reply within a week. Lens is maintained by volunteers in their spare time, so

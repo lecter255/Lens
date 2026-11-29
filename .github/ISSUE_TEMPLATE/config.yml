@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security problem privately
-    url: https://github.com/lecter255/spectacle/security/advisories/new
+    url: https://github.com/lecter255/Lens/security/advisories/new
     about: Please don't open a public issue for security problems.
   - name: Original Spectacle project (archived)
     url: https://github.com/eczarny/spectacle

@@ -1,13 +1,13 @@
 #!/bin/bash
 # Installs (or updates) Lens from the latest GitHub release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/lecter255/spectacle/master/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
 #
 # Puts Lens.app in /Applications (or ~/Applications if /Applications isn't writable), then opens it.
 # Set LENS_VERSION=0.1.0 to install a specific release instead of the latest one.
 set -euo pipefail
 
-repo="lecter255/spectacle"
+repo="lecter255/Lens"
 app_name="Lens.app"
 bundle_id="io.github.lecter255.Spectacle"
 
