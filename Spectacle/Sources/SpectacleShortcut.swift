@@ -76,7 +76,7 @@ final class SpectacleShortcut: NSObject, NSCoding {
     SpectacleShortcutKeyBindings.keyBinding(for: self)
   }
 
-  /// The `kSpectacleWindowAction…` constant this shortcut performs.
+  /// The `WindowAction` raw value this shortcut performs.
   @objc var windowAction: String {
     guard let shortcutName = shortcutName else {
       return Self.noWindowAction

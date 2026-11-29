@@ -50,7 +50,7 @@ final class SpectacleWindowPositionManager: NSObject {
           innerWindowMover: SpectacleBestEffortWindowMover())))
   }
 
-  /// Performs `action` (a `kSpectacleWindowAction…` constant) on the window, including undo and
+  /// Performs `action` (a `WindowAction` raw value) on the window, including undo and
   /// redo. A nil window (no app has focus, or it has no windows) gives failure feedback.
   @objc(moveFrontmostWindowElement:action:)
   func moveFrontmostWindowElement(_ frontmostWindowElement: SpectacleAccessibilityElement?, action: String) {

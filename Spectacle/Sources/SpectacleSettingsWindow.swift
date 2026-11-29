@@ -1,11 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// What the settings window needs from the Objective-C side: the shortcut recorders, the shortcut
+/// What the settings window needs from its controller: the shortcut recorders, the shortcut
 /// labels, and the settings that still live there.
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
 @objc(SpectacleSettingsDataSource)
 public protocol SpectacleSettingsDataSource: AnyObject {
   /// The shortcut recorder view for a stored shortcut name, such as "MoveToLeftHalf".

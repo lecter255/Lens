@@ -6,9 +6,6 @@ import Foundation
 /// The choice is stored in user defaults under `AppearancePreference.defaultsKey`. Nothing stored
 /// means "Match System", which leaves `NSApp.appearance` nil so AppKit follows the system setting
 /// and switches automatically when it changes.
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
 @objc(SpectacleAppearance)
 public final class SpectacleAppearance: NSObject {
   @objc public static let shared = SpectacleAppearance()

@@ -2,12 +2,9 @@ import AppKit
 import SwiftUI
 
 /// What the menu bar panel asks of the rest of the app. The app delegate implements it.
-///
-/// It is `public` because, without a bridging header, only public declarations are written to the
-/// generated `Spectacle-Swift.h` that the Objective-C code imports.
 @objc(SpectacleStatusPanelDelegate)
 public protocol SpectacleStatusPanelDelegate: AnyObject {
-  /// Performs a `kSpectacleWindowAction…` constant on the frontmost window, as its shortcut would.
+  /// Performs a `WindowAction` raw value on the frontmost window, as its shortcut would.
   func statusPanelPerformAction(_ actionName: String)
   /// Lays out a half or corner at a specific size.
   func statusPanelPerformAction(_ actionName: String, fractionNumerator: Double, fractionDenominator: Double)
@@ -17,7 +14,7 @@ public protocol SpectacleStatusPanelDelegate: AnyObject {
   func statusPanelShowFullMenu()
   /// The frontmost window's frame in accessibility coordinates (top-left origin), or `CGRect.null`.
   func statusPanelFrontmostWindowRect() -> CGRect
-  /// Display strings for the current shortcuts, keyed by `kSpectacleWindowAction…` constant.
+  /// Display strings for the current shortcuts, keyed by `WindowAction` raw value.
   func statusPanelShortcutDisplayStrings() -> [String: String]
 }
 
