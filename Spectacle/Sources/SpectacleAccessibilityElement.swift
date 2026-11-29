@@ -119,6 +119,15 @@ class SpectacleAccessibilityElement: NSObject {
     return rect
   }
 
+  /// Brings the window to the front of its app and makes it the app's main window.
+  func raise() {
+    guard let underlyingElement = underlyingElement else {
+      return
+    }
+    AXUIElementSetAttributeValue(underlyingElement, kAXMainAttribute as CFString, kCFBooleanTrue)
+    AXUIElementPerformAction(underlyingElement, kAXRaiseAction as CFString)
+  }
+
   @objc func isSheet() -> Bool {
     stringValue(ofAttribute: kAXRoleAttribute) == kAXSheetRole
   }

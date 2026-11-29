@@ -12,6 +12,21 @@ enum LensCommand: String, CaseIterable {
   case saveWorkspace2 = "LensCommandSaveWorkspace2"
   case saveWorkspace3 = "LensCommandSaveWorkspace3"
   case showGridOverlay = "LensCommandShowGridOverlay"
+  case focusLeft = "LensCommandFocusLeft"
+  case focusRight = "LensCommandFocusRight"
+  case focusUp = "LensCommandFocusUp"
+  case focusDown = "LensCommandFocusDown"
+
+  /// For the focus commands, the direction they move focus.
+  var focusDirection: FocusDirection? {
+    switch self {
+    case .focusLeft: return .left
+    case .focusRight: return .right
+    case .focusUp: return .up
+    case .focusDown: return .down
+    default: return nil
+    }
+  }
 
   /// For the workspace commands, the slot they act on (from 0).
   var workspaceSlot: Int? {

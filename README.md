@@ -30,10 +30,11 @@ Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric C
 6. **Gaps between windows**, from none to 24 points, set in Settings > General.
 7. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it. Open it with ⌃⌥⌘Space, move around with the arrow keys, type to filter and press Return.
 8. **A grid overlay**: press ⌃⌥⌘G, then two letter keys to span the front window across that part of a 4 × 3 grid. Tab shows every shortcut on one sheet.
-9. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
-10. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
-11. **Light and dark appearance**, following the system or forced either way.
-12. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
+9. **Move focus between windows**: Ctrl+Shift+arrow (⌃⇧←→↑↓) jumps to the nearest window in that direction.
+10. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
+11. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
+12. **Light and dark appearance**, following the system or forced either way.
+13. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
 
 ## Screenshots
 
@@ -119,6 +120,7 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 | Restore workspace 1, 2, 3 | ⌃⌥⌘1, ⌃⌥⌘2, ⌃⌥⌘3 |
 | Save workspace 1, 2, 3 | ⌃⌥⇧⌘1, ⌃⌥⇧⌘2, ⌃⌥⇧⌘3 |
 | Grid overlay and shortcut sheet | ⌃⌥⌘G |
+| Focus the window to the left, right, above or below | ⌃⇧←, ⌃⇧→, ⌃⇧↑, ⌃⇧↓ |
 
 ⌘ is Command, ⌥ is Option (Alt), ⌃ is Control and ⇧ is Shift.
 

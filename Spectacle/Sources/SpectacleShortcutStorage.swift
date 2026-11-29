@@ -53,6 +53,10 @@ enum SpectacleShortcutNames {
     "SaveWorkspace2",
     "SaveWorkspace3",
     "ShowGridOverlay",
+    "FocusLeft",
+    "FocusRight",
+    "FocusUp",
+    "FocusDown",
   ]
 }
 
@@ -277,6 +281,10 @@ final class SpectacleDefaultShortcuts: NSObject {
     ("SaveWorkspace2", "ctrl+alt+shift+cmd+2"),
     ("SaveWorkspace3", "ctrl+alt+shift+cmd+3"),
     ("ShowGridOverlay", "ctrl+alt+cmd+g"),
+    ("FocusLeft", "ctrl+shift+left"),
+    ("FocusRight", "ctrl+shift+right"),
+    ("FocusUp", "ctrl+shift+up"),
+    ("FocusDown", "ctrl+shift+down"),
   ]
 
   @objc(shortcutsWithAction:)

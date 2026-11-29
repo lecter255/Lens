@@ -195,6 +195,10 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
       performWorkspace(slot: slot, save: command.isSaveWorkspace)
       return
     }
+    if let direction = command.focusDirection {
+      LensFocus.focus(direction)
+      return
+    }
     switch command {
     case .showLayoutPanel:
       if let button = statusItem?.button, let statusPanel = statusPanel {
