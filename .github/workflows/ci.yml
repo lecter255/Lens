@@ -107,7 +107,11 @@ jobs:
           # The second build must satisfy the requirement recorded for the first.
           codesign --verify --verbose=2 -R="$first_req" "$work/second.app"
           # And the two builds really are different code.
-          test "$(codesign -dv "$work/first.app" 2>&1 | grep CDHash)" != "$(codesign -dv "$work/second.app" 2>&1 | grep CDHash)"
+          first_hash="$(codesign -dvvv "$work/first.app" 2>&1 | grep '^CDHash=')"
+          second_hash="$(codesign -dvvv "$work/second.app" 2>&1 | grep '^CDHash=')"
+          echo "first $first_hash, second $second_hash"
+          test -n "$first_hash"
+          test "$first_hash" != "$second_hash"
 
       - name: Package Release build
         run: |

@@ -20,4 +20,13 @@ public enum WindowAction: String, CaseIterable {
   case previousThird = "SpectacleWindowActionPreviousThird"
   case larger = "SpectacleWindowActionLarger"
   case smaller = "SpectacleWindowActionSmaller"
+  // Fixed sizes beyond halves, corners and thirds.
+  case leftSixty = "LensWindowActionLeftSixty"
+  case rightForty = "LensWindowActionRightForty"
+  case centerSeventy = "LensWindowActionCenterSeventy"
+  case readingColumn = "LensWindowActionReadingColumn"
+  // Sizes people set themselves in Settings (see `CustomLayouts`).
+  case custom1 = "LensWindowActionCustom1"
+  case custom2 = "LensWindowActionCustom2"
+  case custom3 = "LensWindowActionCustom3"
 }
