@@ -58,8 +58,7 @@ private enum LegacySessionLoginItems {
       return
     }
     _ = LSSharedFileListInsertItemURL(
-      list, kLSSharedFileListItemLast.takeUnretainedValue(), nil, nil, applicationURL as CFURL, nil, nil)?
-      .release()
+      list, kLSSharedFileListItemLast.takeUnretainedValue(), nil, nil, applicationURL as CFURL, nil, nil)
   }
 
   static func remove(_ applicationURL: URL) {
