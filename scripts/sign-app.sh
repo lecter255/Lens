@@ -76,5 +76,5 @@ codesign --force --keychain "$keychain" --sign "$identity" \
 codesign --verify --deep --strict --verbose=2 "$app"
 echo "Designated requirement:"
 codesign --display --requirements - "$app" 2>&1 | grep designated
-codesign --display --requirements - "$app" 2>&1 | grep -q "$cert_sha1" \
+codesign --display --requirements - "$app" 2>&1 | grep -qi "$cert_sha1" \
   || { echo "::error::The designated requirement does not name the Lens certificate."; exit 1; }
