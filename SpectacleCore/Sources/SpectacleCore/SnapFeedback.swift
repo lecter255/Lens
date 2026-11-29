@@ -113,13 +113,6 @@ extension WindowAction {
     case .previousThird: return "Previous Third"
     case .larger: return "Larger"
     case .smaller: return "Smaller"
-    case .leftSixty: return "Left 60%"
-    case .rightForty: return "Right 40%"
-    case .centerSeventy: return "Center 70%"
-    case .readingColumn: return "Reading Column"
-    case .custom1: return "Custom 1"
-    case .custom2: return "Custom 2"
-    case .custom3: return "Custom 3"
     }
   }
 }

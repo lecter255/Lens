@@ -38,13 +38,6 @@ enum SpectacleShortcutNames {
     "MakeSmaller",
     "UndoLastMove",
     "RedoLastMove",
-    "MoveToLeftSixty",
-    "MoveToRightForty",
-    "MoveToCenterSeventy",
-    "MoveToReadingColumn",
-    "MoveToCustom1",
-    "MoveToCustom2",
-    "MoveToCustom3",
   ]
 }
 
@@ -234,8 +227,7 @@ final class SpectacleShortcutUserDefaultsStorage: NSObject, SpectacleShortcutSto
 /// The shortcuts Lens starts with, and goes back to on "Restore Defaults".
 @objc(SpectacleDefaultShortcuts)
 final class SpectacleDefaultShortcuts: NSObject {
-  /// A nil key binding means the shortcut starts out unset.
-  static let keyBindings: [(name: String, keyBinding: String?)] = [
+  static let keyBindings: [(name: String, keyBinding: String)] = [
     ("MoveToCenter", "alt+cmd+c"),
     ("MoveToFullscreen", "alt+cmd+f"),
     ("MoveToLeftHalf", "alt+cmd+left"),
@@ -254,13 +246,6 @@ final class SpectacleDefaultShortcuts: NSObject {
     ("MakeSmaller", "ctrl+alt+shift+left"),
     ("UndoLastMove", "alt+cmd+z"),
     ("RedoLastMove", "alt+shift+cmd+z"),
-    ("MoveToLeftSixty", "ctrl+alt+cmd+6"),
-    ("MoveToRightForty", "ctrl+alt+cmd+4"),
-    ("MoveToCenterSeventy", "ctrl+alt+cmd+c"),
-    ("MoveToReadingColumn", "ctrl+alt+cmd+r"),
-    ("MoveToCustom1", nil),
-    ("MoveToCustom2", nil),
-    ("MoveToCustom3", nil),
   ]
 
   @objc(shortcutsWithAction:)
@@ -285,7 +270,7 @@ final class SpectacleDefaultShortcuts: NSObject {
     let usedKeys = stored.filter { !$0.isClearedShortcut() }.map(keys)
     var result = stored
     for shortcut in shortcuts(action: action) where !storedNames.contains(shortcut.shortcutName ?? "") {
-      if !shortcut.isClearedShortcut() && usedKeys.contains(where: { $0 == keys(shortcut) }) {
+      if usedKeys.contains(where: { $0 == keys(shortcut) }) {
         result.append(SpectacleShortcut(shortcutName: shortcut.shortcutName, shortcutKeyBinding: nil, shortcutAction: action))
       } else {
         result.append(shortcut)

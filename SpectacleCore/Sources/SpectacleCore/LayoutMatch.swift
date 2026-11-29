@@ -19,16 +19,11 @@ public struct LayoutMatch: Equatable {
   /// - Parameters:
   ///   - window: The window's frame, in the same bottom-left-origin space as `screen`.
   ///   - screen: The visible frame of the screen the window is on.
-  ///   - gap: The window gap in points, as set in Settings.
-  ///   - customRegions: The custom layouts' regions, as set in Settings.
-  public static func match(
-    window: Rect, screen: Rect, tolerance: Double = 2, gap: Double = 0,
-    customRegions: [Rect] = CustomLayouts.defaultRegions
-  ) -> LayoutMatch? {
+  public static func match(window: Rect, screen: Rect, tolerance: Double = 2) -> LayoutMatch? {
     func matches(_ action: WindowAction, _ fraction: Fraction) -> Bool {
       let frame = WindowLayout.frame(
         for: action, window: window, sourceScreen: screen, destinationScreen: screen,
-        fraction: fraction, gap: gap, customRegions: customRegions)
+        fraction: fraction)
       return abs(frame.minX - window.minX) <= tolerance
         && abs(frame.minY - window.minY) <= tolerance
         && abs(frame.maxX - window.maxX) <= tolerance
@@ -40,11 +35,6 @@ public struct LayoutMatch: Equatable {
     for action in WindowAction.allCases where action.resizeMirror != nil {
       for fraction in ResizeSession.sizes where matches(action, fraction) {
         return LayoutMatch(action: action, fraction: fraction)
-      }
-    }
-    for action in WindowAction.allCases where action.fixedRegion != nil || action.customIndex != nil {
-      if matches(action, .oneHalf) {
-        return LayoutMatch(action: action, fraction: .oneHalf)
       }
     }
     if matches(.center, .oneHalf) {
@@ -62,9 +52,6 @@ public enum LayoutGrid {
     .previousThird, .nextThird, .center, .fullscreen,
     .smaller, .larger, .previousDisplay, .nextDisplay,
   ]
-
-  /// The row of fixed sizes under the main grid.
-  public static let moreSizes: [WindowAction] = [.leftSixty, .rightForty, .centerSeventy, .readingColumn]
 }
 
 extension WindowAction {
@@ -87,13 +74,6 @@ extension WindowAction {
     case .previousThird: return "← Third"
     case .larger: return "Larger"
     case .smaller: return "Smaller"
-    case .leftSixty: return "Left 60%"
-    case .rightForty: return "Right 40%"
-    case .centerSeventy: return "Center 70%"
-    case .readingColumn: return "Reading"
-    case .custom1: return "Custom 1"
-    case .custom2: return "Custom 2"
-    case .custom3: return "Custom 3"
     }
   }
 
@@ -113,8 +93,6 @@ extension WindowAction {
     case .nextThird: return Rect(x: 2.0 / 3, y: 0, width: 1.0 / 3, height: 1)
     case .center: return Rect(x: 0.25, y: 0.2, width: 0.5, height: 0.6)
     case .fullscreen: return Rect(x: 0, y: 0, width: 1, height: 1)
-    case .leftSixty, .rightForty, .centerSeventy, .readingColumn: return fixedRegion
-    case .custom1, .custom2, .custom3: return region(customRegions: CustomLayouts.defaultRegions)
     case .larger, .smaller, .nextDisplay, .previousDisplay: return nil
     }
   }

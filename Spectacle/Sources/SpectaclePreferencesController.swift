@@ -8,7 +8,12 @@ final class SpectaclePreferencesController: NSWindowController {
   static let restoreDefaultShortcutsNotification = Notification.Name("SpectacleRestoreDefaultShortcutsNotification")
 
   /// The shortcuts that get a recorder, in the order the settings window used to list them.
-  static let recordedShortcutNames = SpectacleShortcutNames.all
+  static let recordedShortcutNames = [
+    "MoveToCenter", "MoveToFullscreen", "MoveToLeftHalf", "MoveToRightHalf", "MoveToTopHalf",
+    "MoveToBottomHalf", "MoveToUpperLeft", "MoveToLowerLeft", "MoveToUpperRight", "MoveToLowerRight",
+    "MoveToNextDisplay", "MoveToPreviousDisplay", "MoveToNextThird", "MoveToPreviousThird",
+    "MakeLarger", "MakeSmaller", "UndoLastMove", "RedoLastMove",
+  ]
 
   private let shortcutManager: SpectacleShortcutManager
   private let windowPositionManager: SpectacleWindowPositionManager

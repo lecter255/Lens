@@ -46,33 +46,7 @@ class SpectacleWindowPositionCalculator: NSObject {
       window: Rect(windowRect),
       sourceScreen: Rect(visibleFrameOfSourceScreen),
       destinationScreen: Rect(visibleFrameOfDestinationScreen),
-      fraction: Fraction(numerator: fractionNumerator, denominator: fractionDenominator),
-      gap: LayoutSettings.gap,
-      customRegions: LayoutSettings.customRegions)
+      fraction: Fraction(numerator: fractionNumerator, denominator: fractionDenominator))
     return SpectacleWindowPositionCalculationResult(action: action, windowRect: CGRect(frame))
-  }
-}
-
-/// The layout settings people change in Settings: the gap between windows and the custom sizes.
-enum LayoutSettings {
-  static let changedNotification = Notification.Name("LensLayoutSettingsChangedNotification")
-
-  /// The gap between snapped windows, in points (0 when unset).
-  static var gap: Double {
-    get { WindowGap.clamped(UserDefaults.standard.double(forKey: WindowGap.defaultsKey)) }
-    set {
-      UserDefaults.standard.set(WindowGap.clamped(newValue), forKey: WindowGap.defaultsKey)
-      NotificationCenter.default.post(name: changedNotification, object: nil)
-    }
-  }
-
-  /// The regions of Custom 1, 2 and 3, as shares of the screen with a top-left origin.
-  static var customRegions: [Rect] {
-    get { CustomLayouts.regions(fromStored: UserDefaults.standard.stringArray(forKey: CustomLayouts.defaultsKey)) }
-    set {
-      UserDefaults.standard.set(
-        CustomLayouts.storedValue(of: newValue.map(CustomLayouts.clamped)), forKey: CustomLayouts.defaultsKey)
-      NotificationCenter.default.post(name: changedNotification, object: nil)
-    }
   }
 }
