@@ -68,6 +68,7 @@ public enum ShortcutCatalog {
     ]),
     Section(title: "Tools", entries: [
       Entry(shortcutName: "ShowLayoutPanel", action: nil, title: "Show Layout Panel"),
+      Entry(shortcutName: "ShowGridOverlay", action: nil, title: "Show Grid and Shortcuts"),
     ]),
   ]
 

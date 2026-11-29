@@ -205,6 +205,21 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
         statusPanel = panel
         panel.toggleWithoutButton()
       }
+    case .showGridOverlay:
+      let style = KeyboardStyle.current
+      var shortcuts: [String: String] = [:]
+      for shortcut in shortcutManager.shortcuts() where !shortcut.isClearedShortcut() {
+        if let name = shortcut.shortcutName {
+          shortcuts[name] = style.format(shortcut.displayString())
+        }
+      }
+      let overlay = LensGridOverlay.shared
+      if overlay.didMoveWindow == nil {
+        overlay.didMoveWindow = { [weak self] window, oldRect, newRect in
+          self?.windowPositionManager.recordMove(of: window, from: oldRect, to: newRect)
+        }
+      }
+      overlay.toggle(shortcuts: shortcuts)
     default:
       break
     }

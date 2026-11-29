@@ -117,6 +117,7 @@ final class SpectacleShortcut: NSObject, NSCoding {
     "SaveWorkspace1": LensCommand.saveWorkspace1.rawValue,
     "SaveWorkspace2": LensCommand.saveWorkspace2.rawValue,
     "SaveWorkspace3": LensCommand.saveWorkspace3.rawValue,
+    "ShowGridOverlay": LensCommand.showGridOverlay.rawValue,
     "UndoLastMove": SpectacleWindowPositionManager.undoAction,
     "RedoLastMove": SpectacleWindowPositionManager.redoAction,
   ]

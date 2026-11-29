@@ -11,6 +11,7 @@ enum LensCommand: String, CaseIterable {
   case saveWorkspace1 = "LensCommandSaveWorkspace1"
   case saveWorkspace2 = "LensCommandSaveWorkspace2"
   case saveWorkspace3 = "LensCommandSaveWorkspace3"
+  case showGridOverlay = "LensCommandShowGridOverlay"
 
   /// For the workspace commands, the slot they act on (from 0).
   var workspaceSlot: Int? {

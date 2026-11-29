@@ -52,6 +52,7 @@ enum SpectacleShortcutNames {
     "SaveWorkspace1",
     "SaveWorkspace2",
     "SaveWorkspace3",
+    "ShowGridOverlay",
   ]
 }
 
@@ -275,6 +276,7 @@ final class SpectacleDefaultShortcuts: NSObject {
     ("SaveWorkspace1", "ctrl+alt+shift+cmd+1"),
     ("SaveWorkspace2", "ctrl+alt+shift+cmd+2"),
     ("SaveWorkspace3", "ctrl+alt+shift+cmd+3"),
+    ("ShowGridOverlay", "ctrl+alt+cmd+g"),
   ]
 
   @objc(shortcutsWithAction:)
