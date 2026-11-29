@@ -1,9 +1,12 @@
 # License
 
-## Spectacle is distributed under the MIT License:
+## Lens is distributed under the MIT License
+
+Lens is based on Spectacle by Eric Czarny. The original copyright notice is kept below, as the
+license requires.
 
 Copyright (c) 2017 Eric Czarny <eczarny@gmail.com>
-Copyright (c) 2026 Contributors to this fork (https://github.com/lecter255/spectacle)
+Copyright (c) 2026 Derek (lecter255, https://github.com/lecter255) and the Lens contributors
 
 Permission  is hereby granted, free of charge, to any person obtaining a copy of
 this  software  and  associated documentation files (the "Software"), to deal in

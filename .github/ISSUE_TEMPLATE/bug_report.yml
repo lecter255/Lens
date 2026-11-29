@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! This is a community fork. Please don't report issues with it to the original Spectacle project.
+        Thanks for reporting! Lens is an independent project. Please don't report Lens issues to the original Spectacle project.
         Window bugs are usually specific to an app or a display setup, so the details below really help.
   - type: textarea
     id: what-happened
@@ -25,10 +25,10 @@ body:
       label: Which app's window?
       placeholder: "e.g. Safari 18.1, iTerm2 3.5"
   - type: input
-    id: spectacle-version
+    id: lens-version
     attributes:
-      label: Spectacle version
-      description: Shown in the title of the Preferences window, or the menu bar icon's tooltip.
+      label: Lens version
+      description: Hover over the menu bar icon to see it, e.g. "Lens 0.1.4".
     validations:
       required: true
   - type: input
@@ -48,5 +48,5 @@ body:
     id: console
     attributes:
       label: Console output
-      description: Anything from Spectacle in Console.app (filter by "Spectacle").
+      description: Anything from Lens in Console.app (search for "Lens").
       render: text

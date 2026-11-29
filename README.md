@@ -1,25 +1,37 @@
-# Lens
+<p align="center">
+  <img src="docs/screenshots/icon/lens-app-icon-1024.png" alt="Lens app icon" width="128" height="128">
+</p>
 
-[![CI](https://github.com/lecter255/spectacle/actions/workflows/ci.yml/badge.svg)](https://github.com/lecter255/spectacle/actions/workflows/ci.yml)
+<h1 align="center">Lens</h1>
 
-Easily organize windows without using a mouse.
+<p align="center">
+  A small, keyboard-first window manager for macOS.<br>
+  Snap any window to a half, corner or third of the screen without touching the mouse.
+</p>
 
-## About Lens
+<p align="center">
+  <a href="https://github.com/lecter255/spectacle/actions/workflows/ci.yml"><img src="https://github.com/lecter255/spectacle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/lecter255/spectacle/releases/latest"><img src="https://img.shields.io/github/v/release/lecter255/spectacle?label=release" alt="Latest release"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">
+</p>
 
-Lens is a keyboard-first window manager for macOS, inspired by [Spectacle](https://github.com/eczarny/spectacle), the window manager created by [Eric Czarny](https://github.com/eczarny). Spectacle is no longer maintained and its repository has been archived. Its author invited people to "feel free to make Spectacle your own", and Lens started from its code and is being rewritten in Swift with a new interface.
+> **Early release.** Lens is young (v0.1.x) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/spectacle/issues/new/choose).
 
-**Lens is not affiliated with, or endorsed by, Eric Czarny or the original Spectacle project.** Please do not report issues with Lens to the original project.
+Lens is inspired by, and started from the code of, [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny). Spectacle is no longer maintained; Lens is a rewrite in Swift with a new interface. See [Credits](#credits).
 
-See [CHANGELOG.md](CHANGELOG.md) for what has changed relative to the last Spectacle release (1.2).
+## Features
 
-## Credits
+1. **Keyboard shortcuts for every layout**: halves, quarters (corners), thirds, center, fill screen, larger and smaller, and moving a window to another display.
+2. **Grow and shrink while you hold the keys**: snap to the left half, keep holding ⌥⌘ and press → or ← to step through ¼, ⅓, ½, ⅔ and ¾ of the screen.
+3. **Undo and redo** any window move.
+4. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it.
+5. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
+6. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
+7. **Light and dark appearance**, following the system or forced either way.
+8. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
 
-- **Eric Czarny** created Spectacle and wrote the vast majority of its code over nearly a decade.
-- Everyone who contributed code and fixes to the original project. The full commit history is preserved in this repository; see also the [original contributors list](https://github.com/eczarny/spectacle/graphs/contributors).
-- **[Iiro Jäppinen](http://iiro.jappinen.fi)** designed the original Spectacle icons and artwork. Lens has its own app and menu bar icons.
-- The community translators behind the Finnish, French, Italian, Portuguese and Spanish localizations.
-
-Lens, like Spectacle, is distributed under the MIT License; see [LICENSE.md](LICENSE.md). The original copyright notice is retained as the license requires.
+Design mockups of the interface are in [docs/screenshots](docs/screenshots/README.md). They are mockups, not screenshots, so the shipping app may differ in detail.
 
 ## Install
 
@@ -29,104 +41,117 @@ Paste this into Terminal:
 curl -fsSL https://raw.githubusercontent.com/lecter255/spectacle/master/scripts/install.sh | bash
 ```
 
-It downloads the latest release, puts Lens in your Applications folder and opens it. Run the same command again to update. Then give Lens Accessibility access, which it needs to move windows: **System Settings > Privacy & Security > Accessibility**, and turn on Lens.
+The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/spectacle/releases), puts `Lens.app` in your Applications folder and opens it. Run the same command again to update. Feel free to read the script before you run it; it is short.
 
-You can also download `Lens.zip` from the [latest release](https://github.com/lecter255/spectacle/releases/latest). Lens is not notarized by Apple yet, so a copy downloaded with a browser has to be opened the first time by right-clicking it and choosing **Open** (on macOS 15, open it once, then allow it under **System Settings > Privacy & Security**).
+To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/spectacle/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
 
-New releases are built by the [Release workflow](.github/workflows/release.yml): run it from the Actions tab with a version number, or push a tag such as `v0.2.0`.
+### Give Lens Accessibility access
 
-## System requirements
+Lens moves windows through the macOS Accessibility API, so it needs your permission once. The first-run tour walks you through it, or do it yourself:
 
-macOS 11 (Big Sur) or later. Building requires a recent version of Xcode (CI builds with the default Xcode on GitHub's `macos-15` runner).
+1. Open **System Settings > Privacy & Security > Accessibility** (on macOS 12 and earlier, **System Preferences > Security & Privacy > Privacy > Accessibility**).
+2. Turn on **Lens**.
 
-## Keyboard Shortcuts
+If Lens is already on in that list but shortcuts do nothing (this can happen after an update), select Lens, remove it with the **−** button, and turn it on again.
 
-Spectacle makes use of several [keyboard shortcuts][3] that trigger specific _window actions_. A window action is nothing more than a command that tells Spectacle how to change the size and/or position of a particular window.
+### Why macOS may warn you: Lens is not signed by Apple
 
-A keyboard shortcut consists of one or more modifier keys paired with a character key. The common modifier keys Spectacle takes advantage of are:
+Lens is free and is not signed with an Apple Developer ID or notarized by Apple, because that requires a paid Apple developer membership. Each release is built from this repository's source by the public [Release workflow](.github/workflows/release.yml) on GitHub Actions, and you can build it yourself (see [Build from source](#build-from-source)).
 
-| Symbol    | Key         |
-|:---------:|:-----------:|
-|  &#8984;  | Command Key |
-|  &#8963;  | Control Key |
-|  &#8997;  | Option Key  |
-|  &#8679;  | Shift Key   |
+1. **Installed with the Terminal command**: the script clears the download quarantine flag, so Lens opens without a Gatekeeper prompt.
+2. **Downloaded with a browser**: macOS will say it can't verify the app. On macOS 14 and earlier, right-click `Lens.app`, choose **Open**, then **Open** again. On macOS 15 and later, try to open it once, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-The default keyboard shortcuts can be changed at any time. Use new key combinations to trigger window actions, or clear particular keyboard shortcuts to disable window actions entirely.
+Only do this for a copy you downloaded from this repository's [Releases page](https://github.com/lecter255/spectacle/releases).
 
-### Basic window actions
+## Keyboard shortcuts
 
-To move a window to the center of the screen use the &#8997;&#8984;C keyboard shortcut. Centered windows will __not__ have their size altered. Maximize a window using the &#8997;&#8984;F shortcut.
+All shortcuts can be changed or cleared in **Settings > Layouts**.
 
-Windows can be moved to a number of predefined regions of the screen:
+| Action | Shortcut |
+|---|---|
+| Left half | ⌥⌘← |
+| Right half | ⌥⌘→ |
+| Top half | ⌥⌘↑ |
+| Bottom half | ⌥⌘↓ |
+| Upper left quarter | ⌃⌘← |
+| Lower left quarter | ⌃⇧⌘← |
+| Upper right quarter | ⌃⌘→ |
+| Lower right quarter | ⌃⇧⌘→ |
+| Center (keeps the window's size) | ⌥⌘C |
+| Fill screen | ⌥⌘F |
+| Next third | ⌃⌥→ |
+| Previous third | ⌃⌥← |
+| Larger | ⌃⌥⇧→ |
+| Smaller | ⌃⌥⇧← |
+| Next display | ⌃⌥⌘→ |
+| Previous display | ⌃⌥⌘← |
+| Undo last move | ⌥⌘Z |
+| Redo last move | ⌥⇧⌘Z |
 
-- _Move to the left half_ &#8212; &#8997;&#8984;&#8592;
-- _Move to the right half_ &#8212; &#8997;&#8984;&#8594;
-- _Move to the top half_ &#8212; &#8997;&#8984;&#8593;
-- _Move to the bottom half_ &#8212; &#8997;&#8984;&#8595;
-<br /><br />
-- _Move to the upper left_ &#8212; &#8963;&#8984;&#8592;
-- _Move to the lower left_ &#8212; &#8963;&#8679;&#8984;&#8592;
-- _Move to the upper right_ &#8212; &#8963;&#8984;&#8594;
-- _Move to the lower right_ &#8212; &#8963;&#8679;&#8984;&#8594;
+⌘ is Command, ⌥ is Option (Alt), ⌃ is Control and ⇧ is Shift.
 
-Halves and corners can also be grown and shrunk without letting go of the keys. Press the *left half* &#8997;&#8984;&#8592; shortcut to snap a window to the left half, then keep holding &#8997;&#8984;: each &#8594; makes the window wider and each &#8592; makes it narrower, stepping through 1/4, 1/3, 1/2, 2/3 and 3/4 of the screen and stopping at either end. The right half works the other way round (&#8592; grows, &#8594; shrinks), and the top and bottom halves use &#8593; and &#8595;. The corner shortcuts work the same way on the window's width, using the other corner on the same row, and keep half the screen height. Letting go of the modifier keys ends the adjustment, and the next press starts again at 1/2.
+**Growing and shrinking.** After a half or a corner shortcut, keep holding its modifier keys. For the left half, → makes the window wider and ← narrower, through ¼, ⅓, ½, ⅔ and ¾ of the screen, stopping at either end. The right half works the other way round, and the top and bottom halves use ↑ and ↓. Corners change their width the same way and keep half the screen's height. Let go of the modifiers to finish; the next press starts again at ½. You can choose which sizes are included in Settings.
 
-Spectacle can also move windows between horizontal and vertical thirds of the screen. The &#8963;&#8997;&#8594; keyboard shortcut will move a window to the next third of the screen, starting with the horizontal third region on the left of the screen. &#8963;&#8997;&#8592; will move a window to the previous third of the screen.
+**Larger and smaller** keep the window touching any screen edges it already touches.
 
-Resizing a window is just as easy. To make a window a bit larger use the &#8963;&#8997;&#8679;&#8594; keyboard shortcut; &#8963;&#8997;&#8679;&#8592; can be used to make a window smaller. Spectacle will always attempt to maintain contact between the edges of a window and the edges of the screen when resizing.
+## Troubleshooting
 
-### Multiple displays
+1. **A window doesn't end up exactly the size I asked for.** Apps can set a minimum or maximum size for their windows, and Lens respects it. For example, a window with a minimum width of 1,600 pixels can't fill half of a 2,880-pixel-wide display.
+2. **Terminal windows jump around a little.** Terminal and iTerm2 only allow sizes that fit whole rows and columns, so Lens tries slightly smaller sizes until one fits, then centers the window in the target area.
+3. **Some apps can't be moved at all.** A few apps don't build their windows in a way the Accessibility API can control. Lens can't move those.
+4. **Nothing happens when I press a shortcut.** Check Accessibility access (see above), and check that another app isn't already using the same shortcut. Settings warns you when a shortcut clashes with a macOS one.
+5. **Coming from Spectacle?** Lens has its own bundle identifier, so macOS treats it as a separate app: grant it Accessibility access separately. Lens uses the same shortcuts file as Spectacle 1.2, so your Spectacle shortcuts carry over, and changing a shortcut in one app changes it in the other. Quit Spectacle before using Lens, or both will try to handle the same keys.
 
-The &#8963;&#8997;&#8984;&#8594; keyboard shortcut will move a window to the next available display. &#8963;&#8997;&#8984;&#8592; can be used to move a window to the previous display.
+## Build from source
 
-### Window action history
+You need a Mac with a recent Xcode. Lens has no third-party dependencies.
 
-Spectacle remembers where every window was prior to executing a window action. To undo a window action use the &#8997;&#8984;Z keyboard shortcut. Use the &#8997;&#8679;&#8984;Z shortcut to redo the window action once again.
+```
+git clone https://github.com/lecter255/spectacle.git
+cd spectacle
+open Spectacle.xcodeproj    # then press ⌘R
+```
 
-## Common Issues
+Run the tests from the command line:
 
-### Spectacle is requesting access to use accessibility features
+```
+xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -destination 'platform=macOS' test
+```
 
-Apple's [macOS Accessibility API][4] makes Spectacle possible. It allows assistive applications to _drive the user interface of another application_. In order to do its job Spectacle must be granted access in **System Settings → Privacy & Security → Accessibility** (or **System Preferences → Security & Privacy → Privacy → Accessibility** on older macOS releases). Spectacle shows a prompt with a button that opens the right pane if it does not have sufficient privileges.
+The window layout math lives in `SpectacleCore/`, a Swift package with no macOS dependencies, so it can also be tested on Linux with `swift test --package-path SpectacleCore`.
 
-Because this fork uses its own bundle identifier, macOS treats it as a different app from the original Spectacle: you will need to grant it Accessibility access separately, and it does not share the original app's preferences.
+The Xcode project, folders and some internal identifiers still use the name Spectacle from the original code; the built app is `Lens.app`. A development build gets a new ad-hoc signature each time, so you may have to remove and re-add it in the Accessibility settings after rebuilding.
 
-### Spectacle does not resize a particular window as expected
+New releases are made by running the [Release workflow](.github/workflows/release.yml) from the Actions tab, or by pushing a tag such as `v0.2.0`.
 
-macOS allows applications to place constraints on the size of its windows. This allows application developers to design their user interfaces without needing to worry about supporting every possible window dimension. In these cases Spectacle will not be able to resize those windows to fit into the exact dimensions intended by the shortcut used.
+## Privacy
 
-As an example suppose a display has a 2880x1800 resolution and a window is being resized to fit the left half of the display. If the window has specified a minimum allowable width of 1600 pixels Spectacle will not be able to resize the window to fit the expected 1440 pixels. The constraints placed on windows will always be respected despite leading to potentially unexpected results; in this example Spectacle will resize the window's width to 1600 pixels.
+Lens collects nothing. It has no analytics, no crash reporting, no accounts and no automatic update checks, and the app itself makes no network connections. It reads the position and size of the window you are moving, through the Accessibility API, only when you use a shortcut or the menu bar panel. Your shortcuts and settings are stored only on your Mac, in `~/Library/Application Support/Spectacle/Shortcuts.json` and in Lens's preferences.
 
-### Spectacle behaves strangely with Terminal windows
+The install script downloads Lens from GitHub, so GitHub sees that request like any download; see [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). More detail is in [PRIVACY.md](PRIVACY.md).
 
-Terminal (and other terminal emulation applications like iTerm 2) place constraints on how windows are resized so entire rows and columns are always visible. This behavior works great since it guarantees no rows or columns are truncated. Unfortunately it does mean that Spectacle needs to do some extra work to make these windows fit.
+## Contributing
 
-To work around the limitations imposed on Terminal windows Spectacle will first try to resize a window to match the desired dimensions. If a window cannot be resized to fit Spectacle will immediately try to make the window a little smaller. This process is repeated until the window can be made to fit with its constraints still in place. The result is a window that is centered within the desired dimensions at the cost of a slightly jittery experience.
+Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
-### Spectacle does not work with all applications
+## Credits
 
-Most applications built with the Cocoa frameworks can be readily manipulated via the _macOS Accessibility API_; allowing Spectacle to interact with nearly every window it encounters. Unfortunately this is not always the case. Spectacle will be unable to manipulate the windows of applications that build their user interfaces in unexpected ways.
+1. **[Eric Czarny](https://github.com/eczarny)** created [Spectacle](https://github.com/eczarny/spectacle) and wrote most of its code over nearly a decade. Lens started from that code. When Spectacle was retired, its author invited people to "feel free to make Spectacle your own".
+2. **Everyone who contributed to Spectacle.** Their commit history is preserved in this repository; see also the [original contributors](https://github.com/eczarny/spectacle/graphs/contributors).
+3. **[Iiro Jäppinen](http://iiro.jappinen.fi)** designed Spectacle's original icons and artwork. Lens does not use them; it has its own app and menu bar icons.
+4. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.
 
-## Building and running
+## Disclaimer
 
-The project has no third-party dependencies. Open the project in Xcode and press &#8984;R:
+Lens is an independent project. It is **not affiliated with, endorsed by or supported by** Eric Czarny, the original Spectacle project or its contributors. Please don't send Lens issues to the original project. Lens is also unrelated to any other product called "Lens".
 
-    $ open Spectacle.xcodeproj
+Lens is provided **"as is", without warranty of any kind**, as set out in the [MIT License](LICENSE.md). It changes the size and position of other apps' windows; use it at your own risk.
 
-To build and run the test suite from the command line:
-
-    $ xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -destination 'platform=macOS' test
-
-Every push and pull request is built and tested by [GitHub Actions](.github/workflows/ci.yml).
-
-When you run a development build for the first time, macOS will ask you to grant it Accessibility access. Ad-hoc signed builds are treated as a new app each time their signature changes, so you may need to remove and re-add the entry in the Accessibility settings after rebuilding.
+macOS, Mac and other Apple marks are trademarks of Apple Inc. Other names are the property of their owners and are used only to identify them.
 
 ## License
 
-Copyright (c) 2017 Eric Czarny, and contributors to this fork.
+Lens is released under the [MIT License](LICENSE.md).
 
-Spectacle is released under the MIT License. See [LICENSE.md](LICENSE.md) for the full text.
-
-[3]: https://support.apple.com/HT201236
-[4]: https://developer.apple.com/documentation/applicationservices/axuielement_h
+Copyright (c) 2017 Eric Czarny (Spectacle).
+Copyright (c) 2026 Derek (lecter255) and the Lens contributors.
