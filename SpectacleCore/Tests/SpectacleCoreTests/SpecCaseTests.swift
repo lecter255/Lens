@@ -3,10 +3,11 @@ import XCTest
 
 @testable import SpectacleCore
 
-/// Replays every case from the app's XCTest calculation specs
-/// (`SpectacleSpecs/Sources/*CalculationSpec.m`) against `WindowLayout`, so the Swift port must
-/// match the original calculations exactly. Reading the specs, rather than copying their numbers
-/// here, keeps the two suites from drifting apart.
+/// Replays every case from the app's window calculation tests
+/// (`SpectacleSpecs/Sources/*WindowCalculationTests.swift`) against `WindowLayout`, so SpectacleCore
+/// is checked against the same cases on every platform, not only in the macOS app's test run.
+/// Reading the tests, rather than copying their numbers here, keeps the two suites from drifting
+/// apart.
 final class SpecCaseTests: XCTestCase {
   struct Step {
     var input: Rect
@@ -29,8 +30,9 @@ final class SpecCaseTests: XCTestCase {
     .deletingLastPathComponent()  // SpectacleCore
     .deletingLastPathComponent()  // repository root
 
-  static let number = #"(-?[\d.]+)f?"#
-  static let cgRect = #"CGRectMake\(\s*\#(number),\s*\#(number),\s*\#(number),\s*\#(number)\s*\)"#
+  static let number = #"(-?[\d.]+)"#
+  static let cgRect =
+    #"CGRect\(\s*x:\s*\#(number),\s*y:\s*\#(number),\s*width:\s*\#(number),\s*height:\s*\#(number)\s*\)"#
 
   static func rect(_ match: NSTextCheckingResult, in source: String, startingAt group: Int) -> Rect {
     let values = (group..<(group + 4)).map { index -> Double in
@@ -43,13 +45,12 @@ final class SpecCaseTests: XCTestCase {
   static func loadCases() throws -> [SpecCase] {
     let specsDirectory = repositoryRoot.appendingPathComponent("SpectacleSpecs/Sources")
     let files = try FileManager.default.contentsOfDirectory(atPath: specsDirectory.path)
-      .filter { $0.hasSuffix("CalculationSpec.m") }
+      .filter { $0.hasSuffix("WindowCalculationTests.swift") }
       .sorted()
-    let testPattern = try NSRegularExpression(pattern: #"-\s*\(void\)\s*(test\w+)\s*\{([\s\S]*?)\n\}"#)
+    let testPattern = try NSRegularExpression(pattern: #"func\s+(test\w+)\(\)\s*\{([\s\S]*?)\n  \}"#)
     let stepPattern = try NSRegularExpression(
-      pattern: #"calculateWindowRect:\s*\#(cgRect)[\s\S]*?action:\s*k(SpectacleWindowAction\w+)\s*\];\s*"#
-        + #"SpectacleAssertEqualRects\(\s*result\.windowRect,\s*\#(cgRect)\s*\)"#)
-    let callPattern = try NSRegularExpression(pattern: "calculateWindowRect:")
+      pattern: #"assertCalculation\(\s*window:\s*\#(cgRect),\s*action:\s*\.(\w+),\s*equals:\s*\#(cgRect)\s*\)"#)
+    let callPattern = try NSRegularExpression(pattern: #"assertCalculation\("#)
 
     var cases: [SpecCase] = []
     for file in files {
@@ -69,7 +70,7 @@ final class SpecCaseTests: XCTestCase {
         let bodyRange = test.range(at: 2)
         let steps = stepPattern.matches(in: source, range: bodyRange).map { match -> Step in
           let actionName = String(source[Range(match.range(at: 5), in: source)!])
-          guard let action = WindowAction(rawValue: actionName) else {
+          guard let action = WindowAction.allCases.first(where: { "\($0)" == actionName }) else {
             fatalError("\(file) \(name) uses unknown action \(actionName)")
           }
           return Step(
@@ -94,7 +95,7 @@ final class SpecCaseTests: XCTestCase {
     for specCase in cases {
       let label = "\(specCase.file) \(specCase.name)"
       // Guard against the parser silently skipping a step written in a new style.
-      XCTAssertEqual(specCase.steps.count, specCase.callCount, "\(label): every calculateWindowRect: call should have a parsed assertion")
+      XCTAssertEqual(specCase.steps.count, specCase.callCount, "\(label): every assertCalculation call should have a parsed assertion")
       for step in specCase.steps {
         let actual = WindowLayout.frame(
           for: step.action, window: step.input,

@@ -5,17 +5,9 @@ import Foundation
 /// SpectacleCore stays free of CoreGraphics and Objective-C so it can be built and tested on any
 /// platform; this class does the conversions.
 ///
-/// Not final so the specs can replace it with a fake.
+/// Not final so the tests can replace it with a fake.
 @objc(SpectacleWindowPositionCalculator)
 class SpectacleWindowPositionCalculator: NSObject {
-  /// Kept for the Objective-C calculation specs, which still pass an error handler. The layout
-  /// calculations used to be JavaScript, which could throw; SpectacleCore can't fail, so the handler
-  /// is never called.
-  @objc(initWithErrorHandler:)
-  convenience init(errorHandler: ((String) -> Void)?) {
-    self.init()
-  }
-
   @objc(calculateWindowRect:visibleFrameOfSourceScreen:visibleFrameOfDestinationScreen:action:)
   func calculateWindowRect(
     _ windowRect: CGRect,
