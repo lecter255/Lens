@@ -36,4 +36,4 @@ The Lens maintainers don't receive any information about who downloads or uses L
 ## Questions
 
 If this policy changes, the change will be visible in this file's history. Questions are welcome in
-[GitHub Issues](https://github.com/lecter255/spectacle/issues).
+[GitHub Issues](https://github.com/lecter255/Lens/issues).

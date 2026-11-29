@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lecter255/spectacle/actions/workflows/ci.yml"><img src="https://github.com/lecter255/spectacle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/lecter255/spectacle/releases/latest"><img src="https://img.shields.io/github/v/release/lecter255/spectacle?label=release" alt="Latest release"></a>
+  <a href="https://github.com/lecter255/Lens/actions/workflows/ci.yml"><img src="https://github.com/lecter255/Lens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/lecter255/Lens/releases/latest"><img src="https://img.shields.io/github/v/release/lecter255/Lens?label=release" alt="Latest release"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">
 </p>
 
-> **Early release.** Lens is young (v0.1.x) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/spectacle/issues/new/choose).
+> **Early release.** Lens is young (v0.1.x) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
 
 Lens is inspired by, and started from the code of, [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny). Spectacle is no longer maintained; Lens is a rewrite in Swift with a new interface. See [Credits](#credits).
 
@@ -38,12 +38,12 @@ Design mockups of the interface are in [docs/screenshots](docs/screenshots/READM
 Paste this into Terminal:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/lecter255/spectacle/master/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
 ```
 
-The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/spectacle/releases), puts `Lens.app` in your Applications folder and opens it. Run the same command again to update. Feel free to read the script before you run it; it is short.
+The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/Lens/releases), puts `Lens.app` in your Applications folder and opens it. Run the same command again to update. Feel free to read the script before you run it; it is short.
 
-To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/spectacle/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
+To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/Lens/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
 
 ### Give Lens Accessibility access
 
@@ -61,7 +61,7 @@ Lens is free and is not signed with an Apple Developer ID or notarized by Apple,
 1. **Installed with the Terminal command**: the script clears the download quarantine flag, so Lens opens without a Gatekeeper prompt.
 2. **Downloaded with a browser**: macOS will say it can't verify the app. On macOS 14 and earlier, right-click `Lens.app`, choose **Open**, then **Open** again. On macOS 15 and later, try to open it once, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-Only do this for a copy you downloaded from this repository's [Releases page](https://github.com/lecter255/spectacle/releases).
+Only do this for a copy you downloaded from this repository's [Releases page](https://github.com/lecter255/Lens/releases).
 
 ## Keyboard shortcuts
 
@@ -107,8 +107,8 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 You need a Mac with a recent Xcode. Lens has no third-party dependencies.
 
 ```
-git clone https://github.com/lecter255/spectacle.git
-cd spectacle
+git clone https://github.com/lecter255/Lens.git
+cd Lens
 open Spectacle.xcodeproj    # then press ⌘R
 ```
 
