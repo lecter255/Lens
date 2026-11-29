@@ -8,7 +8,6 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
   static let shortcutChangedNotification = Notification.Name("SpectacleShortcutChangedNotification")
 
   @IBOutlet var statusItemMenu: NSMenu!
-  @IBOutlet var accessiblityAccessDialogWindow: NSWindow!
   @IBOutlet var moveToCenterShortcutMenuItem: NSMenuItem!
   @IBOutlet var moveToFullscreenShortcutMenuItem: NSMenuItem!
   @IBOutlet var moveToLeftShortcutMenuItem: NSMenuItem!
@@ -42,7 +41,7 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
   private var blacklistedApplications: Set<String> = []
   private var disabledApplications: Set<String> = []
   private var shortcutsAreDisabledForAnHour = false
-  private var accessibilityPermission: SpectacleAccessibilityPermission?
+  private var accessibilityDialog: SpectacleAccessibilityDialog?
   private var displaySettingsMenu: SpectacleDisplaySettingsMenu?
 
   static var isRunningUnitTests: Bool {
@@ -265,17 +264,10 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     }
     // An ordinary window, not an app-modal one, so the menu bar item and settings keep working;
     // it closes itself as soon as access is granted.
-    guard let dialog = accessiblityAccessDialogWindow else {
-      return
-    }
-    dialog.center()
-    NSApp.activate(ignoringOtherApps: true)
-    dialog.makeKeyAndOrderFront(self)
-    let permission = SpectacleAccessibilityPermission()
-    accessibilityPermission = permission
-    permission.waitUntilGranted(checkingEvery: 1.0) {
-      dialog.orderOut(nil)
-    }
+    let dialog = accessibilityDialog ?? SpectacleAccessibilityDialog()
+    dialog.openSettings = { [weak self] in self?.openSystemPreferences(nil) }
+    accessibilityDialog = dialog
+    dialog.showIfNeeded()
   }
 
   // MARK: - Status item
