@@ -15,6 +15,18 @@ Useful stable links:
 
 ---
 
+## 2026-11-29 (later): v0.2.0
+
+1. **New release: v0.2.0.** https://github.com/lecter255/Lens/releases/tag/v0.2.0. Lens is now more than window snapping: it adds workspaces, a keyboard-driven panel, a grid overlay and moving focus between windows.
+2. **Accessibility now survives updates.** Releases are signed with a stable self-signed certificate, so from 0.2 on, updating no longer asks for Accessibility access again (one last re-grant when moving from 0.1.x). Item 2 of the previous entry is out of date.
+3. **Workspaces.** Save where every window is and put them all back with one shortcut (three slots, ⌃⌥⇧⌘1/2/3 to save, ⌃⌥⌘1/2/3 to restore), with a Workspaces tab in Settings.
+4. **More sizes and custom sizes.** Left 60%, Right 40%, Center 70% and a reading column, plus three custom sizes set in Settings.
+5. **Gaps between windows**, from none to 24 points.
+6. **Keyboard control of the menu bar panel** (⌃⌥⌘Space): arrow keys, type to filter, Return to apply.
+7. **Grid overlay** (⌃⌥⌘G): press two letters to span a window across a 4 × 3 grid; Tab shows a sheet of every shortcut.
+8. **Directional focus** (⌃⇧ arrows): jump to the nearest visible window in that direction.
+9. No new screenshots yet for these features; the existing ones are still accurate for what they show.
+
 ## 2026-11-29
 
 1. **Repo renamed.** `lecter255/spectacle` is now `lecter255/Lens` (https://github.com/lecter255/Lens). Old links redirect, but any link on the site should point at the new name.
