@@ -294,7 +294,7 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     statusImage?.isTemplate = true
     item.button?.image = statusImage
     item.button?.toolTip = "Lens " + SpectacleUtilities.applicationVersion
-    // A click opens the layout panel; a right-click or Control-click opens the full menu.
+    // Any click opens the layout panel, which holds everything the old status menu did.
     item.button?.target = self
     item.button?.action = #selector(statusItemClicked(_:))
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -316,12 +316,7 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
   }
 
   @objc private func statusItemClicked(_ sender: Any?) {
-    let event = NSApp.currentEvent
-    let wantsFullMenu = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true
-    if wantsFullMenu {
-      statusPanel?.close()
-      statusPanelShowFullMenu()
-    } else if let button = statusItem?.button {
+    if let button = statusItem?.button {
       statusPanel?.toggle(relativeTo: button)
     }
   }
@@ -474,15 +469,34 @@ extension SpectacleAppDelegate: SpectacleStatusPanelDelegate {
     showPreferencesWindow(self)
   }
 
-  func statusPanelShowFullMenu() {
-    guard let item = statusItem else {
-      return
+  func statusPanelRedo() {
+    windowPositionManager.redoLastWindowAction()
+  }
+
+  func statusPanelShowPauseMenu(at point: CGPoint) {
+    let menu = NSMenu(title: "Pause")
+    let hourItem = NSMenuItem(
+      title: disableShortcutsForAnHourMenuItem.title,
+      action: #selector(disableOrEnableShortcutsForAnHour(_:)), keyEquivalent: "")
+    hourItem.target = self
+    hourItem.state = shortcutsAreDisabledForAnHour ? .on : .off
+    menu.addItem(hourItem)
+    // The same title and check mark the status menu works out for the frontmost app.
+    menuWillOpen(statusItemMenu)
+    if !disableShortcutsForApplicationMenuItem.isHidden {
+      let appItem = NSMenuItem(
+        title: disableShortcutsForApplicationMenuItem.title,
+        action: #selector(disableOrEnableShortcutsForApplication(_:)), keyEquivalent: "")
+      appItem.target = self
+      appItem.state = disableShortcutsForApplicationMenuItem.state
+      menu.addItem(appItem)
     }
-    // Attaching the menu only while it is open keeps plain clicks going to the panel. The click
-    // tracks the menu until it closes.
-    item.menu = statusItemMenu
-    item.button?.performClick(nil)
-    item.menu = nil
+    menu.popUp(positioning: nil, at: point, in: nil)
+  }
+
+  func statusPanelShortcutsArePaused() -> Bool {
+    shortcutsAreDisabledForAnHour
+      || shortcutsAreOff(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
   }
 
   func statusPanelFrontmostWindowRect() -> CGRect {

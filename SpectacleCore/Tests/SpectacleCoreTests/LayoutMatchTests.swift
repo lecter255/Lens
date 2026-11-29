@@ -46,9 +46,9 @@ final class LayoutMatchTests: XCTestCase {
     XCTAssertNil(LayoutMatch.match(window: anyWindow, screen: screen))
   }
 
-  func testGridHasTwelveDistinctTilesWithIconsOrSymbols() {
-    XCTAssertEqual(LayoutGrid.tiles.count, 12)
-    XCTAssertEqual(Set(LayoutGrid.tiles).count, 12)
+  func testGridHasSixteenDistinctTilesWithIconsOrSymbols() {
+    XCTAssertEqual(LayoutGrid.tiles.count, 16)
+    XCTAssertEqual(Set(LayoutGrid.tiles).count, 16)
     XCTAssertNil(WindowAction.larger.iconRegion)
     XCTAssertNotNil(WindowAction.leftHalf.iconRegion)
   }

@@ -49,7 +49,8 @@ public enum LayoutGrid {
   public static let tiles: [WindowAction] = [
     .leftHalf, .rightHalf, .topHalf, .bottomHalf,
     .upperLeft, .upperRight, .lowerLeft, .lowerRight,
-    .nextThird, .center, .fullscreen, .larger,
+    .previousThird, .nextThird, .center, .fullscreen,
+    .smaller, .larger, .previousDisplay, .nextDisplay,
   ]
 }
 
@@ -67,10 +68,10 @@ extension WindowAction {
     case .upperRight: return "Top right"
     case .lowerLeft: return "Bottom left"
     case .lowerRight: return "Bottom right"
-    case .nextDisplay: return "Next display"
-    case .previousDisplay: return "Previous display"
-    case .nextThird: return "Third"
-    case .previousThird: return "Third"
+    case .nextDisplay: return "Display →"
+    case .previousDisplay: return "← Display"
+    case .nextThird: return "Third →"
+    case .previousThird: return "← Third"
     case .larger: return "Larger"
     case .smaller: return "Smaller"
     }
@@ -88,7 +89,8 @@ extension WindowAction {
     case .upperRight: return Rect(x: 0.5, y: 0, width: 0.5, height: 0.5)
     case .lowerLeft: return Rect(x: 0, y: 0.5, width: 0.5, height: 0.5)
     case .lowerRight: return Rect(x: 0.5, y: 0.5, width: 0.5, height: 0.5)
-    case .nextThird, .previousThird: return Rect(x: 0, y: 0, width: 1.0 / 3, height: 1)
+    case .previousThird: return Rect(x: 0, y: 0, width: 1.0 / 3, height: 1)
+    case .nextThird: return Rect(x: 2.0 / 3, y: 0, width: 1.0 / 3, height: 1)
     case .center: return Rect(x: 0.25, y: 0.2, width: 0.5, height: 0.6)
     case .fullscreen: return Rect(x: 0, y: 0, width: 1, height: 1)
     case .larger, .smaller, .nextDisplay, .previousDisplay: return nil
