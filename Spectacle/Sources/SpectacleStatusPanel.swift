@@ -9,17 +9,22 @@ public protocol SpectacleStatusPanelDelegate: AnyObject {
   /// Lays out a half or corner at a specific size.
   func statusPanelPerformAction(_ actionName: String, fractionNumerator: Double, fractionDenominator: Double)
   func statusPanelUndo()
+  func statusPanelRedo()
   func statusPanelShowPreferences()
-  /// Shows the full status menu (shortcut toggles, Appearance, Redo and the rest).
-  func statusPanelShowFullMenu()
+  /// Pops up the Pause menu (shortcuts off for an hour, or in the frontmost app) at `point`, in
+  /// screen coordinates.
+  func statusPanelShowPauseMenu(at point: CGPoint)
+  /// Whether shortcuts are off right now: paused for an hour, or off in the frontmost app.
+  func statusPanelShortcutsArePaused() -> Bool
   /// The frontmost window's frame in accessibility coordinates (top-left origin), or `CGRect.null`.
   func statusPanelFrontmostWindowRect() -> CGRect
   /// Display strings for the current shortcuts, keyed by `WindowAction` raw value.
   func statusPanelShortcutDisplayStrings() -> [String: String]
 }
 
-/// The panel that drops down from the status item: a grid of layouts for the frontmost window, its
-/// current size, and buttons for displays, undo, settings and quit.
+/// The panel that drops down from the status item: a grid of every layout for the frontmost window,
+/// its current size, Undo and Redo, and a row of app controls (settings, snap HUD, appearance,
+/// pause, about) above Quit. It replaces the old status menu.
 ///
 /// It is a non-activating panel rather than an `NSPopover`, so clicking in it never brings
 /// Spectacle to the front: the window being moved stays the frontmost one.
@@ -74,6 +79,9 @@ public final class SpectacleStatusPanel: NSObject {
     let style = KeyboardStyle.current
     model.shortcuts = (delegate?.statusPanelShortcutDisplayStrings() ?? [:]).mapValues { style.format($0) }
     model.match = currentMatch()
+    model.snapHUDEnabled = SpectacleSnapHUD.isEnabled
+    model.appearance = SpectacleAppearance.shared.preference
+    model.isPaused = delegate?.statusPanelShortcutsArePaused() ?? false
   }
 
   private func currentMatch() -> LayoutMatch? {
@@ -104,13 +112,27 @@ public final class SpectacleStatusPanel: NSObject {
         action.rawValue, fractionNumerator: fraction.numerator, fractionDenominator: fraction.denominator)
     case .undo:
       delegate.statusPanelUndo()
+    case .redo:
+      delegate.statusPanelRedo()
     case .preferences:
       close()
       delegate.statusPanelShowPreferences()
       return
-    case .fullMenu:
+    case .toggleSnapHUD:
+      SpectacleSnapHUD.isEnabled.toggle()
+      model.snapHUDEnabled = SpectacleSnapHUD.isEnabled
+      return
+    case .appearanceMenu:
+      showAppearanceMenu()
+      return
+    case .pauseMenu:
+      delegate.statusPanelShowPauseMenu(at: NSEvent.mouseLocation)
+      model.isPaused = delegate.statusPanelShortcutsArePaused()
+      return
+    case .about:
       close()
-      delegate.statusPanelShowFullMenu()
+      NSApp.activate(ignoringOtherApps: true)
+      NSApp.orderFrontStandardAboutPanel(nil)
       return
     case .quit:
       NSApp.terminate(nil)
@@ -118,6 +140,28 @@ public final class SpectacleStatusPanel: NSObject {
     }
     // Window moves happen synchronously, so the new layout can be read straight away.
     model.match = currentMatch()
+  }
+
+  /// Pops up Match System, Light and Dark under the mouse. The menu runs until it closes.
+  private func showAppearanceMenu() {
+    let menu = NSMenu(title: "Appearance")
+    for (index, preference) in AppearancePreference.allCases.enumerated() {
+      let item = NSMenuItem(title: preference.title, action: #selector(chooseAppearance(_:)), keyEquivalent: "")
+      item.target = self
+      item.tag = index
+      item.state = preference == SpectacleAppearance.shared.preference ? .on : .off
+      menu.addItem(item)
+    }
+    menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+  }
+
+  @objc private func chooseAppearance(_ sender: NSMenuItem) {
+    let preferences = AppearancePreference.allCases
+    guard preferences.indices.contains(sender.tag) else {
+      return
+    }
+    SpectacleAppearance.shared.preference = preferences[sender.tag]
+    model.appearance = SpectacleAppearance.shared.preference
   }
 
   private func startMonitoringEvents(ignoring button: NSStatusBarButton) {
@@ -211,8 +255,12 @@ enum StatusPanelCommand {
   case action(WindowAction)
   case size(WindowAction, Fraction)
   case undo
+  case redo
   case preferences
-  case fullMenu
+  case toggleSnapHUD
+  case appearanceMenu
+  case pauseMenu
+  case about
   case quit
 }
 
@@ -220,6 +268,9 @@ final class StatusPanelModel: ObservableObject {
   @Published var appName = ""
   @Published var match: LayoutMatch?
   @Published var shortcuts: [String: String] = [:]
+  @Published var snapHUDEnabled = true
+  @Published var appearance = AppearancePreference.system
+  @Published var isPaused = false
 }
 
 let panelAccent = adaptiveColor(light: 0x5B4BD6, dark: 0xA79CFF)
@@ -263,24 +314,45 @@ struct StatusPanelView: View {
       }
 
       HStack(spacing: 6) {
-        PanelButton(title: "← Display", shortcut: model.shortcuts[WindowAction.previousDisplay.rawValue]) {
-          perform(.action(.previousDisplay))
-        }
-        PanelButton(title: "Undo", shortcut: model.shortcuts["SpectacleWindowActionUndo"]) {
+        PanelButton(title: "Undo", shortcut: model.shortcuts[SpectacleWindowPositionManager.undoAction]) {
           perform(.undo)
         }
-        PanelButton(title: "Display →", shortcut: model.shortcuts[WindowAction.nextDisplay.rawValue]) {
-          perform(.action(.nextDisplay))
+        PanelButton(title: "Redo", shortcut: model.shortcuts[SpectacleWindowPositionManager.redoAction]) {
+          perform(.redo)
         }
       }
 
       Divider()
 
-      VStack(spacing: 0) {
-        MenuRow(title: "Edit Shortcuts…", detail: nil) { perform(.preferences) }
-        MenuRow(title: "More", detail: "▸") { perform(.fullMenu) }
-        MenuRow(title: "Quit Lens", detail: "⌘Q") { perform(.quit) }
+      HStack(spacing: 4) {
+        FooterButton(symbol: "keyboard", title: "Shortcuts", help: "Edit Shortcuts…") {
+          perform(.preferences)
+        }
+        FooterButton(
+          symbol: "rectangle.bottomthird.inset.filled", title: "Snap HUD",
+          help: model.snapHUDEnabled ? "Snap HUD is on. Click to turn it off." : "Snap HUD is off. Click to turn it on.",
+          isOn: model.snapHUDEnabled
+        ) {
+          perform(.toggleSnapHUD)
+        }
+        FooterButton(
+          symbol: "circle.lefthalf.fill", title: model.appearance.shortTitle,
+          help: "Appearance: \(model.appearance.title)"
+        ) {
+          perform(.appearanceMenu)
+        }
+        FooterButton(
+          symbol: model.isPaused ? "pause.circle.fill" : "pause.circle", title: model.isPaused ? "Paused" : "Pause",
+          help: "Turn shortcuts off for an hour, or in this app", isOn: model.isPaused
+        ) {
+          perform(.pauseMenu)
+        }
+        FooterButton(symbol: "info.circle", title: "About", help: "About \(appDisplayName)") {
+          perform(.about)
+        }
       }
+
+      MenuRow(title: "Quit \(appDisplayName)", detail: "⌘Q") { perform(.quit) }
     }
     .padding(14)
     .frame(width: 360)
@@ -337,12 +409,35 @@ struct TileIcon: View {
             .frame(width: inner.width * CGFloat(region.width), height: inner.height * CGFloat(region.height))
             .offset(x: inset + inner.width * CGFloat(region.x), y: inset + inner.height * CGFloat(region.y))
         } else {
-          Text("⤢")
-            .font(.system(size: 14, weight: .semibold))
+          Image(systemName: action.tileSymbol)
+            .font(.system(size: 11, weight: .semibold))
             .foregroundColor(isCurrent ? panelAccent : .secondary)
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
       }
+    }
+  }
+}
+
+extension WindowAction {
+  /// The SF Symbol drawn inside the screen outline of a tile that has no `iconRegion`.
+  var tileSymbol: String {
+    switch self {
+    case .larger: return "arrow.up.left.and.arrow.down.right"
+    case .smaller: return "arrow.down.right.and.arrow.up.left"
+    case .nextDisplay: return "arrow.right"
+    case .previousDisplay: return "arrow.left"
+    default: return "questionmark"
+    }
+  }
+}
+
+extension AppearancePreference {
+  /// A one-word name that fits under a footer button.
+  var shortTitle: String {
+    switch self {
+    case .system: return "Auto"
+    default: return title
     }
   }
 }
@@ -433,6 +528,40 @@ struct PanelButton: View {
     .buttonStyle(PlainButtonStyle())
     .onHover { isHovered = $0 }
     .help(shortcut.map { "\(title)  \($0)" } ?? title)
+  }
+}
+
+/// A small icon-and-caption button in the row above Quit. `isOn` tints it, for toggles.
+struct FooterButton: View {
+  let symbol: String
+  let title: String
+  let help: String
+  var isOn = false
+  let onTap: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    Button(action: onTap) {
+      VStack(spacing: 3) {
+        Image(systemName: symbol)
+          .font(.system(size: 13, weight: .medium))
+          .frame(height: 16)
+        Text(title)
+          .font(.system(size: 10))
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+      }
+      .foregroundColor(isOn ? panelAccent : .primary)
+      .frame(maxWidth: .infinity, minHeight: 40)
+      .background(
+        RoundedRectangle(cornerRadius: 7)
+          .fill(isOn ? panelAccentWash : Color.primary.opacity(isHovered ? 0.08 : 0))
+      )
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(PlainButtonStyle())
+    .onHover { isHovered = $0 }
+    .help(help)
   }
 }
 
