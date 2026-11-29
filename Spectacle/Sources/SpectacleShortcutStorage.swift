@@ -255,4 +255,32 @@ final class SpectacleDefaultShortcuts: NSObject {
         as SpectacleShortcut
     }
   }
+
+  /// `stored` plus the default for every shortcut name it doesn't mention, so shortcuts saved by an
+  /// older version (or migrated from Spectacle) still get ones added since, such as the display
+  /// shortcuts. A name stored as cleared stays cleared. A default whose keys another stored
+  /// shortcut already uses is added cleared instead, so it never takes over a key in use.
+  static func fillingInMissing(_ stored: [SpectacleShortcut], action: SpectacleShortcutAction?)
+    -> [SpectacleShortcut]
+  {
+    guard !stored.isEmpty else {
+      return shortcuts(action: action)
+    }
+    let storedNames = Set(stored.compactMap(\.shortcutName))
+    let usedKeys = stored.filter { !$0.isClearedShortcut() }.map(keys)
+    var result = stored
+    for shortcut in shortcuts(action: action) where !storedNames.contains(shortcut.shortcutName ?? "") {
+      if usedKeys.contains(where: { $0 == keys(shortcut) }) {
+        result.append(SpectacleShortcut(shortcutName: shortcut.shortcutName, shortcutKeyBinding: nil, shortcutAction: action))
+      } else {
+        result.append(shortcut)
+      }
+    }
+    return result
+  }
+
+  private static func keys(_ shortcut: SpectacleShortcut) -> [UInt] {
+    [UInt(bitPattern: shortcut.shortcutKeyCode),
+     SpectacleShortcutTranslations.convertModifiersToCarbonIfNecessary(shortcut.shortcutModifiers)]
+  }
 }
