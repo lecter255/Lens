@@ -58,7 +58,30 @@ public enum ShortcutCatalog {
       Entry(shortcutName: "UndoLastMove", action: nil, title: "Undo Last Move"),
       Entry(shortcutName: "RedoLastMove", action: nil, title: "Redo Last Move"),
     ]),
+    Section(title: "Workspaces", entries: [
+      Entry(shortcutName: "RestoreWorkspace1", action: nil, title: "Restore Workspace 1"),
+      Entry(shortcutName: "RestoreWorkspace2", action: nil, title: "Restore Workspace 2"),
+      Entry(shortcutName: "RestoreWorkspace3", action: nil, title: "Restore Workspace 3"),
+      Entry(shortcutName: "SaveWorkspace1", action: nil, title: "Save Workspace 1"),
+      Entry(shortcutName: "SaveWorkspace2", action: nil, title: "Save Workspace 2"),
+      Entry(shortcutName: "SaveWorkspace3", action: nil, title: "Save Workspace 3"),
+    ]),
+    Section(title: "Focus", entries: [
+      Entry(shortcutName: "FocusLeft", action: nil, title: "Focus Window to the Left"),
+      Entry(shortcutName: "FocusRight", action: nil, title: "Focus Window to the Right"),
+      Entry(shortcutName: "FocusUp", action: nil, title: "Focus Window Above"),
+      Entry(shortcutName: "FocusDown", action: nil, title: "Focus Window Below"),
+    ]),
+    Section(title: "Tools", entries: [
+      Entry(shortcutName: "ShowLayoutPanel", action: nil, title: "Show Layout Panel"),
+      Entry(shortcutName: "ShowGridOverlay", action: nil, title: "Show Grid and Shortcuts"),
+    ]),
   ]
+
+  /// Shortcuts that don't lay out the window: undo, redo and the tools.
+  public static var commandEntries: [Entry] {
+    entries.filter { $0.action == nil }
+  }
 
   public static var entries: [Entry] {
     sections.flatMap(\.entries)

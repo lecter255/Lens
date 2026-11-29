@@ -25,13 +25,16 @@ Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric C
 1. **Keyboard shortcuts for every layout**: halves, quarters (corners), thirds, center, fill screen, larger and smaller, and moving a window to another display.
 2. **Grow and shrink while you hold the keys**: snap to the left half, keep holding ⌥⌘ and press → or ← to step through ¼, ⅓, ½, ⅔ and ¾ of the screen.
 3. **Undo and redo** any window move.
-4. **More sizes**: Left 60%, Right 40%, Center 70% and a Reading column, plus three custom sizes you set yourself in Settings.
-5. **Gaps between windows**, from none to 24 points, set in Settings > General.
-6. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it.
-7. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
-8. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
-9. **Light and dark appearance**, following the system or forced either way.
-10. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
+4. **Workspaces**: save where all your windows are, then put every one back with one shortcut, for example after plugging in a display. Three slots, named in Settings > Workspaces.
+5. **More sizes**: Left 60%, Right 40%, Center 70% and a Reading column, plus three custom sizes you set yourself in Settings.
+6. **Gaps between windows**, from none to 24 points, set in Settings > General.
+7. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it. Open it with ⌃⌥⌘Space, move around with the arrow keys, type to filter and press Return.
+8. **A grid overlay**: press ⌃⌥⌘G, then two letter keys to span the front window across that part of a 4 × 3 grid. Tab shows every shortcut on one sheet.
+9. **Move focus between windows**: Ctrl+Shift+arrow (⌃⇧←→↑↓) jumps to the nearest window in that direction.
+10. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
+11. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
+12. **Light and dark appearance**, following the system or forced either way.
+13. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
 
 ## Screenshots
 
@@ -113,6 +116,11 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 | Center 70% (70% wide, 80% tall) | ⌃⌥⌘C |
 | Reading column (middle half, full height) | ⌃⌥⌘R |
 | Custom 1, 2 and 3 | none (set in Settings) |
+| Show the layout panel | ⌃⌥⌘Space |
+| Restore workspace 1, 2, 3 | ⌃⌥⌘1, ⌃⌥⌘2, ⌃⌥⌘3 |
+| Save workspace 1, 2, 3 | ⌃⌥⇧⌘1, ⌃⌥⇧⌘2, ⌃⌥⇧⌘3 |
+| Grid overlay and shortcut sheet | ⌃⌥⌘G |
+| Focus the window to the left, right, above or below | ⌃⇧←, ⌃⇧→, ⌃⇧↑, ⌃⇧↓ |
 
 ⌘ is Command, ⌥ is Option (Alt), ⌃ is Control and ⇧ is Shift.
 

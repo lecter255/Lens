@@ -56,6 +56,82 @@ public final class SpectacleStatusPanel: NSObject {
     panel?.orderOut(nil)
   }
 
+  /// Shows the panel at the top of the screen with the mouse, for the keyboard shortcut when there
+  /// is no menu bar icon to hang it from. Hides it if it is already showing.
+  @objc public func toggleWithoutButton() {
+    if isShown {
+      close()
+      return
+    }
+    refresh()
+    let panel = self.panel ?? makePanel()
+    guard let hostingView = panel.contentView?.subviews.first else {
+      return
+    }
+    let size = hostingView.fittingSize
+    let mouse = NSEvent.mouseLocation
+    let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
+    let screenFrame = screen?.visibleFrame ?? .zero
+    let origin = CGPoint(x: (screenFrame.midX - size.width / 2).rounded(), y: screenFrame.maxY - 8 - size.height)
+    panel.setFrame(CGRect(origin: origin, size: size), display: true)
+    present(panel)
+    startMonitoringEvents(ignoring: nil)
+  }
+
+  /// Orders the panel in and gives it the keyboard without activating Lens, so the window being
+  /// moved stays the frontmost one.
+  private func present(_ panel: NSPanel) {
+    panel.orderFrontRegardless()
+    panel.makeKey()
+  }
+
+  /// Handles a key press while the panel has the keyboard. Returns false for keys it ignores.
+  private func handleKey(_ event: NSEvent) -> Bool {
+    let flags = event.modifierFlags
+    let key = PanelKeyboard.key(
+      keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers ?? "",
+      command: flags.contains(.command), shift: flags.contains(.shift), option: flags.contains(.option),
+      control: flags.contains(.control))
+    switch key {
+    case .move(let direction):
+      model.focusedAction = PanelKeyboard.move(from: model.focusedAction, direction, filter: model.filter)
+    case .apply:
+      if let action = model.focusedAction, model.matchesFilter(action) {
+        perform(.action(action))
+      }
+    case .escape:
+      if model.filter.isEmpty {
+        close()
+      } else {
+        model.filter = ""
+      }
+    case .deleteBackward:
+      if !model.filter.isEmpty {
+        model.filter.removeLast()
+        focusFirstMatch()
+      }
+    case .type(let text):
+      model.filter += text
+      focusFirstMatch()
+    case .undo:
+      perform(.undo)
+    case .redo:
+      perform(.redo)
+    case .quit:
+      perform(.quit)
+    case .ignore:
+      return false
+    }
+    return true
+  }
+
+  private func focusFirstMatch() {
+    if let current = model.focusedAction, model.matchesFilter(current) {
+      return
+    }
+    model.focusedAction = PanelKeyboard.tiles.first(where: model.matchesFilter)
+  }
+
   private func show(relativeTo button: NSStatusBarButton) {
     refresh()
     let panel = self.panel ?? makePanel()
@@ -69,7 +145,7 @@ public final class SpectacleStatusPanel: NSObject {
     var origin = CGPoint(x: (buttonFrame.midX - size.width / 2).rounded(), y: buttonFrame.minY - 6 - size.height)
     origin.x = min(max(origin.x, screenFrame.minX + 8), screenFrame.maxX - size.width - 8)
     panel.setFrame(CGRect(origin: origin, size: size), display: true)
-    panel.orderFrontRegardless()
+    present(panel)
     startMonitoringEvents(ignoring: button)
   }
 
@@ -82,6 +158,16 @@ public final class SpectacleStatusPanel: NSObject {
     model.snapHUDEnabled = SpectacleSnapHUD.isEnabled
     model.appearance = SpectacleAppearance.shared.preference
     model.isPaused = delegate?.statusPanelShortcutsArePaused() ?? false
+    model.filter = ""
+    model.focusedAction = model.match?.action ?? PanelKeyboard.tiles.first
+    model.workspaces = (0..<WorkspaceLayout.slotCount).map { slot in
+      let workspace = LensWorkspaces.shared.slots[safe: slot] ?? nil
+      return WorkspaceChip(
+        slot: slot,
+        name: LensWorkspaces.shared.name(slot: slot),
+        isEmpty: workspace?.windows.isEmpty ?? true,
+        shortcut: model.shortcuts[LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? ""])
+    }
   }
 
   private func currentMatch() -> LayoutMatch? {
@@ -112,6 +198,14 @@ public final class SpectacleStatusPanel: NSObject {
     case .size(let action, let fraction):
       delegate.statusPanelPerformAction(
         action.rawValue, fractionNumerator: fraction.numerator, fractionDenominator: fraction.denominator)
+    case .restoreWorkspace(let slot):
+      close()
+      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? "")
+      return
+    case .saveWorkspace(let slot):
+      close()
+      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && $0.isSaveWorkspace }?.rawValue ?? "")
+      return
     case .undo:
       delegate.statusPanelUndo()
     case .redo:
@@ -166,7 +260,16 @@ public final class SpectacleStatusPanel: NSObject {
     model.appearance = SpectacleAppearance.shared.preference
   }
 
-  private func startMonitoringEvents(ignoring button: NSStatusBarButton) {
+  private func startMonitoringEvents(ignoring button: NSStatusBarButton?) {
+    // Keys typed while the panel has the keyboard. Handled keys are swallowed.
+    if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
+      guard let self = self, let panel = self.panel, event.window === panel else {
+        return event
+      }
+      return self.handleKey(event) ? nil : event
+    }) {
+      eventMonitors.append(monitor)
+    }
     // Clicks anywhere outside the panel close it. Clicks on the status item toggle it themselves.
     if let monitor = NSEvent.addGlobalMonitorForEvents(
       matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown], handler: { [weak self] _ in
@@ -187,7 +290,7 @@ public final class SpectacleStatusPanel: NSObject {
   }
 
   private func makePanel() -> NSPanel {
-    let panel = NSPanel(
+    let panel = KeyablePanel(
       contentRect: .zero,
       styleMask: [.borderless, .nonactivatingPanel],
       backing: .buffered,
@@ -199,7 +302,7 @@ public final class SpectacleStatusPanel: NSObject {
     panel.level = .popUpMenu
     panel.hidesOnDeactivate = false
     panel.isReleasedWhenClosed = false
-    panel.becomesKeyOnlyIfNeeded = true
+    panel.becomesKeyOnlyIfNeeded = false
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
 
     let background = NSVisualEffectView()
@@ -255,6 +358,8 @@ func adaptiveColor(light: UInt32, dark: UInt32) -> Color {
 
 enum StatusPanelCommand {
   case action(WindowAction)
+  case restoreWorkspace(Int)
+  case saveWorkspace(Int)
   case size(WindowAction, Fraction)
   case undo
   case redo
@@ -267,6 +372,20 @@ enum StatusPanelCommand {
 }
 
 final class StatusPanelModel: ObservableObject {
+  /// The tile with the keyboard focus ring.
+  @Published var focusedAction: WindowAction?
+  /// Letters typed while the panel is open; tiles whose names don't contain them are dimmed.
+  @Published var filter = ""
+
+  func matchesFilter(_ action: WindowAction) -> Bool {
+    PanelKeyboard.matches(action, filter: filter)
+  }
+
+  var filterMatchCount: Int {
+    PanelKeyboard.tiles.filter(matchesFilter).count
+  }
+
+  @Published var workspaces: [WorkspaceChip] = []
   @Published var appName = ""
   @Published var match: LayoutMatch?
   @Published var shortcuts: [String: String] = [:]
@@ -298,32 +417,55 @@ struct StatusPanelView: View {
       }
 
       LazyVGrid(columns: columns, spacing: 8) {
-        ForEach(LayoutGrid.tiles, id: \.self) { action in
+        ForEach(PanelKeyboard.tiles, id: \.self) { action in
           LayoutTile(
             action: action,
             shortcut: model.shortcuts[action.rawValue],
-            isCurrent: model.match?.action == action
+            isCurrent: model.match?.action == action,
+            isFocused: model.focusedAction == action,
+            isDimmed: !model.matchesFilter(action)
           ) {
             perform(.action(action))
           }
         }
       }
 
-      LazyVGrid(columns: columns, spacing: 8) {
-        ForEach(LayoutGrid.moreSizes, id: \.self) { action in
-          LayoutTile(
-            action: action,
-            shortcut: model.shortcuts[action.rawValue],
-            isCurrent: model.match?.action == action
-          ) {
-            perform(.action(action))
-          }
+      if !model.filter.isEmpty {
+        HStack(spacing: 4) {
+          Text("Filter:")
+            .foregroundColor(.secondary)
+          Text(model.filter)
+            .fontWeight(.medium)
+          Spacer()
+          Text(model.filterMatchCount == 1 ? "1 match" : "\(model.filterMatchCount) matches")
+            .foregroundColor(.secondary)
         }
+        .font(.system(size: 11.5))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.06)))
       }
 
       if let match = model.match, match.action.resizeMirror != nil {
         SizeStrip(match: match, shortcut: model.shortcuts[match.action.rawValue]) { fraction in
           perform(.size(match.action, fraction))
+        }
+      }
+
+      if !model.workspaces.isEmpty {
+        VStack(alignment: .leading, spacing: 5) {
+          Text("Workspaces")
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+          HStack(spacing: 6) {
+            ForEach(model.workspaces, id: \.slot) { chip in
+              WorkspaceChipView(chip: chip) {
+                perform(chip.isEmpty ? .saveWorkspace(chip.slot) : .restoreWorkspace(chip.slot))
+              } onSave: {
+                perform(.saveWorkspace(chip.slot))
+              }
+            }
+          }
         }
       }
 
@@ -366,6 +508,11 @@ struct StatusPanelView: View {
         }
       }
 
+      Text("Arrows move · Return applies · type to filter · ⌘Z undo · Esc closes")
+        .font(.system(size: 10))
+        .foregroundColor(.secondary)
+        .frame(maxWidth: .infinity)
+
       MenuRow(title: "Quit \(appDisplayName)", detail: "⌘Q") { perform(.quit) }
     }
     .padding(14)
@@ -377,6 +524,8 @@ struct LayoutTile: View {
   let action: WindowAction
   let shortcut: String?
   let isCurrent: Bool
+  var isFocused = false
+  var isDimmed = false
   let onTap: () -> Void
   @State private var isHovered = false
 
@@ -398,6 +547,11 @@ struct LayoutTile: View {
         RoundedRectangle(cornerRadius: 9)
           .fill(isCurrent ? panelAccentWash : (isHovered ? Color.primary.opacity(0.06) : Color.clear))
       )
+      .overlay(
+        RoundedRectangle(cornerRadius: 9)
+          .strokeBorder(panelAccent, lineWidth: isFocused ? 2 : 0)
+      )
+      .opacity(isDimmed ? 0.3 : 1)
       .contentShape(Rectangle())
     }
     .buttonStyle(PlainButtonStyle())
@@ -608,5 +762,60 @@ struct MenuRow: View {
     }
     .buttonStyle(PlainButtonStyle())
     .onHover { isHovered = $0 }
+  }
+}
+
+/// A borderless panel that can take the keyboard (borderless windows normally can't), so the arrow
+/// keys and typing reach the layout grid. It is non-activating, so taking the keyboard doesn't bring
+/// Lens to the front.
+final class KeyablePanel: NSPanel {
+  override var canBecomeKey: Bool { true }
+}
+
+struct WorkspaceChip {
+  let slot: Int
+  let name: String
+  let isEmpty: Bool
+  let shortcut: String?
+}
+
+/// A saved workspace under the grid: click to restore it, or to save into it while it is empty.
+/// Right-click to save the current windows over it.
+struct WorkspaceChipView: View {
+  let chip: WorkspaceChip
+  let onTap: () -> Void
+  let onSave: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    Button(action: onTap) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(chip.isEmpty ? "+ Save here" : chip.name)
+          .font(.system(size: 11.5, weight: .medium))
+          .foregroundColor(chip.isEmpty ? .secondary : .primary)
+          .lineLimit(1)
+        ShortcutLabel(shortcut: chip.isEmpty ? chip.name : chip.shortcut)
+      }
+      .padding(.horizontal, 8)
+      .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+      .background(
+        RoundedRectangle(cornerRadius: 7)
+          .fill(Color.primary.opacity(isHovered ? 0.11 : 0.06))
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 7)
+          .strokeBorder(Color.secondary.opacity(chip.isEmpty ? 0.5 : 0), style: StrokeStyle(lineWidth: 1, dash: [3]))
+      )
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(PlainButtonStyle())
+    .onHover { isHovered = $0 }
+    .contextMenu {
+      Button("Save Current Windows Here", action: onSave)
+      if !chip.isEmpty {
+        Button("Restore", action: onTap)
+      }
+    }
+    .help(chip.isEmpty ? "Save the windows on screen as \(chip.name)" : "Restore \(chip.name). Right-click to save over it.")
   }
 }

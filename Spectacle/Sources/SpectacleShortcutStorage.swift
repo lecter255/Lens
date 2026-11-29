@@ -45,6 +45,18 @@ enum SpectacleShortcutNames {
     "MoveToCustom1",
     "MoveToCustom2",
     "MoveToCustom3",
+    "ShowLayoutPanel",
+    "RestoreWorkspace1",
+    "RestoreWorkspace2",
+    "RestoreWorkspace3",
+    "SaveWorkspace1",
+    "SaveWorkspace2",
+    "SaveWorkspace3",
+    "ShowGridOverlay",
+    "FocusLeft",
+    "FocusRight",
+    "FocusUp",
+    "FocusDown",
   ]
 }
 
@@ -261,6 +273,18 @@ final class SpectacleDefaultShortcuts: NSObject {
     ("MoveToCustom1", nil),
     ("MoveToCustom2", nil),
     ("MoveToCustom3", nil),
+    ("ShowLayoutPanel", "ctrl+alt+cmd+space"),
+    ("RestoreWorkspace1", "ctrl+alt+cmd+1"),
+    ("RestoreWorkspace2", "ctrl+alt+cmd+2"),
+    ("RestoreWorkspace3", "ctrl+alt+cmd+3"),
+    ("SaveWorkspace1", "ctrl+alt+shift+cmd+1"),
+    ("SaveWorkspace2", "ctrl+alt+shift+cmd+2"),
+    ("SaveWorkspace3", "ctrl+alt+shift+cmd+3"),
+    ("ShowGridOverlay", "ctrl+alt+cmd+g"),
+    ("FocusLeft", "ctrl+shift+left"),
+    ("FocusRight", "ctrl+shift+right"),
+    ("FocusUp", "ctrl+shift+up"),
+    ("FocusDown", "ctrl+shift+down"),
   ]
 
   @objc(shortcutsWithAction:)

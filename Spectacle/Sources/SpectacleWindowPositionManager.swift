@@ -167,6 +167,18 @@ final class SpectacleWindowPositionManager: NSObject {
       action: windowPositionCalculationResult.action)
   }
 
+  /// Records a move made outside the usual actions (the grid overlay) so undo can reverse it.
+  /// Both rects are in accessibility coordinates.
+  func recordMove(of element: SpectacleAccessibilityElement, from oldRect: CGRect, to newRect: CGRect) {
+    guard let history = historyForCurrentApplication(), !oldRect.isNull else {
+      return
+    }
+    if history.isEmpty() {
+      history.add(SpectacleHistoryItem(accessibilityElement: element, windowRect: oldRect))
+    }
+    history.add(SpectacleHistoryItem(accessibilityElement: element, windowRect: newRect))
+  }
+
   @objc func undoLastWindowAction() {
     moveWithHistoryItem(
       historyForCurrentApplication()?.previousHistoryItem(),

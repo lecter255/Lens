@@ -65,6 +65,21 @@ public final class SpectacleSnapHUD: NSObject {
     scheduleHide(after: sessionActive ? Self.sessionVisibleDuration : Self.visibleDuration)
   }
 
+  /// Shows a message that isn't about one layout, such as "Desk restored", on the screen with the
+  /// mouse pointer.
+  func showMessage(_ title: String, detail: String? = nil, region: Rect = Rect(x: 0, y: 0, width: 1, height: 1)) {
+    guard Self.isEnabled else {
+      return
+    }
+    let mouse = NSEvent.mouseLocation
+    let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
+    guard let visibleFrame = screen?.visibleFrame else {
+      return
+    }
+    present(SnapFeedback(title: title, hint: detail, region: region), on: visibleFrame)
+    scheduleHide(after: Self.sessionVisibleDuration)
+  }
+
   private func present(_ feedback: SnapFeedback, on visibleFrame: CGRect) {
     let panel = self.panel ?? makePanel()
     hostingView?.rootView = SnapHUDView(feedback: feedback)

@@ -61,6 +61,9 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     // A hung app would otherwise block Lens's main thread for the Accessibility API's default of about
     // six seconds on every call. Setting it on the system-wide element applies it to every element.
     AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
+    LensActionRouter.handler = { [weak self] action in
+      self?.moveFrontmostWindow(action: action)
+    }
     let notificationCenter = NotificationCenter.default
     let workspaceNotificationCenter = NSWorkspace.shared.notificationCenter
     let observers: [(Selector, Notification.Name)] = [
@@ -176,8 +179,73 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     shortcutManager.manageShortcuts(SpectacleDefaultShortcuts.fillingInMissing(shortcuts, action: action))
   }
 
+  /// Runs a shortcut's action: a Lens command, or a layout for the frontmost window.
   private func moveFrontmostWindow(action: String) {
+    if action.hasPrefix(LensCommand.prefix) {
+      if let command = LensCommand(rawValue: action) {
+        perform(command)
+      }
+      return
+    }
     windowPositionManager.moveFrontmostWindowElement(SpectacleAccessibilityElement.frontmostWindowElement(), action: action)
+  }
+
+  private func perform(_ command: LensCommand) {
+    if let slot = command.workspaceSlot {
+      performWorkspace(slot: slot, save: command.isSaveWorkspace)
+      return
+    }
+    if let direction = command.focusDirection {
+      LensFocus.focus(direction)
+      return
+    }
+    switch command {
+    case .showLayoutPanel:
+      if let button = statusItem?.button, let statusPanel = statusPanel {
+        statusPanel.toggle(relativeTo: button)
+      } else {
+        let panel = statusPanel ?? SpectacleStatusPanel()
+        panel.delegate = self
+        statusPanel = panel
+        panel.toggleWithoutButton()
+      }
+    case .showGridOverlay:
+      let style = KeyboardStyle.current
+      var shortcuts: [String: String] = [:]
+      for shortcut in shortcutManager.shortcuts() where !shortcut.isClearedShortcut() {
+        if let name = shortcut.shortcutName {
+          shortcuts[name] = style.format(shortcut.displayString())
+        }
+      }
+      let overlay = LensGridOverlay.shared
+      if overlay.didMoveWindow == nil {
+        overlay.didMoveWindow = { [weak self] window, oldRect, newRect in
+          self?.windowPositionManager.recordMove(of: window, from: oldRect, to: newRect)
+        }
+      }
+      overlay.toggle(shortcuts: shortcuts)
+    default:
+      break
+    }
+  }
+
+  /// Saves or restores a workspace and says what happened in the snap HUD.
+  func performWorkspace(slot: Int, save: Bool) {
+    let workspaces = LensWorkspaces.shared
+    let name = workspaces.name(slot: slot)
+    if save {
+      let count = workspaces.save(slot: slot)?.windows.count ?? 0
+      SpectacleSnapHUD.shared.showMessage(
+        "\(name) saved", detail: count == 1 ? "1 window" : "\(count) windows")
+      return
+    }
+    guard let moved = workspaces.restore(slot: slot) else {
+      NSSound.beep()
+      SpectacleSnapHUD.shared.showMessage("\(name) is empty", detail: "Save it first from the panel or Settings")
+      return
+    }
+    SpectacleSnapHUD.shared.showMessage(
+      "\(name) restored", detail: moved == 1 ? "1 window moved" : "\(moved) windows moved")
   }
 
   private func moveFrontmostWindow(_ action: WindowAction) {

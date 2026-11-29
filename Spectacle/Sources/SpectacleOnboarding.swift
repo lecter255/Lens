@@ -438,8 +438,6 @@ struct AccessibilityIllustration: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 8)
       VStack(spacing: 0) {
-        row(icon: nil, name: "Another app", isOn: false, isHighlighted: false)
-        Divider().padding(.leading, 44)
         row(icon: NSApp.applicationIconImage, name: appDisplayName, isOn: true, isHighlighted: true)
       }
       .background(RoundedRectangle(cornerRadius: 8).fill(rowFill))
