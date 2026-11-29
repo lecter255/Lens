@@ -21,6 +21,26 @@ final class DirectionalFocusTests: XCTestCase {
     XCTAssertNil(DirectionalFocus.target(from: bottomRight, candidates: [left], direction: .up))
   }
 
+  func testVisibleFractions() {
+    let back = Rect(x: 0, y: 0, width: 1440, height: 900)
+    let fractions = DirectionalFocus.visibleFractions(frontToBack: [left, topRight, back])
+    XCTAssertEqual(fractions[0], 1)
+    XCTAssertEqual(fractions[1], 1)
+    XCTAssertEqual(fractions[2], 0.25, accuracy: 0.01)
+  }
+
+  func testAWindowHiddenBehindOthersIsSkipped() {
+    // Two halves in front; a wide window behind both, fully hidden, with a center nearer than the
+    // right half's (as on Derek's Mac).
+    let rightHalf = Rect(x: 720, y: 0, width: 720, height: 900)
+    let hidden = Rect(x: 300, y: 0, width: 1000, height: 900)
+    let frames = [left, rightHalf, hidden]
+    let fractions = DirectionalFocus.visibleFractions(frontToBack: frames)
+    XCTAssertEqual(fractions[2], 0)
+    let candidates = [rightHalf, hidden].enumerated().filter { fractions[$0.offset + 1] >= 0.15 }.map { $0.element }
+    XCTAssertEqual(DirectionalFocus.target(from: left, candidates: candidates, direction: .right).map { candidates[$0] }, rightHalf)
+  }
+
   func testMovesLeft() {
     XCTAssertEqual(DirectionalFocus.target(from: topRight, candidates: [bottomRight, left], direction: .left), 1)
   }

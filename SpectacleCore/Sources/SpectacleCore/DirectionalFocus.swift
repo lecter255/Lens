@@ -47,6 +47,31 @@ public enum DirectionalFocus {
     return along + distance * 2
   }
 
+  /// How much of each window can be seen, from 0 to 1, given windows listed front to back: the
+  /// share of points on a grid over the window that no window in front of it covers. Used to skip
+  /// windows hidden behind others, which can't be the window someone means.
+  public static func visibleFractions(frontToBack frames: [Rect], samples: Int = 12) -> [Double] {
+    frames.enumerated().map { index, frame in
+      guard !frame.isEmpty, samples > 0 else {
+        return 0
+      }
+      var visible = 0
+      for row in 0..<samples {
+        for column in 0..<samples {
+          let x = frame.minX + (Double(column) + 0.5) * frame.width / Double(samples)
+          let y = frame.minY + (Double(row) + 0.5) * frame.height / Double(samples)
+          let covered = frames[..<index].contains { front in
+            x >= front.minX && x < front.maxX && y >= front.minY && y < front.maxY
+          }
+          if !covered {
+            visible += 1
+          }
+        }
+      }
+      return Double(visible) / Double(samples * samples)
+    }
+  }
+
   /// The distance between two ranges, or 0 if they overlap.
   static func gap(_ aMin: Double, _ aMax: Double, _ bMin: Double, _ bMax: Double) -> Double {
     if bMax < aMin {

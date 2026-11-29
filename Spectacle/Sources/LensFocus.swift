@@ -11,6 +11,9 @@ enum LensFocus {
     let frame: CGRect
   }
 
+  /// A window must show at least this much of itself to be picked.
+  static let minimumVisibleFraction = 0.15
+
   static func focus(_ direction: FocusDirection) {
     guard let current = SpectacleAccessibilityElement.frontmostWindowElement(),
       let frontPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
@@ -23,7 +26,14 @@ enum LensFocus {
       NSSound.beep()
       return
     }
-    let windows = onScreenWindows().filter { !($0.pid == frontPID && isSameFrame($0.frame, currentFrame)) }
+    // Skip the front window itself and any window mostly hidden behind others: someone pressing
+    // the key means a window they can see.
+    let all = onScreenWindows()
+    let visible = DirectionalFocus.visibleFractions(frontToBack: all.map { Rect($0.frame) })
+    let windows = all.indices.filter { index in
+      visible[index] >= minimumVisibleFraction
+        && !(all[index].pid == frontPID && isSameFrame(all[index].frame, currentFrame))
+    }.map { all[$0] }
     guard
       let index = DirectionalFocus.target(
         from: Rect(currentFrame), candidates: windows.map { Rect($0.frame) }, direction: direction),
