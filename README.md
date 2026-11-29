@@ -69,7 +69,9 @@ Lens moves windows through the macOS Accessibility API, so it needs your permiss
 1. Open **System Settings > Privacy & Security > Accessibility** (on macOS 12 and earlier, **System Preferences > Security & Privacy > Privacy > Accessibility**).
 2. Turn on **Lens**.
 
-If Lens is already on in that list but shortcuts do nothing (this can happen after an update), select Lens, remove it with the **−** button, and turn it on again.
+From Lens 0.2 on, releases are signed with Lens's own certificate, so the permission carries over when you update. The one exception is the first update from 0.1.x, which needs it turned on once more.
+
+If Lens is already on in that list but shortcuts do nothing, select Lens, remove it with the **−** button, and turn it on again.
 
 ### Why macOS may warn you: Lens is not signed by Apple
 

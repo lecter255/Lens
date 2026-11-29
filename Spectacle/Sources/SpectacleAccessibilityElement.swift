@@ -74,9 +74,38 @@ class SpectacleAccessibilityElement: NSObject {
     guard let positionValue = AXValueCreate(.cgPoint, &origin), let sizeValue = AXValueCreate(.cgSize, &size) else {
       return
     }
+    // Chrome, Electron apps and anything VoiceOver has touched turn on AXEnhancedUserInterface, which
+    // animates frame changes and can leave the window at the wrong size. Turn it off while moving.
+    let applicationElement = owningApplicationElement()
+    let enhancedUserInterface = "AXEnhancedUserInterface" as CFString
+    var wasEnhanced = false
+    if let applicationElement = applicationElement {
+      var value: CFTypeRef?
+      if AXUIElementCopyAttributeValue(applicationElement, enhancedUserInterface, &value) == .success,
+        let flag = value as? Bool, flag
+      {
+        wasEnhanced = true
+        AXUIElementSetAttributeValue(applicationElement, enhancedUserInterface, kCFBooleanFalse)
+      }
+    }
     setValue(sizeValue, forAttribute: kAXSizeAttribute)
     setValue(positionValue, forAttribute: kAXPositionAttribute)
     setValue(sizeValue, forAttribute: kAXSizeAttribute)
+    if wasEnhanced, let applicationElement = applicationElement {
+      AXUIElementSetAttributeValue(applicationElement, enhancedUserInterface, kCFBooleanTrue)
+    }
+  }
+
+  /// The application that owns this element, or nil for an element with nothing behind it.
+  private func owningApplicationElement() -> AXUIElement? {
+    guard let underlyingElement = underlyingElement else {
+      return nil
+    }
+    var pid: pid_t = 0
+    guard AXUIElementGetPid(underlyingElement, &pid) == .success, pid > 0 else {
+      return nil
+    }
+    return AXUIElementCreateApplication(pid)
   }
 
   /// Flips `rect` between AppKit's bottom-left-origin coordinates and accessibility's top-left-origin

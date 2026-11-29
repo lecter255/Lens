@@ -67,6 +67,52 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
+      # Releases are signed with Lens's own self-signed certificate so macOS keeps the Accessibility
+      # permission across updates. Check that with a throwaway certificate: two different builds
+      # signed by scripts/sign-app.sh must share one designated requirement, which is what macOS
+      # uses to decide whether a permission still applies.
+      - name: Check signing keeps a stable identity across builds
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cat > "$work/cert.cnf" <<'CNF'
+          [req]
+          distinguished_name=dn
+          x509_extensions=ext
+          prompt=no
+          [dn]
+          CN=Lens CI Test Signing
+          [ext]
+          basicConstraints=critical,CA:false
+          keyUsage=critical,digitalSignature
+          extendedKeyUsage=critical,codeSigning
+          CNF
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$work/key.pem" -out "$work/cert.pem" -days 2 -config "$work/cert.cnf"
+          openssl pkcs12 -export -inkey "$work/key.pem" -in "$work/cert.pem" -name "Lens CI Test Signing" \
+            -out "$work/test.p12" -passout pass:ci-test -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+          export LENS_SIGNING_P12="$(base64 < "$work/test.p12")"
+          export LENS_SIGNING_PASSWORD=ci-test
+          app="build/Build/Products/Release/Lens.app"
+          cp -R "$app" "$work/first.app"
+          cp -R "$app" "$work/second.app"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 9.9.9" "$work/second.app/Contents/Info.plist"
+          scripts/sign-app.sh "$work/first.app"
+          scripts/sign-app.sh "$work/second.app"
+          first_req="$(codesign --display --requirements - "$work/first.app" 2>&1 | sed -n 's/^designated => //p')"
+          second_req="$(codesign --display --requirements - "$work/second.app" 2>&1 | sed -n 's/^designated => //p')"
+          echo "first:  $first_req"
+          echo "second: $second_req"
+          test -n "$first_req"
+          test "$first_req" = "$second_req"
+          # The second build must satisfy the requirement recorded for the first.
+          codesign --verify --verbose=2 -R="$first_req" "$work/second.app"
+          # And the two builds really are different code.
+          first_hash="$(codesign -dvvv "$work/first.app" 2>&1 | grep '^CDHash=')"
+          second_hash="$(codesign -dvvv "$work/second.app" 2>&1 | grep '^CDHash=')"
+          echo "first $first_hash, second $second_hash"
+          test -n "$first_hash"
+          test "$first_hash" != "$second_hash"
+
       - name: Package Release build
         run: |
           app="build/Build/Products/Release/Lens.app"

@@ -6,6 +6,11 @@ name: Release
 # Run it from the Actions tab ("Release" > "Run workflow") and enter a version such as 0.1.0, or push
 # a tag named v0.1.0. The build is ad-hoc signed but not notarized (that needs a paid Apple Developer
 # account), so a copy downloaded with a web browser has to be opened with right-click > Open once.
+#
+# Releases are signed with Lens's own self-signed certificate (secrets LENS_SIGNING_P12 and
+# LENS_SIGNING_PASSWORD) so that macOS keeps the Accessibility permission across updates. Without
+# those secrets the build is ad-hoc signed, and each update needs Accessibility turned on again.
+# A version with a suffix, such as 0.2.0-beta.1, is published as a prerelease, which the installer skips.
 
 on:
   workflow_dispatch:
@@ -69,14 +74,13 @@ jobs:
       - name: Stamp version and sign
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          LENS_SIGNING_P12: ${{ secrets.LENS_SIGNING_P12 }}
+          LENS_SIGNING_PASSWORD: ${{ secrets.LENS_SIGNING_PASSWORD }}
         run: |
           app="build/Build/Products/Release/Lens.app"
           test -d "$app"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$app/Contents/Info.plist"
-          # Ad-hoc signature over the whole bundle. Apple Silicon refuses to run unsigned code, and the
-          # Info.plist edit above invalidates any signature the build made.
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict --verbose=2 "$app"
+          scripts/sign-app.sh "$app"
           lipo -archs "$app/Contents/MacOS/Lens"
           ditto -c -k --keepParent "$app" Lens.zip
           shasum -a 256 Lens.zip | tee Lens.zip.sha256
@@ -101,6 +105,10 @@ jobs:
           Lens needs Accessibility access to move windows: System Settings > Privacy & Security >
           Accessibility, then turn on Lens.
           NOTES
+          case "$TAG" in
+            *-*) channel="--prerelease" ;;
+            *) channel="--latest" ;;
+          esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" Lens.zip Lens.zip.sha256 --clobber
           else
@@ -108,5 +116,5 @@ jobs:
               --target "$GITHUB_SHA" \
               --title "Lens $TAG" \
               --notes-file notes.md \
-              --latest
+              "$channel"
           fi

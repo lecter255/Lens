@@ -38,9 +38,15 @@ curl -fL --progress-bar -o "$tmp/Lens.zip" "$url" || die "Download failed ($url)
 ditto -x -k "$tmp/Lens.zip" "$tmp" || die "Could not unzip the download."
 [ -d "$tmp/$app_name" ] || die "The download did not contain $app_name."
 
+# Ad-hoc signed builds (Lens 0.1.x) look like a new app to macOS on every update. Releases signed
+# with Lens's own certificate keep the same identity, so their Accessibility permission carries over.
+is_adhoc() { codesign -dv "$1" 2>&1 | grep -q "Signature=adhoc"; }
+
 updating=false
+old_adhoc=false
 if [ -d "$dest/$app_name" ]; then
   updating=true
+  if is_adhoc "$dest/$app_name"; then old_adhoc=true; fi
   if pgrep -xq Lens; then
     say "Quitting the running copy of Lens..."
     osascript -e "tell application id \"$bundle_id\" to quit" >/dev/null 2>&1 || true
@@ -55,21 +61,34 @@ ditto "$tmp/$app_name" "$dest/$app_name"
 # Lens isn't notarized yet, so clear the quarantine flag in case anything set it.
 xattr -dr com.apple.quarantine "$dest/$app_name" 2>/dev/null || true
 
-if $updating; then
-  # Each build has a new signature, so macOS stops honouring the old Accessibility permission.
-  # Clear the stale entry so Lens asks again instead of silently doing nothing.
+needs_regrant=false
+if $updating && { $old_adhoc || is_adhoc "$dest/$app_name"; }; then
+  # The old permission was granted to a different signature, so macOS stops honouring it. Clear the
+  # stale entry so Lens asks again instead of silently doing nothing. This happens once when moving
+  # from an ad-hoc build to a signed one, and never between two signed releases.
   tccutil reset Accessibility "$bundle_id" >/dev/null 2>&1 || true
+  needs_regrant=true
 fi
 
 open "$dest/$app_name"
 
-cat <<MSG
+if $updating && ! $needs_regrant; then
+  cat <<MSG
+
+Lens is updated and running. Its Accessibility permission carries over, so there's nothing else to do.
+MSG
+else
+  cat <<MSG
 
 Lens is installed and running (look for its icon in the menu bar).
 
 To move windows it needs Accessibility access:
   System Settings > Privacy & Security > Accessibility, then turn on Lens.
 If Lens is already listed but shortcuts do nothing, remove it with the minus button and add it again.
+MSG
+fi
+
+cat <<MSG
 
 To uninstall: quit Lens and delete $dest/$app_name
 MSG
