@@ -1,9 +1,6 @@
 #import "SpectacleAppDelegate.h"
 
 #import "Spectacle-Swift.h"
-
-#import "SpectaclePreferencesController.h"
-#import "SpectacleUtilities.h"
 #import "SpectacleWindowAction.h"
 
 static BOOL SpectacleIsRunningUnitTests(void)
