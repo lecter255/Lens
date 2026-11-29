@@ -1,6 +1,6 @@
 # Lens images
 
-Images of Lens, a keyboard-first window manager for macOS based on [Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny. Use them for a portfolio, a README or a release page.
+Images of Lens, a keyboard-first window manager for macOS inspired by [Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny. Use them for a portfolio, a README or a release page.
 
 The screenshots in `app/` are of the running app (Lens 0.1.6 on macOS, dark appearance, Mac key labels), captured on a Retina display, so pixel sizes are twice the size in points. The demo windows are TextEdit and Finder.
 
@@ -46,4 +46,4 @@ Design mockups drawn in November 2026 while choosing the interface, rendered to 
 
 ## Credit
 
-Lens started from Spectacle's code, created by Eric Czarny, and is distributed under the MIT License (see [LICENSE.md](../../LICENSE.md)). The original Spectacle icons and artwork were designed by Iiro Jäppinen; none of them appear here.
+Lens is inspired by Spectacle by Eric Czarny, grew out of its code, and is distributed under the MIT License (see [LICENSE.md](../../LICENSE.md)). The original Spectacle icons and artwork were designed by Iiro Jäppinen; none of them appear here.

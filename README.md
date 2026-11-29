@@ -18,7 +18,7 @@
 
 > **Early release.** Lens is young (v0.1.x) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
 
-Lens is inspired by, and started from the code of, [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny). Spectacle is no longer maintained; Lens is a rewrite in Swift with a new interface. See [Credits](#credits).
+Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny), the much-loved window manager that is no longer maintained. Lens is written in Swift, with its own interface. See [Credits](#credits).
 
 ## Features
 
@@ -153,7 +153,7 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## Credits
 
-1. **[Eric Czarny](https://github.com/eczarny)** created [Spectacle](https://github.com/eczarny/spectacle) and wrote most of its code over nearly a decade. Lens started from that code. When Spectacle was retired, its author invited people to "feel free to make Spectacle your own".
+1. **[Eric Czarny](https://github.com/eczarny)** created [Spectacle](https://github.com/eczarny/spectacle) and maintained it for nearly a decade. Spectacle inspired Lens, and Lens grew out of its original code before being rewritten in Swift, so Eric's MIT copyright notice is kept in [LICENSE.md](LICENSE.md). When Spectacle was retired, its author invited people to "feel free to make Spectacle your own".
 2. **Everyone who contributed to Spectacle.** Their commit history is preserved in this repository; see also the [original contributors](https://github.com/eczarny/spectacle/graphs/contributors).
 3. **[Iiro Jäppinen](http://iiro.jappinen.fi)** designed Spectacle's original icons and artwork. Lens does not use them; it has its own app and menu bar icons.
 4. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.

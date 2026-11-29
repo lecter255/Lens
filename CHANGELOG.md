@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to this fork are documented here. Version 1.2 is the last release of the
-original [Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny; everything below is
-specific to this fork.
+All notable changes to Lens are documented here. Lens is inspired by, and grew out of the code of,
+[Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny, whose last release was 1.2.
+Everything below is relative to Spectacle 1.2.
 
 ## Unreleased
 
@@ -93,13 +93,13 @@ specific to this fork.
 - The minimum macOS version is now 11 (Big Sur), up from 10.13, so the app can use the Swift
   runtime built into macOS and, later, SwiftUI.
 
-### Fork identity and security
+### Identity and security
 
-- New bundle identifier (`io.github.lecter255.Spectacle`) so the fork doesn't collide with the
+- New bundle identifier (`io.github.lecter255.Spectacle`) so Lens doesn't collide with the
   original app's preferences, Accessibility permission, or login item.
 - Removed the Sparkle auto-updater. It pointed at the original project's update feed
-  (`spectacleapp.com`), which this fork does not control, and used DSA signatures, which Sparkle
-  has since deprecated. Updates can come back later with a feed and EdDSA keys owned by this fork.
+  (`spectacleapp.com`), which Lens does not control, and used DSA signatures, which Sparkle
+  has since deprecated. Updates can come back later with a feed and EdDSA keys owned by this project.
 
 ### Fixes
 
