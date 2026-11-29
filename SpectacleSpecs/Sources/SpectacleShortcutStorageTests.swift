@@ -45,7 +45,13 @@ final class SpectacleShortcutStorageTests: XCTestCase {
     let shortcuts = SpectacleDefaultShortcuts.shortcuts(action: nil)
 
     XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, SpectacleShortcutNames.all)
-    XCTAssertFalse(shortcuts.contains { $0.isClearedShortcut() })
+    // Only shortcuts without a default key binding start out cleared.
+    for (shortcut, entry) in zip(shortcuts, SpectacleDefaultShortcuts.keyBindings) {
+      XCTAssertEqual(shortcut.isClearedShortcut(), entry.keyBinding == nil, entry.name)
+    }
+    // No two defaults share keys.
+    let bound = shortcuts.filter { !$0.isClearedShortcut() }
+    XCTAssertEqual(Set(bound.map { $0.shortcutKeyBinding ?? "" }).count, bound.count)
   }
 
   func testDefaultShortcutsRunTheGivenAction() {

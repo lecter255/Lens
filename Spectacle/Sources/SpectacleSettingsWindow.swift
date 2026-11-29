@@ -107,6 +107,59 @@ final class SettingsModel: ObservableObject {
     appearance = SpectacleAppearance.shared.preference
     isSnapHUDEnabled = SpectacleSnapHUD.isEnabled
     resizeSizes = StoredResizeSizes.current
+    gap = LayoutSettings.gap
+    customRegions = LayoutSettings.customRegions
+  }
+
+  @Published private(set) var gap = LayoutSettings.gap
+  @Published private(set) var customRegions = LayoutSettings.customRegions
+
+  var gapBinding: Binding<Double> {
+    Binding(get: { self.gap }, set: { gap in
+      LayoutSettings.gap = gap
+      self.gap = LayoutSettings.gap
+    })
+  }
+
+  enum RegionEdge {
+    case left, top, width, height
+  }
+
+  /// One edge of a custom layout's region, in whole percent.
+  func customRegionBinding(_ index: Int, _ edge: RegionEdge) -> Binding<Double> {
+    Binding(get: {
+      guard self.customRegions.indices.contains(index) else { return 0 }
+      let region = self.customRegions[index]
+      let share: Double
+      switch edge {
+      case .left: share = region.x
+      case .top: share = region.y
+      case .width: share = region.width
+      case .height: share = region.height
+      }
+      return (share * 100).rounded()
+    }, set: { percent in
+      var regions = self.customRegions
+      guard regions.indices.contains(index) else { return }
+      let share = percent / 100
+      switch edge {
+      case .left: regions[index].x = share
+      case .top: regions[index].y = share
+      case .width: regions[index].width = share
+      case .height: regions[index].height = share
+      }
+      regions[index] = CustomLayouts.clamped(regions[index])
+      LayoutSettings.customRegions = regions
+      self.customRegions = LayoutSettings.customRegions
+    })
+  }
+
+  func resetCustomRegion(_ index: Int) {
+    var regions = customRegions
+    guard regions.indices.contains(index) else { return }
+    regions[index] = CustomLayouts.defaultRegions[index]
+    LayoutSettings.customRegions = regions
+    customRegions = LayoutSettings.customRegions
   }
 
   var selectedEntry: ShortcutCatalog.Entry {
@@ -316,6 +369,9 @@ struct ShortcutInspector: View {
           .font(.system(size: 11))
           .foregroundColor(.secondary)
       }
+      if let index = entry.action?.customIndex {
+        CustomRegionEditor(model: model, index: index)
+      }
       if let action = entry.action, action.resizeMirror != nil {
         VStack(alignment: .leading, spacing: 6) {
           Text("Press again for")
@@ -404,6 +460,21 @@ struct GeneralSettings: View {
           .foregroundColor(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
+      SettingsGroup(title: "Windows") {
+        HStack {
+          Text("Gap between windows")
+          Slider(value: model.gapBinding, in: 0...WindowGap.maximum, step: 2)
+            .frame(width: 220)
+          Text(model.gap == 0 ? "None" : "\(Int(model.gap)) pt")
+            .font(.system(size: 12).monospacedDigit())
+            .foregroundColor(.secondary)
+            .frame(width: 44, alignment: .leading)
+        }
+        Text("Space around snapped windows and between them. Center, Larger, Smaller and display moves keep the window's size.")
+          .font(.system(size: 11))
+          .foregroundColor(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
       SettingsGroup(title: "Shortcuts") {
         Button("Restore Default Shortcuts…") {
           model.restoreDefaults()
@@ -435,6 +506,41 @@ struct SettingsGroup<Content: View>: View {
         .font(.system(size: 11, weight: .semibold))
         .foregroundColor(.secondary)
       VStack(alignment: .leading, spacing: 8, content: content)
+    }
+  }
+}
+
+/// Left, top, width and height steppers for one custom layout, with a live picture of it.
+struct CustomRegionEditor: View {
+  @ObservedObject var model: SettingsModel
+  let index: Int
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Size and place, in % of the screen")
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundColor(.secondary)
+      row("Left", .left)
+      row("Top", .top)
+      row("Width", .width)
+      row("Height", .height)
+      Button("Reset to default") {
+        model.resetCustomRegion(index)
+      }
+      .padding(.top, 2)
+    }
+  }
+
+  private func row(_ title: String, _ edge: SettingsModel.RegionEdge) -> some View {
+    let binding = model.customRegionBinding(index, edge)
+    return HStack {
+      Text(title)
+        .frame(width: 50, alignment: .leading)
+      Stepper(value: binding, in: 0...100, step: 5) {
+        Text("\(Int(binding.wrappedValue))%")
+          .font(.system(size: 12).monospacedDigit())
+          .frame(width: 44, alignment: .trailing)
+      }
     }
   }
 }
