@@ -4,7 +4,6 @@
 
 #import "Spectacle-Swift.h"
 #import "SpectacleShortcutRecorderDelegate.h"
-#import "SpectacleShortcutValidation.h"
 
 static const NSTrackingAreaOptions kTrackingAreaOptions = (NSTrackingMouseEnteredAndExited
                                                            | NSTrackingActiveWhenFirstResponder
