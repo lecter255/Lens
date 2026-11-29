@@ -58,6 +58,9 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     if Self.isRunningUnitTests {
       return
     }
+    // A hung app would otherwise block Lens's main thread for the Accessibility API's default of about
+    // six seconds on every call. Setting it on the system-wide element applies it to every element.
+    AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
     let notificationCenter = NotificationCenter.default
     let workspaceNotificationCenter = NSWorkspace.shared.notificationCenter
     let observers: [(Selector, Notification.Name)] = [

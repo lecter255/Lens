@@ -194,7 +194,10 @@ final class SpectacleWindowPositionManager: NSObject {
   private func moveWithHistoryItem(
     _ historyItem: SpectacleHistoryItem?, action: String, screens: [NSScreen], mainScreen: NSScreen?
   ) {
-    guard let historyItem = historyItem, !historyItem.windowRect.isNull else {
+    // A window that has closed since the move can't be read any more; don't try to move it.
+    guard let historyItem = historyItem, !historyItem.windowRect.isNull,
+      !historyItem.accessibilityElement.rectOfElement().isNull
+    else {
       failureFeedback()
       return
     }
