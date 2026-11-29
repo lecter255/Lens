@@ -40,7 +40,15 @@ ditto -x -k "$tmp/Lens.zip" "$tmp" || die "Could not unzip the download."
 
 # Ad-hoc signed builds (Lens 0.1.x) look like a new app to macOS on every update. Releases signed
 # with Lens's own certificate keep the same identity, so their Accessibility permission carries over.
-is_adhoc() { codesign -dv "$1" 2>&1 | grep -q "Signature=adhoc"; }
+# Capture the output first: with pipefail, grep -q can make codesign die of SIGPIPE and the check fail.
+is_adhoc() {
+  local info
+  info="$(codesign -dv "$1" 2>&1 || true)"
+  case "$info" in
+    *"Signature=adhoc"*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
 
 updating=false
 old_adhoc=false
