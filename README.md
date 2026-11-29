@@ -25,11 +25,13 @@ Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric C
 1. **Keyboard shortcuts for every layout**: halves, quarters (corners), thirds, center, fill screen, larger and smaller, and moving a window to another display.
 2. **Grow and shrink while you hold the keys**: snap to the left half, keep holding ⌥⌘ and press → or ← to step through ¼, ⅓, ½, ⅔ and ¾ of the screen.
 3. **Undo and redo** any window move.
-4. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it.
-5. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
-6. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
-7. **Light and dark appearance**, following the system or forced either way.
-8. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
+4. **More sizes**: Left 60%, Right 40%, Center 70% and a Reading column, plus three custom sizes you set yourself in Settings.
+5. **Gaps between windows**, from none to 24 points, set in Settings > General.
+6. **A layout panel in the menu bar**: a grid of layouts for the front window, with each one's shortcut shown under it.
+7. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
+8. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
+9. **Light and dark appearance**, following the system or forced either way.
+10. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
 
 ## Screenshots
 
@@ -106,6 +108,11 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 | Previous display | ⌃⌥⌘← |
 | Undo last move | ⌥⌘Z |
 | Redo last move | ⌥⇧⌘Z |
+| Left 60% | ⌃⌥⌘6 |
+| Right 40% | ⌃⌥⌘4 |
+| Center 70% (70% wide, 80% tall) | ⌃⌥⌘C |
+| Reading column (middle half, full height) | ⌃⌥⌘R |
+| Custom 1, 2 and 3 | none (set in Settings) |
 
 ⌘ is Command, ⌥ is Option (Alt), ⌃ is Control and ⇧ is Shift.
 

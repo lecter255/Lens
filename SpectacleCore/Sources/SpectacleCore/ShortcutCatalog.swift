@@ -39,6 +39,17 @@ public enum ShortcutCatalog {
       entry("MoveToNextThird", .nextThird),
       entry("MoveToPreviousThird", .previousThird),
     ]),
+    Section(title: "More sizes", entries: [
+      entry("MoveToLeftSixty", .leftSixty),
+      entry("MoveToRightForty", .rightForty),
+      entry("MoveToCenterSeventy", .centerSeventy),
+      entry("MoveToReadingColumn", .readingColumn),
+    ]),
+    Section(title: "Custom sizes", entries: [
+      entry("MoveToCustom1", .custom1),
+      entry("MoveToCustom2", .custom2),
+      entry("MoveToCustom3", .custom3),
+    ]),
     Section(title: "Displays", entries: [
       entry("MoveToNextDisplay", .nextDisplay),
       entry("MoveToPreviousDisplay", .previousDisplay),

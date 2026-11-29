@@ -65,6 +65,7 @@
 		335DEAC1F0ACDF0577A66F69 /* SpectacleSnapHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A57E472E9762C94DE1A2600 /* SpectacleSnapHUD.swift */; };
 		72F8FEA32053EBFB820BE4EC /* SpectacleAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70CDA9811447AFBFF754840 /* SpectacleAppearance.swift */; };
 		2BE909D0620235F150528101 /* LayoutMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345901C225688904233286BD /* LayoutMatch.swift */; };
+		FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */; };
 		87E3C623E9B8C484601D9C85 /* SpectacleStatusPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C014F5305D87A413587DB98B /* SpectacleStatusPanel.swift */; };
 		24D51B780C45BEF49902CC9C /* ShortcutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */; };
 		72B920458729229049EC354F /* SpectacleSettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F7314E3EE688D1726D7842 /* SpectacleSettingsWindow.swift */; };
@@ -167,6 +168,7 @@
 		5A57E472E9762C94DE1A2600 /* SpectacleSnapHUD.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleSnapHUD.swift; path = Spectacle/Sources/SpectacleSnapHUD.swift; sourceTree = "<group>"; };
 		E70CDA9811447AFBFF754840 /* SpectacleAppearance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleAppearance.swift; path = Spectacle/Sources/SpectacleAppearance.swift; sourceTree = "<group>"; };
 		345901C225688904233286BD /* LayoutMatch.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LayoutMatch.swift; path = SpectacleCore/Sources/SpectacleCore/LayoutMatch.swift; sourceTree = "<group>"; };
+		BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CustomLayouts.swift; path = SpectacleCore/Sources/SpectacleCore/CustomLayouts.swift; sourceTree = "<group>"; };
 		C014F5305D87A413587DB98B /* SpectacleStatusPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleStatusPanel.swift; path = Spectacle/Sources/SpectacleStatusPanel.swift; sourceTree = "<group>"; };
 		9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ShortcutCatalog.swift; path = SpectacleCore/Sources/SpectacleCore/ShortcutCatalog.swift; sourceTree = "<group>"; };
 		E4F7314E3EE688D1726D7842 /* SpectacleSettingsWindow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleSettingsWindow.swift; path = Spectacle/Sources/SpectacleSettingsWindow.swift; sourceTree = "<group>"; };
@@ -421,6 +423,7 @@
 				BE24BD1D5136E53BB76DFD08 /* Rect.swift */,
 				4BC041A2245365E5A06A2CE0 /* SnapFeedback.swift */,
 				345901C225688904233286BD /* LayoutMatch.swift */,
+				BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */,
 				9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */,
 				AED767729C9CE74265F67663 /* ResizeSession.swift */,
 				48DED59E451E734BEEC4291C /* WindowAction.swift */,
@@ -582,6 +585,7 @@
 				335DEAC1F0ACDF0577A66F69 /* SpectacleSnapHUD.swift in Sources */,
 				72F8FEA32053EBFB820BE4EC /* SpectacleAppearance.swift in Sources */,
 				2BE909D0620235F150528101 /* LayoutMatch.swift in Sources */,
+				FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */,
 				87E3C623E9B8C484601D9C85 /* SpectacleStatusPanel.swift in Sources */,
 				24D51B780C45BEF49902CC9C /* ShortcutCatalog.swift in Sources */,
 				72B920458729229049EC354F /* SpectacleSettingsWindow.swift in Sources */,

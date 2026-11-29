@@ -97,7 +97,9 @@ public final class SpectacleStatusPanel: NSObject {
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(center) }) else {
       return nil
     }
-    return LayoutMatch.match(window: Rect(window), screen: Rect(screen.visibleFrame))
+    return LayoutMatch.match(
+      window: Rect(window), screen: Rect(screen.visibleFrame), gap: LayoutSettings.gap,
+      customRegions: LayoutSettings.customRegions)
   }
 
   private func perform(_ command: StatusPanelCommand) {
@@ -307,6 +309,18 @@ struct StatusPanelView: View {
         }
       }
 
+      LazyVGrid(columns: columns, spacing: 8) {
+        ForEach(LayoutGrid.moreSizes, id: \.self) { action in
+          LayoutTile(
+            action: action,
+            shortcut: model.shortcuts[action.rawValue],
+            isCurrent: model.match?.action == action
+          ) {
+            perform(.action(action))
+          }
+        }
+      }
+
       if let match = model.match, match.action.resizeMirror != nil {
         SizeStrip(match: match, shortcut: model.shortcuts[match.action.rawValue]) { fraction in
           perform(.size(match.action, fraction))
@@ -403,7 +417,7 @@ struct TileIcon: View {
       ZStack(alignment: .topLeading) {
         RoundedRectangle(cornerRadius: 4)
           .strokeBorder(Color.secondary.opacity(isCurrent ? 0.9 : 0.5), lineWidth: 1.25)
-        if let region = action.iconRegion {
+        if let region = action.region(customRegions: LayoutSettings.customRegions) ?? action.iconRegion {
           RoundedRectangle(cornerRadius: 2)
             .fill(isCurrent ? panelAccent : Color.secondary.opacity(0.55))
             .frame(width: inner.width * CGFloat(region.width), height: inner.height * CGFloat(region.height))

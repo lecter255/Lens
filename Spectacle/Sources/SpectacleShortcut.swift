@@ -103,6 +103,13 @@ final class SpectacleShortcut: NSObject, NSCoding {
     "MoveToPreviousThird": WindowAction.previousThird.rawValue,
     "MakeLarger": WindowAction.larger.rawValue,
     "MakeSmaller": WindowAction.smaller.rawValue,
+    "MoveToLeftSixty": WindowAction.leftSixty.rawValue,
+    "MoveToRightForty": WindowAction.rightForty.rawValue,
+    "MoveToCenterSeventy": WindowAction.centerSeventy.rawValue,
+    "MoveToReadingColumn": WindowAction.readingColumn.rawValue,
+    "MoveToCustom1": WindowAction.custom1.rawValue,
+    "MoveToCustom2": WindowAction.custom2.rawValue,
+    "MoveToCustom3": WindowAction.custom3.rawValue,
     "UndoLastMove": SpectacleWindowPositionManager.undoAction,
     "RedoLastMove": SpectacleWindowPositionManager.redoAction,
   ]
