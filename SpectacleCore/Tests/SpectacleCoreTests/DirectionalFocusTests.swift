@@ -17,6 +17,10 @@ final class DirectionalFocusTests: XCTestCase {
     XCTAssertEqual(DirectionalFocus.target(from: topRight, candidates: [left, bottomRight], direction: .down), 1)
   }
 
+  func testATallWindowBesideUsIsNotAbove() {
+    XCTAssertNil(DirectionalFocus.target(from: bottomRight, candidates: [left], direction: .up))
+  }
+
   func testMovesLeft() {
     XCTAssertEqual(DirectionalFocus.target(from: topRight, candidates: [bottomRight, left], direction: .left), 1)
   }

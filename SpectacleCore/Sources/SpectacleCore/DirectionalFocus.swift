@@ -6,9 +6,8 @@ public enum FocusDirection: String, CaseIterable {
 
 public enum DirectionalFocus {
   /// The index of the candidate to focus from `current` in `direction`, or nil if none lies that
-  /// way. A candidate counts when its center is past the current window's center in that
-  /// direction. The nearest wins, and windows that line up with the current one (overlap it across
-  /// the direction of travel) are preferred over ones off to the side.
+  /// way. The nearest wins, and windows that line up with the current one (overlap it across the
+  /// direction of travel) are preferred over ones off to the side.
   public static func target(from current: Rect, candidates: [Rect], direction: FocusDirection) -> Int? {
     var best: (index: Int, score: Double)?
     for (index, candidate) in candidates.enumerated() where !candidate.isEmpty {
@@ -22,28 +21,30 @@ public enum DirectionalFocus {
     return best?.index
   }
 
-  /// Lower is better; nil when `candidate` is not in `direction` at all.
+  /// Lower is better; nil when `candidate` is not in `direction` at all. A candidate must lie that
+  /// way: its center is past ours, and it either overlaps us across the direction of travel or
+  /// sits within 45° of straight ahead (so a tall window beside us doesn't count as "above").
   static func score(from current: Rect, to candidate: Rect, direction: FocusDirection) -> Double? {
     let along: Double
-    let across: Double
+    let offset: Double
+    let overlap: Double
+    let distance: Double
     switch direction {
-    case .left:
-      along = current.midX - candidate.midX
-      across = gap(current.minY, current.maxY, candidate.minY, candidate.maxY)
-    case .right:
-      along = candidate.midX - current.midX
-      across = gap(current.minY, current.maxY, candidate.minY, candidate.maxY)
-    case .up:
-      along = current.midY - candidate.midY
-      across = gap(current.minX, current.maxX, candidate.minX, candidate.maxX)
-    case .down:
-      along = candidate.midY - current.midY
-      across = gap(current.minX, current.maxX, candidate.minX, candidate.maxX)
+    case .left, .right:
+      along = direction == .left ? current.midX - candidate.midX : candidate.midX - current.midX
+      offset = abs(candidate.midY - current.midY)
+      overlap = min(current.maxY, candidate.maxY) - max(current.minY, candidate.minY)
+      distance = gap(current.minY, current.maxY, candidate.minY, candidate.maxY)
+    case .up, .down:
+      along = direction == .up ? current.midY - candidate.midY : candidate.midY - current.midY
+      offset = abs(candidate.midX - current.midX)
+      overlap = min(current.maxX, candidate.maxX) - max(current.minX, candidate.minX)
+      distance = gap(current.minX, current.maxX, candidate.minX, candidate.maxX)
     }
-    guard along > 1 else {
+    guard along > 1, overlap > 1 || offset <= along else {
       return nil
     }
-    return along + across * 2
+    return along + distance * 2
   }
 
   /// The distance between two ranges, or 0 if they overlap.
