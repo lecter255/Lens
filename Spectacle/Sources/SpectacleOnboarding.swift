@@ -402,12 +402,166 @@ struct PermissionStep: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 440)
+      AccessibilityIllustration()
+        .padding(.top, 4)
       Button("Open System Settings") {
         model.delegate?.onboardingOpenAccessibilitySettings()
       }
       .keyboardShortcut(.defaultAction)
       .padding(.top, 6)
     }
+  }
+}
+
+/// A drawing of today's System Settings › Privacy & Security › Accessibility list with Lens's
+/// switch turned on, so people know what to look for. Drawn rather than a screenshot, so it follows
+/// light and dark mode and never goes stale with the app's name or icon.
+struct AccessibilityIllustration: View {
+  private let rowFill = Color.primary.opacity(0.05)
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 8) {
+        Text("‹  ›")
+          .font(.system(size: 12, weight: .semibold))
+          .foregroundColor(.secondary)
+        Text("Accessibility")
+          .font(.system(size: 13, weight: .bold))
+        Spacer()
+      }
+      .padding(.horizontal, 14)
+      .padding(.vertical, 10)
+      Text("Allow the applications below to control your computer.")
+        .font(.system(size: 11))
+        .foregroundColor(.secondary)
+        .padding(.horizontal, 14)
+        .padding(.bottom, 8)
+      VStack(spacing: 0) {
+        row(icon: nil, name: "Another app", isOn: false, isHighlighted: false)
+        Divider().padding(.leading, 44)
+        row(icon: NSApp.applicationIconImage, name: appDisplayName, isOn: true, isHighlighted: true)
+      }
+      .background(RoundedRectangle(cornerRadius: 8).fill(rowFill))
+      .padding(.horizontal, 10)
+      .padding(.bottom, 10)
+    }
+    .frame(width: 400)
+    .background(
+      RoundedRectangle(cornerRadius: 12)
+        .fill(Color(NSColor.windowBackgroundColor))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 12)
+        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+    )
+    .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("System Settings, Accessibility: turn on the switch next to \(appDisplayName).")
+  }
+
+  private func row(icon: NSImage?, name: String, isOn: Bool, isHighlighted: Bool) -> some View {
+    HStack(spacing: 10) {
+      Group {
+        if let icon = icon {
+          Image(nsImage: icon).resizable()
+        } else {
+          RoundedRectangle(cornerRadius: 5).fill(Color.secondary.opacity(0.35))
+        }
+      }
+      .frame(width: 22, height: 22)
+      Text(name)
+        .font(.system(size: 12.5, weight: isHighlighted ? .semibold : .regular))
+        .foregroundColor(isHighlighted ? .primary : .secondary)
+      Spacer()
+      if isHighlighted {
+        Text("Turn this on")
+          .font(.system(size: 10.5, weight: .semibold))
+          .foregroundColor(panelAccent)
+      }
+      ZStack(alignment: isOn ? .trailing : .leading) {
+        Capsule()
+          .fill(isOn ? Color.accentColor : Color.secondary.opacity(0.3))
+        Circle()
+          .fill(Color.white)
+          .padding(2)
+      }
+      .frame(width: 30, height: 17)
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 8)
+    .background(RoundedRectangle(cornerRadius: 8).fill(isHighlighted ? panelAccentWash : Color.clear))
+  }
+}
+
+/// The window that asks for Accessibility access after the first-run tour: a short explanation, the
+/// illustration and the buttons. It closes itself once access is granted.
+@objc(SpectacleAccessibilityDialog)
+public final class SpectacleAccessibilityDialog: NSObject {
+  private var window: NSWindow?
+  private let permission = SpectacleAccessibilityPermission()
+
+  /// Opens Privacy & Security › Accessibility in System Settings.
+  var openSettings: () -> Void = {}
+
+  @objc public func showIfNeeded() {
+    if SpectacleAccessibilityPermission.isGranted {
+      return
+    }
+    let window = self.window ?? makeWindow()
+    window.center()
+    NSApp.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+    permission.waitUntilGranted(checkingEvery: 1.0) { [weak self] in
+      self?.window?.orderOut(nil)
+    }
+  }
+
+  private func makeWindow() -> NSWindow {
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 520, height: 420),
+      styleMask: [.titled, .closable, .fullSizeContentView],
+      backing: .buffered,
+      defer: true
+    )
+    window.titlebarAppearsTransparent = true
+    window.title = ""
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: AccessibilityDialogView(
+      openSettings: { [weak self] in self?.openSettings() },
+      quit: { NSApp.terminate(nil) }))
+    self.window = window
+    return window
+  }
+}
+
+struct AccessibilityDialogView: View {
+  let openSettings: () -> Void
+  let quit: () -> Void
+
+  var body: some View {
+    VStack(spacing: 14) {
+      Text("\(appDisplayName) needs Accessibility access to move your windows")
+        .font(.system(size: 17, weight: .bold))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+      Text("Open System Settings › Privacy & Security › Accessibility and turn on \(appDisplayName). This window closes by itself once it's on. If \(appDisplayName) is already on but this window stays, select it, remove it with the − button, and turn it on again.")
+        .font(.system(size: 12.5))
+        .foregroundColor(.secondary)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 440)
+      AccessibilityIllustration()
+        .padding(.vertical, 6)
+      HStack(spacing: 12) {
+        Button("Quit \(appDisplayName)", action: quit)
+        Button("Open System Settings", action: openSettings)
+          .keyboardShortcut(.defaultAction)
+      }
+    }
+    .padding(.horizontal, 30)
+    .padding(.top, 34)
+    .padding(.bottom, 24)
+    .frame(width: 520)
   }
 }
 
