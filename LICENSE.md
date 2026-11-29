@@ -2,8 +2,8 @@
 
 ## Lens is distributed under the MIT License
 
-Lens is based on Spectacle by Eric Czarny. The original copyright notice is kept below, as the
-license requires.
+Lens is inspired by Spectacle by Eric Czarny and grew out of its code before being rewritten in
+Swift, so Spectacle's original copyright notice is kept below, as the license requires.
 
 Copyright (c) 2017 Eric Czarny <eczarny@gmail.com>
 Copyright (c) 2026 Derek (lecter255, https://github.com/lecter255) and the Lens contributors
