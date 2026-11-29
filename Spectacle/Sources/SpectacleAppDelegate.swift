@@ -170,7 +170,7 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
         userInfo: [SpectacleOnboardingWindowController.shortcutNameUserInfoKey: shortcut.shortcutName ?? ""])
     }
     let shortcuts = shortcutStorage.loadShortcuts(action: action) ?? []
-    shortcutManager.manageShortcuts(shortcuts.isEmpty ? SpectacleDefaultShortcuts.shortcuts(action: action) : shortcuts)
+    shortcutManager.manageShortcuts(SpectacleDefaultShortcuts.fillingInMissing(shortcuts, action: action))
   }
 
   private func moveFrontmostWindow(action: String) {

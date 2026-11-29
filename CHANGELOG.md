@@ -14,6 +14,9 @@ specific to this fork.
 
 ### Interface
 
+- The menu bar panel shows each layout's keyboard shortcut under its tile, and under the Display
+  and Undo buttons. The labels follow your shortcuts (rebind one and the panel shows the new keys)
+  and your Mac or PC keyboard setting.
 - A first-run tour: it asks for Accessibility access (and moves on by itself once it's granted),
   then has you try a half, a corner and Fill Screen on the tour's own window, with the real
   shortcut shown as keycaps. Replay it from Settings > General > Show Welcome Tour.
@@ -84,6 +87,8 @@ specific to this fork.
 
 ### Fixes
 
+- Shortcuts added after you first saved yours (such as Move to Next/Previous Display,
+  ⌃⌥⌘→ and ⌃⌥⌘←) now get their default keys, unless another shortcut already uses those keys.
 - **Launch at login** works again on macOS 13 and later, using `SMAppService`. The
   `LSSharedFileList` API it relied on no longer works on current macOS; it is kept only as a
   fallback for older systems.

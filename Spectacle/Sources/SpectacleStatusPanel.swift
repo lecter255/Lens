@@ -263,13 +263,13 @@ struct StatusPanelView: View {
       }
 
       HStack(spacing: 6) {
-        PanelButton(title: "← Display", help: model.shortcuts[WindowAction.previousDisplay.rawValue]) {
+        PanelButton(title: "← Display", shortcut: model.shortcuts[WindowAction.previousDisplay.rawValue]) {
           perform(.action(.previousDisplay))
         }
-        PanelButton(title: "Undo", help: model.shortcuts["SpectacleWindowActionUndo"]) {
+        PanelButton(title: "Undo", shortcut: model.shortcuts["SpectacleWindowActionUndo"]) {
           perform(.undo)
         }
-        PanelButton(title: "Display →", help: model.shortcuts[WindowAction.nextDisplay.rawValue]) {
+        PanelButton(title: "Display →", shortcut: model.shortcuts[WindowAction.nextDisplay.rawValue]) {
           perform(.action(.nextDisplay))
         }
       }
@@ -283,7 +283,7 @@ struct StatusPanelView: View {
       }
     }
     .padding(14)
-    .frame(width: 330)
+    .frame(width: 360)
   }
 }
 
@@ -303,9 +303,11 @@ struct LayoutTile: View {
           .font(.system(size: 10.5, weight: isCurrent ? .semibold : .regular))
           .foregroundColor(isCurrent ? panelAccent : .primary)
           .lineLimit(1)
+        ShortcutLabel(shortcut: shortcut, isCurrent: isCurrent)
       }
       .frame(maxWidth: .infinity)
       .padding(.vertical, 7)
+      .padding(.horizontal, 3)
       .background(
         RoundedRectangle(cornerRadius: 9)
           .fill(isCurrent ? panelAccentWash : (isHovered ? Color.primary.opacity(0.06) : Color.clear))
@@ -391,26 +393,46 @@ struct SizeStrip: View {
   }
 }
 
+/// A shortcut in small grey type under a tile or button, such as "⌥⌘←" or "Alt+Win+←". Unbound
+/// shortcuts show a dash, so every tile keeps the same height.
+struct ShortcutLabel: View {
+  let shortcut: String?
+  var isCurrent = false
+
+  var body: some View {
+    Text(shortcut ?? "–")
+      .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+      .foregroundColor(isCurrent ? panelAccent.opacity(0.85) : .secondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+      .opacity(shortcut == nil ? 0.5 : 1)
+  }
+}
+
 struct PanelButton: View {
   let title: String
-  let help: String?
+  let shortcut: String?
   let onTap: () -> Void
   @State private var isHovered = false
 
   var body: some View {
     Button(action: onTap) {
-      Text(title)
-        .font(.system(size: 11.5, weight: .medium))
-        .frame(maxWidth: .infinity, minHeight: 26)
-        .background(
-          RoundedRectangle(cornerRadius: 7)
-            .fill(Color.primary.opacity(isHovered ? 0.11 : 0.06))
-        )
-        .contentShape(Rectangle())
+      VStack(spacing: 1) {
+        Text(title)
+          .font(.system(size: 11.5, weight: .medium))
+        ShortcutLabel(shortcut: shortcut)
+      }
+      .padding(.horizontal, 4)
+      .frame(maxWidth: .infinity, minHeight: 36)
+      .background(
+        RoundedRectangle(cornerRadius: 7)
+          .fill(Color.primary.opacity(isHovered ? 0.11 : 0.06))
+      )
+      .contentShape(Rectangle())
     }
     .buttonStyle(PlainButtonStyle())
     .onHover { isHovered = $0 }
-    .help(help ?? "")
+    .help(shortcut.map { "\(title)  \($0)" } ?? title)
   }
 }
 

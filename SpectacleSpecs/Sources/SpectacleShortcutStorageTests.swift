@@ -59,6 +59,41 @@ final class SpectacleShortcutStorageTests: XCTestCase {
     XCTAssertEqual(triggered, ["MoveToCenter"])
   }
 
+  func testFillingInMissingUsesDefaultsWhenNothingIsStored() {
+    let shortcuts = SpectacleDefaultShortcuts.fillingInMissing([], action: nil)
+
+    XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, SpectacleShortcutNames.all)
+  }
+
+  func testFillingInMissingAddsDefaultsForShortcutsNotStored() {
+    let stored = [SpectacleShortcut(shortcutName: "MoveToLeftHalf", shortcutKeyBinding: "ctrl+alt+h")]
+
+    let shortcuts = SpectacleDefaultShortcuts.fillingInMissing(stored, action: nil)
+    let nextDisplay = shortcuts.first { $0.shortcutName == "MoveToNextDisplay" }
+
+    XCTAssertEqual(Set(shortcuts.compactMap(\.shortcutName)), Set(SpectacleShortcutNames.all))
+    XCTAssertEqual(shortcuts.first?.shortcutKeyBinding, "ctrl+alt+h")
+    XCTAssertEqual(nextDisplay?.shortcutKeyBinding, "ctrl+alt+cmd+right")
+  }
+
+  func testFillingInMissingKeepsClearedShortcutsCleared() {
+    let stored = [SpectacleShortcut(shortcutName: "MoveToNextDisplay", shortcutKeyBinding: nil)]
+
+    let shortcuts = SpectacleDefaultShortcuts.fillingInMissing(stored, action: nil)
+
+    XCTAssertEqual(shortcuts.filter { $0.shortcutName == "MoveToNextDisplay" }.count, 1)
+    XCTAssertTrue(shortcuts.first { $0.shortcutName == "MoveToNextDisplay" }?.isClearedShortcut() ?? false)
+  }
+
+  func testFillingInMissingNeverTakesKeysAnotherShortcutUses() {
+    let stored = [SpectacleShortcut(shortcutName: "MoveToLeftHalf", shortcutKeyBinding: "ctrl+alt+cmd+right")]
+
+    let shortcuts = SpectacleDefaultShortcuts.fillingInMissing(stored, action: nil)
+
+    XCTAssertTrue(shortcuts.first { $0.shortcutName == "MoveToNextDisplay" }?.isClearedShortcut() ?? false)
+    XCTAssertEqual(shortcuts.first { $0.shortcutName == "MoveToPreviousDisplay" }?.shortcutKeyBinding, "ctrl+alt+cmd+left")
+  }
+
   func testJSONStorageNeedsMigrationUntilItHasBeenWritten() {
     let storage = jsonStorage()
     XCTAssertTrue(storage.isMigrationNeeded)
