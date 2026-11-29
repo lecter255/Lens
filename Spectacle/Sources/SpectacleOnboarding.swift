@@ -133,8 +133,6 @@ struct OnboardingLesson: Equatable {
   var heading: String
   var detail: String
   var nextTitle: String
-  /// Shows a tip about Undo, with its shortcut, under the keys.
-  var showsUndoTip = false
 
   func accepts(_ shortcutName: String) -> Bool {
     shortcutNames.contains(shortcutName) || alsoAccepted.contains(shortcutName)
@@ -166,8 +164,12 @@ final class OnboardingModel: ObservableObject {
       shortcutNames: ["MoveToFullscreen"],
       heading: "Fill the screen",
       detail: "The window grows to cover the whole screen, without switching to full-screen mode.",
-      nextTitle: "Finish",
-      showsUndoTip: true),
+      nextTitle: "Next: undo"),
+    OnboardingLesson(
+      shortcutNames: ["UndoLastMove"],
+      heading: "Undo a move",
+      detail: "Changed your mind? Undo puts the window back where it was, one move at a time.",
+      nextTitle: "Finish"),
   ]
 
   weak var delegate: SpectacleOnboardingDelegate?
@@ -190,7 +192,6 @@ final class OnboardingModel: ObservableObject {
         strings[name] = delegate?.onboardingShortcutDisplayString(forShortcutName: name)
       }
     }
-    strings["UndoLastMove"] = delegate?.onboardingShortcutDisplayString(forShortcutName: "UndoLastMove")
     shortcuts = strings
     keyboardStyle = KeyboardStyle.current
     step = .keyboard
@@ -613,14 +614,6 @@ struct LessonStep: View {
         Text("This action has no shortcut. You can add one in Settings.")
           .font(.system(size: 12))
           .foregroundColor(.secondary)
-      }
-      if lesson.showsUndoTip, let undo = shortcuts["UndoLastMove"] {
-        Text("Changed your mind? Undo (\(style.format(undo))) puts a window back where it was, one move at a time.")
-          .font(.system(size: 11.5))
-          .foregroundColor(.secondary)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: 420)
       }
       Text(isComplete ? "Nice. Try it again, or move on." : rows.count > 1 ? "Press either set of keys." : "Press the keys above.")
         .font(.system(size: 12, weight: .medium))
