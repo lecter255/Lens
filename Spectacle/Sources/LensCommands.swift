@@ -5,6 +5,26 @@ import Foundation
 /// them apart by prefix.
 enum LensCommand: String, CaseIterable {
   case showLayoutPanel = "LensCommandShowLayoutPanel"
+  case restoreWorkspace1 = "LensCommandRestoreWorkspace1"
+  case restoreWorkspace2 = "LensCommandRestoreWorkspace2"
+  case restoreWorkspace3 = "LensCommandRestoreWorkspace3"
+  case saveWorkspace1 = "LensCommandSaveWorkspace1"
+  case saveWorkspace2 = "LensCommandSaveWorkspace2"
+  case saveWorkspace3 = "LensCommandSaveWorkspace3"
+
+  /// For the workspace commands, the slot they act on (from 0).
+  var workspaceSlot: Int? {
+    switch self {
+    case .restoreWorkspace1, .saveWorkspace1: return 0
+    case .restoreWorkspace2, .saveWorkspace2: return 1
+    case .restoreWorkspace3, .saveWorkspace3: return 2
+    default: return nil
+    }
+  }
+
+  var isSaveWorkspace: Bool {
+    self == .saveWorkspace1 || self == .saveWorkspace2 || self == .saveWorkspace3
+  }
 
   static let prefix = "LensCommand"
 }

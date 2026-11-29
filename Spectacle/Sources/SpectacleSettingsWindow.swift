@@ -63,6 +63,7 @@ let appDisplayName = "Lens"
 final class SettingsModel: ObservableObject {
   enum Tab: Hashable {
     case layouts
+    case workspaces
     case general
   }
 
@@ -78,8 +79,36 @@ final class SettingsModel: ObservableObject {
   @Published private(set) var keyboardStyle = KeyboardStyle.current
   private var keyboardObserver: NSObjectProtocol?
 
+  @Published private(set) var workspaces: [Workspace?] = LensWorkspaces.shared.slots
+  private var workspacesObserver: NSObjectProtocol?
+
+  func workspaceName(_ slot: Int) -> String {
+    LensWorkspaces.shared.name(slot: slot)
+  }
+
+  func renameWorkspace(_ slot: Int, to name: String) {
+    LensWorkspaces.shared.rename(slot: slot, to: name)
+  }
+
+  func saveWorkspace(_ slot: Int) {
+    LensWorkspaces.shared.save(slot: slot)
+  }
+
+  func restoreWorkspace(_ slot: Int) {
+    LensWorkspaces.shared.restore(slot: slot)
+  }
+
+  func clearWorkspace(_ slot: Int) {
+    LensWorkspaces.shared.clear(slot: slot)
+  }
+
   init(dataSource: SpectacleSettingsDataSource) {
     self.dataSource = dataSource
+    workspacesObserver = NotificationCenter.default.addObserver(
+      forName: LensWorkspaces.changedNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.workspaces = LensWorkspaces.shared.slots
+    }
     keyboardObserver = NotificationCenter.default.addObserver(
       forName: Notification.Name(KeyboardStyle.changedNotificationName), object: nil, queue: .main
     ) { [weak self] _ in
@@ -224,11 +253,12 @@ struct SettingsView: View {
     VStack(spacing: 0) {
       Picker("", selection: $model.tab) {
         Text("Layouts").tag(SettingsModel.Tab.layouts)
+        Text("Workspaces").tag(SettingsModel.Tab.workspaces)
         Text("General").tag(SettingsModel.Tab.general)
       }
       .pickerStyle(SegmentedPickerStyle())
       .labelsHidden()
-      .frame(width: 240)
+      .frame(width: 340)
       .padding(.vertical, 12)
 
       Divider()
@@ -241,6 +271,8 @@ struct SettingsView: View {
           ShortcutInspector(model: model)
             .frame(width: 290)
         }
+      case .workspaces:
+        WorkspacesSettings(model: model)
       case .general:
         GeneralSettings(model: model)
       }
@@ -561,5 +593,137 @@ func commandSymbol(_ shortcutName: String) -> String? {
     if shortcutName == "ShowGridOverlay" { return "square.grid.3x2" }
     if shortcutName.hasPrefix("Focus") { return "scope" }
     return nil
+  }
+}
+
+/// The Workspaces tab: three saved window arrangements, each with a name, a picture of where its
+/// windows go, and buttons to save, restore and clear it.
+struct WorkspacesSettings: View {
+  @ObservedObject var model: SettingsModel
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 14) {
+        Text("A workspace remembers where your windows are. Save one, then bring every window back with its shortcut, for example after plugging in a display. Windows of apps that aren't open are skipped.")
+          .font(.system(size: 12))
+          .foregroundColor(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+        ForEach(0..<WorkspaceLayout.slotCount, id: \.self) { slot in
+          WorkspaceRow(model: model, slot: slot)
+        }
+      }
+      .padding(24)
+    }
+  }
+}
+
+struct WorkspaceRow: View {
+  @ObservedObject var model: SettingsModel
+  let slot: Int
+  @State private var name = ""
+
+  private var workspace: Workspace? {
+    model.workspaces[safe: slot] ?? nil
+  }
+
+  private var isEmpty: Bool {
+    workspace?.windows.isEmpty ?? true
+  }
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 16) {
+      WorkspaceThumbnail(workspace: workspace)
+        .frame(width: 176, height: 99)
+      VStack(alignment: .leading, spacing: 6) {
+        TextField("Name", text: $name, onCommit: { model.renameWorkspace(slot, to: name) })
+          .textFieldStyle(RoundedBorderTextFieldStyle())
+          .frame(width: 220)
+        Text(workspace?.summary ?? "Empty")
+          .font(.system(size: 12))
+          .foregroundColor(.secondary)
+        if let apps = workspace?.appNames, !apps.isEmpty {
+          Text(apps.joined(separator: ", "))
+            .font(.system(size: 11.5))
+            .foregroundColor(.secondary)
+            .lineLimit(2)
+        }
+        HStack(spacing: 6) {
+          Text("Restore")
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+          ShortcutChip(text: model.displayStrings["RestoreWorkspace\(slot + 1)"])
+          Text("Save")
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+            .padding(.leading, 6)
+          ShortcutChip(text: model.displayStrings["SaveWorkspace\(slot + 1)"])
+        }
+      }
+      Spacer()
+      VStack(alignment: .trailing, spacing: 6) {
+        Button("Save Current Windows") {
+          model.renameWorkspace(slot, to: name)
+          model.saveWorkspace(slot)
+        }
+        Button("Restore") {
+          model.restoreWorkspace(slot)
+        }
+        .disabled(isEmpty)
+        Button("Clear") {
+          model.clearWorkspace(slot)
+          name = model.workspaceName(slot)
+        }
+        .disabled(workspace == nil)
+      }
+    }
+    .padding(14)
+    .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
+    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+    .onAppear { name = model.workspaceName(slot) }
+  }
+}
+
+/// Each display in the workspace as an outline, with its windows drawn where they go.
+struct WorkspaceThumbnail: View {
+  let workspace: Workspace?
+
+  var body: some View {
+    let windows = workspace?.windows ?? []
+    let displayIDs = windows.reduce(into: [String]()) { ids, window in
+      if !ids.contains(window.displayID) { ids.append(window.displayID) }
+    }
+    HStack(spacing: 4) {
+      if displayIDs.isEmpty {
+        RoundedRectangle(cornerRadius: 5)
+          .strokeBorder(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4]))
+          .overlay(Text("Empty").font(.system(size: 11)).foregroundColor(.secondary))
+      }
+      ForEach(displayIDs, id: \.self) { displayID in
+        GeometryReader { geometry in
+          ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 5)
+              .strokeBorder(Color.secondary.opacity(0.6), lineWidth: 1.25)
+            ForEach(Array(windows.enumerated()).filter { $0.element.displayID == displayID }, id: \.offset) { _, window in
+              RoundedRectangle(cornerRadius: 2)
+                .fill(Color.primary.opacity(0.1))
+                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Color.secondary.opacity(0.7), lineWidth: 0.75))
+                .overlay(
+                  Text(window.appName)
+                    .font(.system(size: 8))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .padding(2),
+                  alignment: .topLeading)
+                .frame(
+                  width: max(4, (geometry.size.width - 6) * CGFloat(window.region.width)),
+                  height: max(4, (geometry.size.height - 6) * CGFloat(window.region.height)))
+                .offset(
+                  x: 3 + (geometry.size.width - 6) * CGFloat(window.region.x),
+                  y: 3 + (geometry.size.height - 6) * CGFloat(window.region.y))
+            }
+          }
+        }
+      }
+    }
   }
 }

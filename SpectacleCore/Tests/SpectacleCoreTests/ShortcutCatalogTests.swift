@@ -20,6 +20,8 @@ final class ShortcutCatalogTests: XCTestCase {
       "MakeLarger", "MakeSmaller", "UndoLastMove", "RedoLastMove",
       "MoveToLeftSixty", "MoveToRightForty", "MoveToCenterSeventy", "MoveToReadingColumn",
       "MoveToCustom1", "MoveToCustom2", "MoveToCustom3", "ShowLayoutPanel",
+      "RestoreWorkspace1", "RestoreWorkspace2", "RestoreWorkspace3",
+      "SaveWorkspace1", "SaveWorkspace2", "SaveWorkspace3",
     ]
     XCTAssertEqual(Set(ShortcutCatalog.entries.map(\.shortcutName)), stored)
   }

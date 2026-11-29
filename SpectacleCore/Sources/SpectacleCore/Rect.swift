@@ -2,7 +2,7 @@
 /// (the AppKit convention used for `NSScreen.visibleFrame`).
 ///
 /// This mirrors `CGRect` without depending on CoreGraphics so the layout code stays portable.
-public struct Rect: Hashable, CustomStringConvertible {
+public struct Rect: Hashable, Codable, CustomStringConvertible {
   public var x: Double
   public var y: Double
   public var width: Double

@@ -160,6 +160,14 @@ public final class SpectacleStatusPanel: NSObject {
     model.isPaused = delegate?.statusPanelShortcutsArePaused() ?? false
     model.filter = ""
     model.focusedAction = model.match?.action ?? PanelKeyboard.tiles.first
+    model.workspaces = (0..<WorkspaceLayout.slotCount).map { slot in
+      let workspace = LensWorkspaces.shared.slots[safe: slot] ?? nil
+      return WorkspaceChip(
+        slot: slot,
+        name: LensWorkspaces.shared.name(slot: slot),
+        isEmpty: workspace?.windows.isEmpty ?? true,
+        shortcut: model.shortcuts[LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? ""])
+    }
   }
 
   private func currentMatch() -> LayoutMatch? {
@@ -190,6 +198,14 @@ public final class SpectacleStatusPanel: NSObject {
     case .size(let action, let fraction):
       delegate.statusPanelPerformAction(
         action.rawValue, fractionNumerator: fraction.numerator, fractionDenominator: fraction.denominator)
+    case .restoreWorkspace(let slot):
+      close()
+      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? "")
+      return
+    case .saveWorkspace(let slot):
+      close()
+      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && $0.isSaveWorkspace }?.rawValue ?? "")
+      return
     case .undo:
       delegate.statusPanelUndo()
     case .redo:
@@ -342,6 +358,8 @@ func adaptiveColor(light: UInt32, dark: UInt32) -> Color {
 
 enum StatusPanelCommand {
   case action(WindowAction)
+  case restoreWorkspace(Int)
+  case saveWorkspace(Int)
   case size(WindowAction, Fraction)
   case undo
   case redo
@@ -367,6 +385,7 @@ final class StatusPanelModel: ObservableObject {
     PanelKeyboard.tiles.filter(matchesFilter).count
   }
 
+  @Published var workspaces: [WorkspaceChip] = []
   @Published var appName = ""
   @Published var match: LayoutMatch?
   @Published var shortcuts: [String: String] = [:]
@@ -430,6 +449,23 @@ struct StatusPanelView: View {
       if let match = model.match, match.action.resizeMirror != nil {
         SizeStrip(match: match, shortcut: model.shortcuts[match.action.rawValue]) { fraction in
           perform(.size(match.action, fraction))
+        }
+      }
+
+      if !model.workspaces.isEmpty {
+        VStack(alignment: .leading, spacing: 5) {
+          Text("Workspaces")
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+          HStack(spacing: 6) {
+            ForEach(model.workspaces, id: \.slot) { chip in
+              WorkspaceChipView(chip: chip) {
+                perform(chip.isEmpty ? .saveWorkspace(chip.slot) : .restoreWorkspace(chip.slot))
+              } onSave: {
+                perform(.saveWorkspace(chip.slot))
+              }
+            }
+          }
         }
       }
 
@@ -734,4 +770,52 @@ struct MenuRow: View {
 /// Lens to the front.
 final class KeyablePanel: NSPanel {
   override var canBecomeKey: Bool { true }
+}
+
+struct WorkspaceChip {
+  let slot: Int
+  let name: String
+  let isEmpty: Bool
+  let shortcut: String?
+}
+
+/// A saved workspace under the grid: click to restore it, or to save into it while it is empty.
+/// Right-click to save the current windows over it.
+struct WorkspaceChipView: View {
+  let chip: WorkspaceChip
+  let onTap: () -> Void
+  let onSave: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    Button(action: onTap) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(chip.isEmpty ? "+ Save here" : chip.name)
+          .font(.system(size: 11.5, weight: .medium))
+          .foregroundColor(chip.isEmpty ? .secondary : .primary)
+          .lineLimit(1)
+        ShortcutLabel(shortcut: chip.isEmpty ? chip.name : chip.shortcut)
+      }
+      .padding(.horizontal, 8)
+      .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+      .background(
+        RoundedRectangle(cornerRadius: 7)
+          .fill(Color.primary.opacity(isHovered ? 0.11 : 0.06))
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 7)
+          .strokeBorder(Color.secondary.opacity(chip.isEmpty ? 0.5 : 0), style: StrokeStyle(lineWidth: 1, dash: [3]))
+      )
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(PlainButtonStyle())
+    .onHover { isHovered = $0 }
+    .contextMenu {
+      Button("Save Current Windows Here", action: onSave)
+      if !chip.isEmpty {
+        Button("Restore", action: onTap)
+      }
+    }
+    .help(chip.isEmpty ? "Save the windows on screen as \(chip.name)" : "Restore \(chip.name). Right-click to save over it.")
+  }
 }

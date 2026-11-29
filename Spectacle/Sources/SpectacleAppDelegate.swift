@@ -191,6 +191,10 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
   }
 
   private func perform(_ command: LensCommand) {
+    if let slot = command.workspaceSlot {
+      performWorkspace(slot: slot, save: command.isSaveWorkspace)
+      return
+    }
     switch command {
     case .showLayoutPanel:
       if let button = statusItem?.button, let statusPanel = statusPanel {
@@ -201,7 +205,28 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
         statusPanel = panel
         panel.toggleWithoutButton()
       }
+    default:
+      break
     }
+  }
+
+  /// Saves or restores a workspace and says what happened in the snap HUD.
+  func performWorkspace(slot: Int, save: Bool) {
+    let workspaces = LensWorkspaces.shared
+    let name = workspaces.name(slot: slot)
+    if save {
+      let count = workspaces.save(slot: slot)?.windows.count ?? 0
+      SpectacleSnapHUD.shared.showMessage(
+        "\(name) saved", detail: count == 1 ? "1 window" : "\(count) windows")
+      return
+    }
+    guard let moved = workspaces.restore(slot: slot) else {
+      NSSound.beep()
+      SpectacleSnapHUD.shared.showMessage("\(name) is empty", detail: "Save it first from the panel or Settings")
+      return
+    }
+    SpectacleSnapHUD.shared.showMessage(
+      "\(name) restored", detail: moved == 1 ? "1 window moved" : "\(moved) windows moved")
   }
 
   private func moveFrontmostWindow(_ action: WindowAction) {
