@@ -74,7 +74,8 @@ public final class SpectacleStatusPanel: NSObject {
   /// Reads the frontmost app, its window's layout and the shortcuts again.
   private func refresh() {
     model.appName = NSWorkspace.shared.frontmostApplication?.localizedName ?? ""
-    model.shortcuts = delegate?.statusPanelShortcutDisplayStrings() ?? [:]
+    let style = KeyboardStyle.current
+    model.shortcuts = (delegate?.statusPanelShortcutDisplayStrings() ?? [:]).mapValues { style.format($0) }
     model.match = currentMatch()
   }
 
