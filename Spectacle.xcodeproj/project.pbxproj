@@ -51,6 +51,7 @@
 		3B2F382001E6C118774BB4F8 /* SpectaclePreferencesController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8213ADB0D4CE9F27288208 /* SpectaclePreferencesController.swift */; };
 		8B46E648824228C484BB99CD /* SpectacleLoginItemHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46E4F93288464506AE09E73 /* SpectacleLoginItemHelper.swift */; };
 		F8634F55B5AA9C2BCAF5C7D4 /* SpectacleUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C944C93F6426CFA925D89F /* SpectacleUtilities.swift */; };
+		A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F482EC7CA771F07B4889E7B1 /* LensCommands.swift */; };
 		A286B028227B186927866A05 /* SpectacleShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA93C92F5619ECF9D712790 /* SpectacleShortcut.swift */; };
 		C6D2186009460D0A559C4953 /* SpectacleShortcutStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */; };
 		CAF0AB4D470CB989F1A34841 /* SpectacleWindowMovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */; };
@@ -65,6 +66,7 @@
 		335DEAC1F0ACDF0577A66F69 /* SpectacleSnapHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A57E472E9762C94DE1A2600 /* SpectacleSnapHUD.swift */; };
 		72F8FEA32053EBFB820BE4EC /* SpectacleAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70CDA9811447AFBFF754840 /* SpectacleAppearance.swift */; };
 		2BE909D0620235F150528101 /* LayoutMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345901C225688904233286BD /* LayoutMatch.swift */; };
+		48142E452C29FD144DD3CB87 /* PanelKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */; };
 		FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */; };
 		87E3C623E9B8C484601D9C85 /* SpectacleStatusPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C014F5305D87A413587DB98B /* SpectacleStatusPanel.swift */; };
 		24D51B780C45BEF49902CC9C /* ShortcutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */; };
@@ -154,6 +156,7 @@
 		0A8213ADB0D4CE9F27288208 /* SpectaclePreferencesController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectaclePreferencesController.swift; path = Spectacle/Sources/SpectaclePreferencesController.swift; sourceTree = "<group>"; };
 		C46E4F93288464506AE09E73 /* SpectacleLoginItemHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleLoginItemHelper.swift; path = Spectacle/Sources/SpectacleLoginItemHelper.swift; sourceTree = "<group>"; };
 		47C944C93F6426CFA925D89F /* SpectacleUtilities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleUtilities.swift; path = Spectacle/Sources/SpectacleUtilities.swift; sourceTree = "<group>"; };
+		F482EC7CA771F07B4889E7B1 /* LensCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensCommands.swift; path = Spectacle/Sources/LensCommands.swift; sourceTree = "<group>"; };
 		5FA93C92F5619ECF9D712790 /* SpectacleShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleShortcut.swift; path = Spectacle/Sources/SpectacleShortcut.swift; sourceTree = "<group>"; };
 		ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleShortcutStorage.swift; path = Spectacle/Sources/SpectacleShortcutStorage.swift; sourceTree = "<group>"; };
 		29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleWindowMovers.swift; path = Spectacle/Sources/SpectacleWindowMovers.swift; sourceTree = "<group>"; };
@@ -168,6 +171,7 @@
 		5A57E472E9762C94DE1A2600 /* SpectacleSnapHUD.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleSnapHUD.swift; path = Spectacle/Sources/SpectacleSnapHUD.swift; sourceTree = "<group>"; };
 		E70CDA9811447AFBFF754840 /* SpectacleAppearance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleAppearance.swift; path = Spectacle/Sources/SpectacleAppearance.swift; sourceTree = "<group>"; };
 		345901C225688904233286BD /* LayoutMatch.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LayoutMatch.swift; path = SpectacleCore/Sources/SpectacleCore/LayoutMatch.swift; sourceTree = "<group>"; };
+		F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PanelKeyboard.swift; path = SpectacleCore/Sources/SpectacleCore/PanelKeyboard.swift; sourceTree = "<group>"; };
 		BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CustomLayouts.swift; path = SpectacleCore/Sources/SpectacleCore/CustomLayouts.swift; sourceTree = "<group>"; };
 		C014F5305D87A413587DB98B /* SpectacleStatusPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpectacleStatusPanel.swift; path = Spectacle/Sources/SpectacleStatusPanel.swift; sourceTree = "<group>"; };
 		9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ShortcutCatalog.swift; path = SpectacleCore/Sources/SpectacleCore/ShortcutCatalog.swift; sourceTree = "<group>"; };
@@ -312,6 +316,7 @@
 				0A8213ADB0D4CE9F27288208 /* SpectaclePreferencesController.swift */,
 				C46E4F93288464506AE09E73 /* SpectacleLoginItemHelper.swift */,
 				47C944C93F6426CFA925D89F /* SpectacleUtilities.swift */,
+				F482EC7CA771F07B4889E7B1 /* LensCommands.swift */,
 				5FA93C92F5619ECF9D712790 /* SpectacleShortcut.swift */,
 				ACC5E82D7DCEA66CCB6CB367 /* SpectacleShortcutStorage.swift */,
 				29407D3695250659A2C61A2C /* SpectacleWindowMovers.swift */,
@@ -423,6 +428,7 @@
 				BE24BD1D5136E53BB76DFD08 /* Rect.swift */,
 				4BC041A2245365E5A06A2CE0 /* SnapFeedback.swift */,
 				345901C225688904233286BD /* LayoutMatch.swift */,
+				F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */,
 				BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */,
 				9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */,
 				AED767729C9CE74265F67663 /* ResizeSession.swift */,
@@ -571,6 +577,7 @@
 				3B2F382001E6C118774BB4F8 /* SpectaclePreferencesController.swift in Sources */,
 				8B46E648824228C484BB99CD /* SpectacleLoginItemHelper.swift in Sources */,
 				F8634F55B5AA9C2BCAF5C7D4 /* SpectacleUtilities.swift in Sources */,
+				A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */,
 				A286B028227B186927866A05 /* SpectacleShortcut.swift in Sources */,
 				C6D2186009460D0A559C4953 /* SpectacleShortcutStorage.swift in Sources */,
 				CAF0AB4D470CB989F1A34841 /* SpectacleWindowMovers.swift in Sources */,
@@ -585,6 +592,7 @@
 				335DEAC1F0ACDF0577A66F69 /* SpectacleSnapHUD.swift in Sources */,
 				72F8FEA32053EBFB820BE4EC /* SpectacleAppearance.swift in Sources */,
 				2BE909D0620235F150528101 /* LayoutMatch.swift in Sources */,
+				48142E452C29FD144DD3CB87 /* PanelKeyboard.swift in Sources */,
 				FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */,
 				87E3C623E9B8C484601D9C85 /* SpectacleStatusPanel.swift in Sources */,
 				24D51B780C45BEF49902CC9C /* ShortcutCatalog.swift in Sources */,

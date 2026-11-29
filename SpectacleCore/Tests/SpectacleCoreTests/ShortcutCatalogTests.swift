@@ -5,7 +5,8 @@ import XCTest
 final class ShortcutCatalogTests: XCTestCase {
   func testListsEveryActionOnceAndUndoRedo() {
     let entries = ShortcutCatalog.entries
-    XCTAssertEqual(entries.count, WindowAction.allCases.count + 2)
+    XCTAssertEqual(entries.count, WindowAction.allCases.count + ShortcutCatalog.commandEntries.count)
+    XCTAssertTrue(ShortcutCatalog.commandEntries.map(\.shortcutName).starts(with: ["UndoLastMove", "RedoLastMove"]))
     XCTAssertEqual(Set(entries.map(\.shortcutName)).count, entries.count)
     XCTAssertEqual(Set(entries.compactMap(\.action)), Set(WindowAction.allCases))
   }
@@ -18,7 +19,7 @@ final class ShortcutCatalogTests: XCTestCase {
       "MoveToNextDisplay", "MoveToPreviousDisplay", "MoveToNextThird", "MoveToPreviousThird",
       "MakeLarger", "MakeSmaller", "UndoLastMove", "RedoLastMove",
       "MoveToLeftSixty", "MoveToRightForty", "MoveToCenterSeventy", "MoveToReadingColumn",
-      "MoveToCustom1", "MoveToCustom2", "MoveToCustom3",
+      "MoveToCustom1", "MoveToCustom2", "MoveToCustom3", "ShowLayoutPanel",
     ]
     XCTAssertEqual(Set(ShortcutCatalog.entries.map(\.shortcutName)), stored)
   }

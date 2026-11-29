@@ -110,6 +110,7 @@ final class SpectacleShortcut: NSObject, NSCoding {
     "MoveToCustom1": WindowAction.custom1.rawValue,
     "MoveToCustom2": WindowAction.custom2.rawValue,
     "MoveToCustom3": WindowAction.custom3.rawValue,
+    "ShowLayoutPanel": LensCommand.showLayoutPanel.rawValue,
     "UndoLastMove": SpectacleWindowPositionManager.undoAction,
     "RedoLastMove": SpectacleWindowPositionManager.redoAction,
   ]

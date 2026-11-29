@@ -68,6 +68,10 @@ final class SpectaclePreferencesController: NSWindowController {
 
   /// The action every shortcut set from the settings window performs: move the frontmost window.
   private func moveFrontmostWindow(_ shortcut: SpectacleShortcut) {
+    if let handler = LensActionRouter.handler {
+      handler(shortcut.windowAction)
+      return
+    }
     windowPositionManager.moveFrontmostWindowElement(
       SpectacleAccessibilityElement.frontmostWindowElement(), action: shortcut.windowAction)
   }

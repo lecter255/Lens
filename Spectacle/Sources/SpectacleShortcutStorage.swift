@@ -45,6 +45,7 @@ enum SpectacleShortcutNames {
     "MoveToCustom1",
     "MoveToCustom2",
     "MoveToCustom3",
+    "ShowLayoutPanel",
   ]
 }
 
@@ -261,6 +262,7 @@ final class SpectacleDefaultShortcuts: NSObject {
     ("MoveToCustom1", nil),
     ("MoveToCustom2", nil),
     ("MoveToCustom3", nil),
+    ("ShowLayoutPanel", "ctrl+alt+cmd+space"),
   ]
 
   @objc(shortcutsWithAction:)

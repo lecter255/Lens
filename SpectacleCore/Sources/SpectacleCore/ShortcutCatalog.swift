@@ -58,7 +58,15 @@ public enum ShortcutCatalog {
       Entry(shortcutName: "UndoLastMove", action: nil, title: "Undo Last Move"),
       Entry(shortcutName: "RedoLastMove", action: nil, title: "Redo Last Move"),
     ]),
+    Section(title: "Tools", entries: [
+      Entry(shortcutName: "ShowLayoutPanel", action: nil, title: "Show Layout Panel"),
+    ]),
   ]
+
+  /// Shortcuts that don't lay out the window: undo, redo and the tools.
+  public static var commandEntries: [Entry] {
+    entries.filter { $0.action == nil }
+  }
 
   public static var entries: [Entry] {
     sections.flatMap(\.entries)

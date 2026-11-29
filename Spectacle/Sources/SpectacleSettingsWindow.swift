@@ -291,9 +291,15 @@ struct ShortcutIcon: View {
       ZStack {
         RoundedRectangle(cornerRadius: 4)
           .strokeBorder(Color.secondary.opacity(isHighlighted ? 0.9 : 0.5), lineWidth: 1.25)
-        Text(entry.shortcutName == "UndoLastMove" ? "↶" : "↷")
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundColor(isHighlighted ? panelAccent : .secondary)
+        if let symbol = commandSymbol(entry.shortcutName) {
+          Image(systemName: symbol)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(isHighlighted ? panelAccent : .secondary)
+        } else {
+          Text(entry.shortcutName == "UndoLastMove" ? "↶" : "↷")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundColor(isHighlighted ? panelAccent : .secondary)
+        }
       }
     }
   }
@@ -542,5 +548,18 @@ struct CustomRegionEditor: View {
           .frame(width: 44, alignment: .trailing)
       }
     }
+  }
+}
+
+/// The SF Symbol for a command shortcut's card, or nil for undo and redo, which draw arrows.
+func commandSymbol(_ shortcutName: String) -> String? {
+  switch shortcutName {
+  case "ShowLayoutPanel": return "menubar.rectangle"
+  default:
+    if shortcutName.hasPrefix("RestoreWorkspace") { return "rectangle.3.group" }
+    if shortcutName.hasPrefix("SaveWorkspace") { return "square.and.arrow.down" }
+    if shortcutName == "ShowGridOverlay" { return "square.grid.3x2" }
+    if shortcutName.hasPrefix("Focus") { return "scope" }
+    return nil
   }
 }

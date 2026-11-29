@@ -61,6 +61,9 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     // A hung app would otherwise block Lens's main thread for the Accessibility API's default of about
     // six seconds on every call. Setting it on the system-wide element applies it to every element.
     AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
+    LensActionRouter.handler = { [weak self] action in
+      self?.moveFrontmostWindow(action: action)
+    }
     let notificationCenter = NotificationCenter.default
     let workspaceNotificationCenter = NSWorkspace.shared.notificationCenter
     let observers: [(Selector, Notification.Name)] = [
@@ -176,8 +179,29 @@ final class SpectacleAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     shortcutManager.manageShortcuts(SpectacleDefaultShortcuts.fillingInMissing(shortcuts, action: action))
   }
 
+  /// Runs a shortcut's action: a Lens command, or a layout for the frontmost window.
   private func moveFrontmostWindow(action: String) {
+    if action.hasPrefix(LensCommand.prefix) {
+      if let command = LensCommand(rawValue: action) {
+        perform(command)
+      }
+      return
+    }
     windowPositionManager.moveFrontmostWindowElement(SpectacleAccessibilityElement.frontmostWindowElement(), action: action)
+  }
+
+  private func perform(_ command: LensCommand) {
+    switch command {
+    case .showLayoutPanel:
+      if let button = statusItem?.button, let statusPanel = statusPanel {
+        statusPanel.toggle(relativeTo: button)
+      } else {
+        let panel = statusPanel ?? SpectacleStatusPanel()
+        panel.delegate = self
+        statusPanel = panel
+        panel.toggleWithoutButton()
+      }
+    }
   }
 
   private func moveFrontmostWindow(_ action: WindowAction) {
