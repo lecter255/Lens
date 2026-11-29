@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This fork aims to stay a small, keyboard-first window manager. Requests that fit that goal are the most likely to be picked up.
+        Lens aims to stay a small, keyboard-first window manager. Requests that fit that goal are the most likely to be picked up.
   - type: textarea
     id: problem
     attributes:
@@ -16,7 +16,7 @@ body:
   - type: textarea
     id: proposal
     attributes:
-      label: What would you like Spectacle to do?
+      label: What would you like Lens to do?
       description: If it's a new window action, describe where the window should end up and what pressing the shortcut again should do.
     validations:
       required: true

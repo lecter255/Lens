@@ -6,6 +6,13 @@ specific to this fork.
 
 ## Unreleased
 
+### Project
+
+- Ready for open source: a new README, a privacy policy (Lens collects nothing and makes no network
+  connections), a code of conduct, a security policy and updated contributing guide and issue forms.
+  The About window's credits now credit Spectacle by Eric Czarny instead of the old icon artwork,
+  which Lens no longer uses.
+
 ### Name and icon
 
 - The app is now called **Lens**, with a new app icon (a lens with its left half tinted) and a
