@@ -15,6 +15,12 @@ Useful stable links:
 
 ---
 
+## 2026-11-30: Spectacle names removed from the code
+
+1. **No more Spectacle naming inside the project.** The Xcode project, scheme, folders and Swift types are now all named Lens (`Lens.xcodeproj`, `Lens/`, `LensCore/`, `LensTests/`). If the site describes the code layout or mentions `SpectacleCore`, it is now `LensCore`. Item 4 of the 2026-11-29 entry uses the old name.
+2. **Lens has its own settings folder**, `~/Library/Application Support/Lens/`. It no longer shares a shortcuts file with Spectacle; it copies the old file once on first launch.
+3. **Unchanged:** the credit line "inspired by Spectacle by Eric Czarny", the MIT notice, the install command, links and screenshots. This lands in the next release after v0.2.0, not yet in a published build.
+
 ## 2026-11-29 (later): v0.2.0
 
 1. **New release: v0.2.0.** https://github.com/lecter255/Lens/releases/tag/v0.2.0. Lens is now more than window snapping: it adds workspaces, a keyboard-driven panel, a grid overlay and moving focus between windows.

@@ -134,7 +134,8 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 2. **Terminal windows jump around a little.** Terminal and iTerm2 only allow sizes that fit whole rows and columns, so Lens tries slightly smaller sizes until one fits, then centers the window in the target area.
 3. **Some apps can't be moved at all.** A few apps don't build their windows in a way the Accessibility API can control. Lens can't move those.
 4. **Nothing happens when I press a shortcut.** Check Accessibility access (see above), and check that another app isn't already using the same shortcut. Settings warns you when a shortcut clashes with a macOS one.
-5. **Coming from Spectacle?** Lens has its own bundle identifier, so macOS treats it as a separate app: grant it Accessibility access separately. Lens uses the same shortcuts file as Spectacle 1.2, so your Spectacle shortcuts carry over, and changing a shortcut in one app changes it in the other. Quit Spectacle before using Lens, or both will try to handle the same keys.
+5. **Coming from Spectacle?** Lens is a separate app with its own settings, so grant it Accessibility access and set up your shortcuts in Settings. Quit Spectacle before using Lens, or both will try to handle the same keys.
+6. **Where did my settings go?** Lens 0.2.0 and earlier kept shortcuts and workspaces in `~/Library/Application Support/Spectacle/`, a folder shared with Spectacle. Newer versions use `~/Library/Application Support/Lens/` and copy the old files over once, the first time they start. Lens never reads or writes the old folder after that, so you can delete it if you don't use Spectacle.
 
 ## Build from source
 
@@ -143,24 +144,24 @@ You need a Mac with a recent Xcode. Lens has no third-party dependencies.
 ```
 git clone https://github.com/lecter255/Lens.git
 cd Lens
-open Spectacle.xcodeproj    # then press ⌘R
+open Lens.xcodeproj    # then press ⌘R
 ```
 
 Run the tests from the command line:
 
 ```
-xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -destination 'platform=macOS' test
+xcodebuild -project Lens.xcodeproj -scheme Lens -destination 'platform=macOS' test
 ```
 
-The window layout math lives in `SpectacleCore/`, a Swift package with no macOS dependencies, so it can also be tested on Linux with `swift test --package-path SpectacleCore`.
+The window layout math lives in `LensCore/`, a Swift package with no macOS dependencies, so it can also be tested on Linux with `swift test --package-path LensCore`. The app's sources are in `Lens/` and its tests in `LensTests/`.
 
-The Xcode project, folders and some internal identifiers still use the name Spectacle from the original code; the built app is `Lens.app`. A development build gets a new ad-hoc signature each time, so you may have to remove and re-add it in the Accessibility settings after rebuilding.
+The bundle identifier, `io.github.lecter255.Spectacle`, is the one thing that keeps the old name: macOS ties the Accessibility permission to it, so changing it would make everyone grant access again. A development build gets a new ad-hoc signature each time, so you may have to remove and re-add it in the Accessibility settings after rebuilding.
 
 New releases are made by running the [Release workflow](.github/workflows/release.yml) from the Actions tab, or by pushing a tag such as `v0.2.0`.
 
 ## Privacy
 
-Lens collects nothing. It has no analytics, no crash reporting, no accounts and no automatic update checks, and the app itself makes no network connections. It reads the position and size of the window you are moving, through the Accessibility API, only when you use a shortcut or the menu bar panel. Your shortcuts and settings are stored only on your Mac, in `~/Library/Application Support/Spectacle/Shortcuts.json` and in Lens's preferences.
+Lens collects nothing. It has no analytics, no crash reporting, no accounts and no automatic update checks, and the app itself makes no network connections. It reads the position and size of the window you are moving, through the Accessibility API, only when you use a shortcut or the menu bar panel. Your shortcuts and settings are stored only on your Mac, in `~/Library/Application Support/Lens/` and in Lens's preferences.
 
 The install script downloads Lens from GitHub, so GitHub sees that request like any download; see [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). More detail is in [PRIVACY.md](PRIVACY.md).
 

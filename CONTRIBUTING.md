@@ -29,21 +29,20 @@ and describe the problem you want solved, not only the solution.
 
 1. Fork the repository and branch from `master`.
 2. Keep each pull request to one change, and explain what it changes and why.
-3. Add tests where they make sense. Tests are plain XCTest, in `SpectacleSpecs/`.
+3. Add tests where they make sense. Tests are plain XCTest, in `LensTests/`.
 4. Run the tests:
-   1. On a Mac: `xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -destination 'platform=macOS' test`
+   1. On a Mac: `xcodebuild -project Lens.xcodeproj -scheme Lens -destination 'platform=macOS' test`
    2. On macOS or Linux, without Xcode, for the window layout math only:
-      `swift test --package-path SpectacleCore`
+      `swift test --package-path LensCore`
 5. Make sure the GitHub Actions CI build passes. Each CI run also uploads an unsigned build of the
    app (under the run's **Artifacts**) that you can try on a Mac.
 
 ### Where things live
 
-1. `Spectacle/Sources/` holds the app, written in Swift. The Xcode project and folders keep the
-   name Spectacle from the original code; the built app is `Lens.app`.
-2. `SpectacleCore/` is a Swift package with no macOS dependencies that holds the window layout
+1. `Lens/Sources/` holds the app, written in Swift, and `Lens.xcodeproj` builds it into `Lens.app`.
+2. `LensCore/` is a Swift package with no macOS dependencies that holds the window layout
    logic. The app compiles it in directly.
-3. `SpectacleSpecs/Sources/*WindowCalculationTests.swift` hold the layout test cases. SpectacleCore's
+3. `LensTests/Sources/*WindowCalculationTests.swift` hold the layout test cases. LensCore's
    tests replay every case in those files, so add new layout cases there, in the same
    `assertCalculation(window:action:equals:)` shape.
 
