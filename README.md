@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">
 </p>
 
-> **Early release.** Lens is young (v0.3) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
+> **Early release.** Lens is young (v0.4) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
 
 ## Features
 
@@ -178,12 +178,13 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## Credits
 
-1. Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny), whose MIT copyright notice is kept in [LICENSE.md](LICENSE.md).
-2. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.
+1. Lens is made by [Derek](https://github.com/lecter255).
+2. Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny), whose MIT copyright notice is kept in [LICENSE.md](LICENSE.md).
+3. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.
 
 ## Disclaimer
 
-Lens is an independent project. It is **not affiliated with, endorsed by or supported by** Eric Czarny or any other project, and is unrelated to any other product called "Lens".
+Lens is an independent project. It is **not affiliated with, endorsed by or supported by** any other project or its authors, and is unrelated to any other product called "Lens".
 
 Lens is provided **"as is", without warranty of any kind**, as set out in the [MIT License](LICENSE.md). It changes the size and position of other apps' windows; use it at your own risk.
 
@@ -191,7 +192,4 @@ macOS, Mac and other Apple marks are trademarks of Apple Inc. Other names are th
 
 ## License
 
-Lens is released under the [MIT License](LICENSE.md).
-
-Copyright (c) 2017 Eric Czarny.
-Copyright (c) 2026 Derek (lecter255) and the Lens contributors.
+Lens is released under the [MIT License](LICENSE.md). Copyright (c) 2026 Derek and the Lens contributors; earlier copyright notices are kept in [LICENSE.md](LICENSE.md).

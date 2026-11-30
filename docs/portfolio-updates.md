@@ -19,7 +19,8 @@ Useful stable links:
 
 1. **New release: v0.4.1.** https://github.com/lecter255/Lens/releases/tag/v0.4.1
 2. **The app no longer mentions Spectacle or Eric Czarny anywhere visible.** The About window now reads "© 2026 Derek" with a link to Lens's source code on GitHub. The only remaining credit is the README's Credits line and the MIT notice in LICENSE.md (which also ships quietly inside the app). This supersedes the previous entry's note that the About window carries a credit line.
-3. Install command, links and screenshots are unchanged.
+3. **README aligned.** Its Credits now open with "Lens is made by Derek" (linking https://github.com/lecter255), followed by the one Spectacle credit line. The disclaimer and License sections no longer name Eric Czarny; his notice stays in LICENSE.md. If the site credits the author, Derek prefers just "Derek".
+4. Install command, links and screenshots are unchanged.
 
 ## 2026-11-30 (night): v0.4.0, update notices and one-click updates
 
