@@ -30,11 +30,14 @@ Everything below is relative to Spectacle 1.2.
 
 ### Interface
 
+- The Pause button and the old "Disable for an hour" and "Disable in this app" options are gone.
+  A Settings button (gear) takes their place in the menu bar panel.
+- New installs start with "Launch Lens at login" turned on. Existing installs keep their choice.
 - The menu bar panel now holds everything the old status menu did, so the "More" menu is gone.
   The grid has 16 layouts (← Third and Third →, Smaller and Larger, and ← Display and Display →
   joined the halves, corners, Center and Fill), with Undo and Redo below. A row of small buttons
-  above Quit opens Shortcuts, toggles the Snap HUD, picks Appearance (Auto, Light, Dark), pauses
-  shortcuts for an hour or in the front app, and shows About. Right-clicking the menu bar icon now
+  above Quit opens Shortcuts, toggles the Snap HUD, picks Appearance (Auto, Light, Dark), opens
+  Settings on the General tab, and shows About. Right-clicking the menu bar icon now
   opens the panel too.
 - The menu bar panel shows each layout's keyboard shortcut under its tile, and under the Display
   and Undo buttons. The labels follow your shortcuts (rebind one and the panel shows the new keys)

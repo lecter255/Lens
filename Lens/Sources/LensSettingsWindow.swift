@@ -51,6 +51,11 @@ public final class LensSettingsWindowController: NSObject {
     model.reload()
   }
 
+  /// Switches the window to `tab`.
+  func select(_ tab: SettingsModel.Tab) {
+    model.tab = tab
+  }
+
   /// Reads shortcuts and settings again, after they change elsewhere.
   @objc public func reload() {
     model.reload()

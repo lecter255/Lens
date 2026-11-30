@@ -26,8 +26,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   @IBOutlet var makeSmallerShortcutMenuItem: NSMenuItem!
   @IBOutlet var undoLastMoveShortcutMenuItem: NSMenuItem!
   @IBOutlet var redoLastMoveShortcutMenuItem: NSMenuItem!
-  @IBOutlet var disableShortcutsForAnHourMenuItem: NSMenuItem!
-  @IBOutlet var disableShortcutsForApplicationMenuItem: NSMenuItem!
 
   private var statusPanel: LensStatusPanel?
   private var onboardingWindowController: LensOnboardingWindowController?
@@ -37,10 +35,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var shortcutManager: LensShortcutManager!
   private var windowPositionManager: LensWindowPositionManager!
   private var preferencesController: LensPreferencesController!
-  private var disableShortcutsForAnHourTimer: Timer?
   private var blacklistedApplications: Set<String> = []
-  private var disabledApplications: Set<String> = []
-  private var shortcutsAreDisabledForAnHour = false
   private var accessibilityDialog: LensAccessibilityDialog?
   private var displaySettingsMenu: LensDisplaySettingsMenu?
 
@@ -115,7 +110,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       blacklisted.insert(ownBundleIdentifier)
     }
     blacklistedApplications = blacklisted
-    disabledApplications = Set(userDefaults.stringArray(forKey: "DisabledApplications") ?? [])
     shortcutStorage = LensMigratingShortcutStorage.standard()
     shortcutManager = LensShortcutManager(shortcutStorage: shortcutStorage)
     windowPositionManager = LensWindowPositionManager(
@@ -126,9 +120,8 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     addDisplaySettingsMenuItems()
     preferencesController = LensPreferencesController(
       shortcutManager: shortcutManager, windowPositionManager: windowPositionManager, shortcutStorage: shortcutStorage)
-    shortcutsAreDisabledForAnHour = false
     manageShortcuts()
-    disableShortcutsIfFrontmostApplicationIsBlacklistedOrDisabled()
+    disableShortcutsIfFrontmostApplicationIsBlacklisted()
     if userDefaults.bool(forKey: "StatusItemEnabled") {
       enableStatusItem()
     }
@@ -136,6 +129,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     notificationCenter.addObserver(
       self, selector: #selector(showOnboarding),
       name: Notification.Name(LensOnboardingWindowController.showNotificationName), object: nil)
+    turnOnLaunchAtLoginForNewInstalls()
     // The first-run tour asks for Accessibility access itself; after that, the plain dialog does.
     if LensOnboardingWindowController.isCompleted {
       showAccessibilityAccessDialogIfNeeded()
@@ -284,41 +278,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     windowPositionManager.redoLastWindowAction()
   }
 
-  @IBAction func disableOrEnableShortcutsForAnHour(_ sender: Any?) {
-    if shortcutsAreDisabledForAnHour {
-      shortcutsAreDisabledForAnHour = false
-      disableShortcutsForAnHourTimer?.invalidate()
-      disableShortcutsForAnHourTimer = nil
-      enableShortcutsIfPermitted()
-      disableShortcutsForAnHourMenuItem.state = .off
-    } else {
-      shortcutsAreDisabledForAnHour = true
-      disableShortcutsForAnHourTimer = Timer.scheduledTimer(
-        timeInterval: 3600, target: self, selector: #selector(disableOrEnableShortcutsForAnHour(_:)),
-        userInfo: nil, repeats: false)
-      shortcutManager.unregisterShortcuts()
-      disableShortcutsForAnHourMenuItem.state = .on
-    }
-  }
-
-  @IBAction func disableOrEnableShortcutsForApplication(_ sender: Any?) {
-    // Some processes (such as bare executables or certain Java apps) have no bundle identifier.
-    guard let bundleIdentifier = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else {
-      NSSound.beep()
-      return
-    }
-    if disabledApplications.contains(bundleIdentifier) {
-      disabledApplications.remove(bundleIdentifier)
-      enableShortcutsIfPermitted()
-      disableShortcutsForApplicationMenuItem.state = .off
-    } else {
-      disabledApplications.insert(bundleIdentifier)
-      shortcutManager.unregisterShortcuts()
-      disableShortcutsForApplicationMenuItem.state = .on
-    }
-    UserDefaults.standard.set(Array(disabledApplications), forKey: "DisabledApplications")
-  }
-
   @IBAction func openSystemPreferences(_ sender: Any?) {
     // This URL opens Privacy & Security > Accessibility in both System Preferences (macOS 12 and
     // earlier) and System Settings (macOS 13+). The dialog stays open as a reminder and closes
@@ -340,6 +299,24 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     dialog.openSettings = { [weak self] in self?.openSystemPreferences(nil) }
     accessibilityDialog = dialog
     dialog.showIfNeeded()
+  }
+
+  // MARK: - Launch at login
+
+  /// Set once Lens has decided whether to turn on launch at login by default.
+  static let launchAtLoginDefaultAppliedKey = "LensLaunchAtLoginDefaultApplied"
+
+  /// Turns on "Launch Lens at login" the first time a new install starts. People who already use
+  /// Lens (the welcome tour is done) keep whatever they chose, and turning it off later sticks.
+  private func turnOnLaunchAtLoginForNewInstalls() {
+    let userDefaults = UserDefaults.standard
+    guard !userDefaults.bool(forKey: Self.launchAtLoginDefaultAppliedKey) else {
+      return
+    }
+    userDefaults.set(true, forKey: Self.launchAtLoginDefaultAppliedKey)
+    if !LensOnboardingWindowController.isCompleted && !LensLoginItemHelper.isLoginItemEnabled(for: .main) {
+      LensLoginItemHelper.enableLoginItem(for: .main)
+    }
   }
 
   // MARK: - Status item
@@ -413,19 +390,19 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard let bundleIdentifier = bundleIdentifier else {
       return false
     }
-    return blacklistedApplications.contains(bundleIdentifier) || disabledApplications.contains(bundleIdentifier)
+    return blacklistedApplications.contains(bundleIdentifier)
   }
 
   private func enableShortcutsIfPermitted() {
-    // Keep them off while they are disabled for an hour, or in a blacklisted or disabled app.
-    if shortcutsAreDisabledForAnHour || shortcutsAreOff(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier) {
+    // Keep them off while a blacklisted app (such as Lens itself) is frontmost.
+    if shortcutsAreOff(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier) {
       return
     }
     shortcutManager.registerShortcuts()
     NotificationCenter.default.post(name: Self.shortcutChangedNotification, object: self)
   }
 
-  private func disableShortcutsIfFrontmostApplicationIsBlacklistedOrDisabled() {
+  private func disableShortcutsIfFrontmostApplicationIsBlacklisted() {
     if shortcutsAreOff(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier) {
       shortcutManager.unregisterShortcuts()
     }
@@ -461,17 +438,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func menuWillOpen(_ menu: NSMenu) {
     displaySettingsMenu?.refresh()
-    let frontmostApplication = NSWorkspace.shared.frontmostApplication
-    let bundleIdentifier = frontmostApplication?.bundleIdentifier
-    let menuItem = disableShortcutsForApplicationMenuItem!
-    menuItem.isHidden = bundleIdentifier.map { blacklistedApplications.contains($0) } ?? false
-    if !menuItem.isHidden {
-      let format = NSLocalizedString(
-        "MenuItemTitleDisableShortcutsForApplication",
-        comment: "The menu item title that displays the application to disable shortcuts for")
-      menuItem.title = String(format: format, frontmostApplication?.localizedName ?? "")
-    }
-    menuItem.state = bundleIdentifier.map { disabledApplications.contains($0) } == true ? .on : .off
   }
 }
 
@@ -536,39 +502,18 @@ extension LensAppDelegate: LensStatusPanelDelegate {
     windowPositionManager.undoLastWindowAction()
   }
 
-  func statusPanelShowPreferences() {
+  func statusPanelShowShortcuts() {
     NSApp.activate(ignoringOtherApps: true)
-    showPreferencesWindow(self)
+    preferencesController.showWindow(tab: .layouts)
+  }
+
+  func statusPanelShowSettings() {
+    NSApp.activate(ignoringOtherApps: true)
+    preferencesController.showWindow(tab: .general)
   }
 
   func statusPanelRedo() {
     windowPositionManager.redoLastWindowAction()
-  }
-
-  func statusPanelShowPauseMenu(at point: CGPoint) {
-    let menu = NSMenu(title: "Pause")
-    let hourItem = NSMenuItem(
-      title: disableShortcutsForAnHourMenuItem.title,
-      action: #selector(disableOrEnableShortcutsForAnHour(_:)), keyEquivalent: "")
-    hourItem.target = self
-    hourItem.state = shortcutsAreDisabledForAnHour ? .on : .off
-    menu.addItem(hourItem)
-    // The same title and check mark the status menu works out for the frontmost app.
-    menuWillOpen(statusItemMenu)
-    if !disableShortcutsForApplicationMenuItem.isHidden {
-      let appItem = NSMenuItem(
-        title: disableShortcutsForApplicationMenuItem.title,
-        action: #selector(disableOrEnableShortcutsForApplication(_:)), keyEquivalent: "")
-      appItem.target = self
-      appItem.state = disableShortcutsForApplicationMenuItem.state
-      menu.addItem(appItem)
-    }
-    menu.popUp(positioning: nil, at: point, in: nil)
-  }
-
-  func statusPanelShortcutsArePaused() -> Bool {
-    shortcutsAreDisabledForAnHour
-      || shortcutsAreOff(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
   }
 
   func statusPanelFrontmostWindowRect() -> CGRect {

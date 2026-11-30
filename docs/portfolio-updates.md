@@ -15,6 +15,13 @@ Useful stable links:
 
 ---
 
+## 2026-11-30 (later): v0.3.0
+
+1. **New release: v0.3.0.** https://github.com/lecter255/Lens/releases/tag/v0.3.0. Ships the changes in the entry below (no Spectacle names in the code, own settings folder with a one-time copy of existing shortcuts).
+2. **Menu bar panel:** the Pause button is gone, replaced by a gear "Settings" button that opens the General tab. The "off for an hour / off in this app" feature was removed. The screenshot `docs/screenshots/app/menu-bar-panel.png` (and any other image showing the panel's bottom row) still shows the old Pause button, so it is slightly out of date.
+3. **Launch at login is on by default** for new installs.
+4. Item 3 of the entry below ("not yet in a published build") is now out of date: it shipped in v0.3.0.
+
 ## 2026-11-30: Spectacle names removed from the code
 
 1. **No more Spectacle naming inside the project.** The Xcode project, scheme, folders and Swift types are now all named Lens (`Lens.xcodeproj`, `Lens/`, `LensCore/`, `LensTests/`). If the site describes the code layout or mentions `SpectacleCore`, it is now `LensCore`. Item 4 of the 2026-11-29 entry uses the old name.

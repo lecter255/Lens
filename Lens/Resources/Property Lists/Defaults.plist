@@ -10,8 +10,6 @@
 		<string>io.github.lecter255.Spectacle</string>
 		<string>com.valvesoftware.steam</string>
 	</array>
-	<key>DisabledApplications</key>
-	<array/>
 	<key>StatusItemEnabled</key>
 	<true/>
 </dict>

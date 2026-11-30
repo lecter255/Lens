@@ -44,12 +44,6 @@
 /* Class = "NSMenuItem"; title = "Lower Left"; ObjectID = "eN5-A6-iho"; */
 "eN5-A6-iho.title" = "Esquerda Inferior";
 
-/* Class = "NSMenuItem"; title = "Disable"; ObjectID = "eZT-Mm-qSc"; */
-"eZT-Mm-qSc.title" = "Desativar";
-
-/* Class = "NSMenu"; title = "Disable"; ObjectID = "flL-B2-XIP"; */
-"flL-B2-XIP.title" = "Desativar";
-
 /* Class = "NSMenuItem"; title = "Make Smaller"; ObjectID = "gTe-ym-DB0"; */
 "gTe-ym-DB0.title" = "Diminuir";
 
@@ -62,14 +56,8 @@
 /* Class = "NSMenuItem"; title = "Upper Left"; ObjectID = "ldc-QO-Cq6"; */
 "ldc-QO-Cq6.title" = "Esquerda Superior";
 
-/* Class = "NSMenuItem"; title = "for APPLICATION"; ObjectID = "msZ-id-Pvw"; */
-"msZ-id-Pvw.title" = "no APPLICATION";
-
 /* Class = "NSMenuItem"; title = "Lower Right"; ObjectID = "oDU-J0-NkJ"; */
 "oDU-J0-NkJ.title" = "Direita Inferior";
-
-/* Class = "NSMenuItem"; title = "for an hour"; ObjectID = "qpo-5w-ZIY"; */
-"qpo-5w-ZIY.title" = "por uma hora";
 
 /* Class = "NSMenuItem"; title = "Center"; ObjectID = "xJu-Uo-nZw"; */
 "xJu-Uo-nZw.title" = "Centralizar";
