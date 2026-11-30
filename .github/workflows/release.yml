@@ -105,6 +105,11 @@ jobs:
           Lens needs Accessibility access to move windows: System Settings > Privacy & Security >
           Accessibility, then turn on Lens.
           NOTES
+          # Version-specific notes, if any, go above the install steps.
+          if [ -f "docs/release-notes/$TAG.md" ]; then
+            { cat "docs/release-notes/$TAG.md"; echo; cat notes.md; } > notes-full.md
+            mv notes-full.md notes.md
+          fi
           case "$TAG" in
             *-*) channel="--prerelease" ;;
             *) channel="--latest" ;;

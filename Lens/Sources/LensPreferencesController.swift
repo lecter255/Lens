@@ -54,6 +54,12 @@ final class LensPreferencesController: NSWindowController {
     super.showWindow(sender)
   }
 
+  /// Shows the settings window on `tab`.
+  func showWindow(tab: SettingsModel.Tab) {
+    settingsWindowController?.select(tab)
+    showWindow(self)
+  }
+
   /// Gives each recorder its current shortcut, then refreshes the settings window.
   @objc func loadRegisteredShortcuts() {
     for (shortcutName, recorder) in shortcutRecorders {

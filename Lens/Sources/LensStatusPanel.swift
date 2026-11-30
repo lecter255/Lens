@@ -10,12 +10,10 @@ public protocol LensStatusPanelDelegate: AnyObject {
   func statusPanelPerformAction(_ actionName: String, fractionNumerator: Double, fractionDenominator: Double)
   func statusPanelUndo()
   func statusPanelRedo()
-  func statusPanelShowPreferences()
-  /// Pops up the Pause menu (shortcuts off for an hour, or in the frontmost app) at `point`, in
-  /// screen coordinates.
-  func statusPanelShowPauseMenu(at point: CGPoint)
-  /// Whether shortcuts are off right now: paused for an hour, or off in the frontmost app.
-  func statusPanelShortcutsArePaused() -> Bool
+  /// Opens Settings on the Layouts tab, where shortcuts are edited.
+  func statusPanelShowShortcuts()
+  /// Opens Settings on the General tab.
+  func statusPanelShowSettings()
   /// The frontmost window's frame in accessibility coordinates (top-left origin), or `CGRect.null`.
   func statusPanelFrontmostWindowRect() -> CGRect
   /// Display strings for the current shortcuts, keyed by `WindowAction` raw value.
@@ -23,8 +21,8 @@ public protocol LensStatusPanelDelegate: AnyObject {
 }
 
 /// The panel that drops down from the status item: a grid of every layout for the frontmost window,
-/// its current size, Undo and Redo, and a row of app controls (settings, snap HUD, appearance,
-/// pause, about) above Quit. It replaces the old status menu.
+/// its current size, Undo and Redo, and a row of app controls (shortcuts, snap HUD, appearance,
+/// settings, about) above Quit. It replaces the old status menu.
 ///
 /// It is a non-activating panel rather than an `NSPopover`, so clicking in it never brings
 /// Lens to the front: the window being moved stays the frontmost one.
@@ -157,7 +155,6 @@ public final class LensStatusPanel: NSObject {
     model.match = currentMatch()
     model.snapHUDEnabled = LensSnapHUD.isEnabled
     model.appearance = LensAppearance.shared.preference
-    model.isPaused = delegate?.statusPanelShortcutsArePaused() ?? false
     model.filter = ""
     model.focusedAction = model.match?.action ?? PanelKeyboard.tiles.first
     model.workspaces = (0..<WorkspaceLayout.slotCount).map { slot in
@@ -210,9 +207,13 @@ public final class LensStatusPanel: NSObject {
       delegate.statusPanelUndo()
     case .redo:
       delegate.statusPanelRedo()
-    case .preferences:
+    case .shortcuts:
       close()
-      delegate.statusPanelShowPreferences()
+      delegate.statusPanelShowShortcuts()
+      return
+    case .settings:
+      close()
+      delegate.statusPanelShowSettings()
       return
     case .toggleSnapHUD:
       LensSnapHUD.isEnabled.toggle()
@@ -220,10 +221,6 @@ public final class LensStatusPanel: NSObject {
       return
     case .appearanceMenu:
       showAppearanceMenu()
-      return
-    case .pauseMenu:
-      delegate.statusPanelShowPauseMenu(at: NSEvent.mouseLocation)
-      model.isPaused = delegate.statusPanelShortcutsArePaused()
       return
     case .about:
       close()
@@ -363,10 +360,10 @@ enum StatusPanelCommand {
   case size(WindowAction, Fraction)
   case undo
   case redo
-  case preferences
+  case shortcuts
+  case settings
   case toggleSnapHUD
   case appearanceMenu
-  case pauseMenu
   case about
   case quit
 }
@@ -391,7 +388,6 @@ final class StatusPanelModel: ObservableObject {
   @Published var shortcuts: [String: String] = [:]
   @Published var snapHUDEnabled = true
   @Published var appearance = AppearancePreference.system
-  @Published var isPaused = false
 }
 
 let panelAccent = adaptiveColor(light: 0x5B4BD6, dark: 0xA79CFF)
@@ -482,7 +478,7 @@ struct StatusPanelView: View {
 
       HStack(spacing: 4) {
         FooterButton(symbol: "keyboard", title: "Shortcuts", help: "Edit Shortcuts…") {
-          perform(.preferences)
+          perform(.shortcuts)
         }
         FooterButton(
           symbol: "rectangle.bottomthird.inset.filled", title: "Snap HUD",
@@ -497,11 +493,8 @@ struct StatusPanelView: View {
         ) {
           perform(.appearanceMenu)
         }
-        FooterButton(
-          symbol: model.isPaused ? "pause.circle.fill" : "pause.circle", title: model.isPaused ? "Paused" : "Pause",
-          help: "Turn shortcuts off for an hour, or in this app", isOn: model.isPaused
-        ) {
-          perform(.pauseMenu)
+        FooterButton(symbol: "gearshape", title: "Settings", help: "\(appDisplayName) Settings…") {
+          perform(.settings)
         }
         FooterButton(symbol: "info.circle", title: "About", help: "About \(appDisplayName)") {
           perform(.about)
