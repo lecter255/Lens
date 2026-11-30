@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lecter255/Lens/actions/workflows/ci.yml"><img src="https://github.com/lecter255/Lens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/lecter255/Lens/actions/workflows/ci.yml"><img src="https://github.com/lecter255/Lens/actions/workflows/ci.yml/badge.svg?branch=master&event=push" alt="CI"></a>
   <a href="https://github.com/lecter255/Lens/releases/latest"><img src="https://img.shields.io/github/v/release/lecter255/Lens?label=release" alt="Latest release"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">
@@ -65,12 +65,6 @@ curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh
 The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/Lens/releases), puts `Lens.app` in your Applications folder and opens it. Feel free to read the script before you run it; it is short.
 
 To update, click **Update** when the menu bar panel says a new version is available (from Lens 0.4 on, if you turned on update checks), use **Check for Updates** in Settings > General, or run the same command again.
-
-If that command fails, for example on a company network, this older form fetches the same script straight from the repository:
-
-```
-curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
-```
 
 To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/Lens/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
 
