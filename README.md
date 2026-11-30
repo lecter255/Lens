@@ -16,9 +16,7 @@
   <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">
 </p>
 
-> **Early release.** Lens is young (v0.1.x) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
-
-Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny), the much-loved window manager that is no longer maintained. Lens is written in Swift, with its own interface. See [Credits](#credits).
+> **Early release.** Lens is young (v0.3) and is built and tested in CI, but has had little use on real Macs so far. Please [report anything odd](https://github.com/lecter255/Lens/issues/new/choose).
 
 ## Features
 
@@ -140,8 +138,8 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 2. **Terminal windows jump around a little.** Terminal and iTerm2 only allow sizes that fit whole rows and columns, so Lens tries slightly smaller sizes until one fits, then centers the window in the target area.
 3. **Some apps can't be moved at all.** A few apps don't build their windows in a way the Accessibility API can control. Lens can't move those.
 4. **Nothing happens when I press a shortcut.** Check Accessibility access (see above), and check that another app isn't already using the same shortcut. Settings warns you when a shortcut clashes with a macOS one.
-5. **Coming from Spectacle?** Lens is a separate app with its own settings, so grant it Accessibility access and set up your shortcuts in Settings. Quit Spectacle before using Lens, or both will try to handle the same keys.
-6. **Where did my settings go?** Lens 0.2.0 and earlier kept shortcuts and workspaces in `~/Library/Application Support/Spectacle/`, a folder shared with Spectacle. Newer versions use `~/Library/Application Support/Lens/` and copy the old files over once, the first time they start. Lens never reads or writes the old folder after that, so you can delete it if you don't use Spectacle.
+5. **Shortcuts clash with another window manager.** Quit any other window manager before using Lens, or both will try to handle the same keys.
+6. **Updating from 0.2.0 or earlier?** Lens now keeps its shortcuts and workspaces in `~/Library/Application Support/Lens/`. The first launch after updating copies your existing ones there once, so nothing needs redoing.
 
 ## Build from source
 
@@ -161,7 +159,7 @@ xcodebuild -project Lens.xcodeproj -scheme Lens -destination 'platform=macOS' te
 
 The window layout math lives in `LensCore/`, a Swift package with no macOS dependencies, so it can also be tested on Linux with `swift test --package-path LensCore`. The app's sources are in `Lens/` and its tests in `LensTests/`.
 
-The bundle identifier, `io.github.lecter255.Spectacle`, is the one thing that keeps the old name: macOS ties the Accessibility permission to it, so changing it would make everyone grant access again. A development build gets a new ad-hoc signature each time, so you may have to remove and re-add it in the Accessibility settings after rebuilding.
+The bundle identifier dates from Lens's earliest builds and stays as it is: macOS ties the Accessibility permission to it, so changing it would make everyone grant access again. A development build gets a new ad-hoc signature each time, so you may have to remove and re-add it in the Accessibility settings after rebuilding.
 
 New releases are made by running the [Release workflow](.github/workflows/release.yml) from the Actions tab, or by pushing a tag such as `v0.2.0`.
 
@@ -177,14 +175,12 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## Credits
 
-1. **[Eric Czarny](https://github.com/eczarny)** created [Spectacle](https://github.com/eczarny/spectacle) and maintained it for nearly a decade. Spectacle inspired Lens, and Lens grew out of its original code before being rewritten in Swift, so Eric's MIT copyright notice is kept in [LICENSE.md](LICENSE.md). When Spectacle was retired, its author invited people to "feel free to make Spectacle your own".
-2. **Everyone who contributed to Spectacle.** Their commit history is preserved in this repository; see also the [original contributors](https://github.com/eczarny/spectacle/graphs/contributors).
-3. **[Iiro Jäppinen](http://iiro.jappinen.fi)** designed Spectacle's original icons and artwork. Lens does not use them; it has its own app and menu bar icons.
-4. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.
+1. Lens is inspired by [Spectacle](https://github.com/eczarny/spectacle) by [Eric Czarny](https://github.com/eczarny), whose MIT copyright notice is kept in [LICENSE.md](LICENSE.md).
+2. **The community translators** behind the Finnish, French, Italian, Portuguese and Spanish localizations.
 
 ## Disclaimer
 
-Lens is an independent project. It is **not affiliated with, endorsed by or supported by** Eric Czarny, the original Spectacle project or its contributors. Please don't send Lens issues to the original project. Lens is also unrelated to any other product called "Lens".
+Lens is an independent project. It is **not affiliated with, endorsed by or supported by** Eric Czarny or any other project, and is unrelated to any other product called "Lens".
 
 Lens is provided **"as is", without warranty of any kind**, as set out in the [MIT License](LICENSE.md). It changes the size and position of other apps' windows; use it at your own risk.
 
@@ -194,5 +190,5 @@ macOS, Mac and other Apple marks are trademarks of Apple Inc. Other names are th
 
 Lens is released under the [MIT License](LICENSE.md).
 
-Copyright (c) 2017 Eric Czarny (Spectacle).
+Copyright (c) 2017 Eric Czarny.
 Copyright (c) 2026 Derek (lecter255) and the Lens contributors.

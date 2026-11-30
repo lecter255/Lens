@@ -2,8 +2,7 @@
 
 Thanks for your interest in Lens! Bug reports, ideas, translations and pull requests are all
 welcome. Please report issues and send pull requests to
-[this repository](https://github.com/lecter255/Lens), not to the original (archived)
-Spectacle project.
+[this repository](https://github.com/lecter255/Lens).
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a
 security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.

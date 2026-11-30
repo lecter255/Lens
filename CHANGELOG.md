@@ -1,19 +1,17 @@
 # Changelog
 
-All notable changes to Lens are documented here. Lens is inspired by, and grew out of the code of,
-[Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny, whose last release was 1.2.
-Everything below is relative to Spectacle 1.2.
+All notable changes to Lens are documented here.
 
 ## Unreleased
 
 ### Project
 
-- Lens no longer uses the Spectacle name anywhere in its code: the Xcode project, scheme, folders
-  and Swift types are now `Lens.xcodeproj`, `Lens`, `LensCore` and `LensTests`. Only the bundle
-  identifier keeps the old name, so the Accessibility permission carries over.
-- Lens keeps its shortcuts and workspaces in its own folder, `~/Library/Application Support/Lens/`,
-  instead of the `Spectacle` folder it used to share with Spectacle 1.2. The first launch copies the
-  old files and renames old settings keys once; Lens never touches the old folder again.
+- The Xcode project, scheme, folders and Swift types are all named Lens now: `Lens.xcodeproj`,
+  `Lens`, `LensCore` and `LensTests`. The bundle identifier is unchanged, so the Accessibility
+  permission carries over.
+- Lens keeps its shortcuts and workspaces in its own folder, `~/Library/Application Support/Lens/`.
+  The first launch copies them from the old folder and renames old settings keys once; Lens never
+  touches the old folder again.
 - Ready for open source: a new README, a privacy policy (Lens collects nothing and makes no network
   connections), a code of conduct, a security policy and updated contributing guide and issue forms.
   The About window's credits now credit Spectacle by Eric Czarny instead of the old icon artwork,

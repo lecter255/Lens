@@ -4,8 +4,9 @@ name: Release
 # scripts/install.sh attached. The one-line installer is fetched from the latest release's assets
 # and downloads Lens.zip from the latest release.
 #
-# To attach install.sh to a release that is already published, run the workflow with that version
-# and "installer_only" ticked; nothing is rebuilt.
+# To attach install.sh to a release that is already published and rewrite its notes from the current
+# docs/release-notes/<tag>.md, run the workflow with that version and "installer_only" ticked;
+# nothing is rebuilt.
 #
 # Run it from the Actions tab ("Release" > "Run workflow") and enter a version such as 0.1.0, or push
 # a tag named v0.1.0. The build is ad-hoc signed but not notarized (that needs a paid Apple Developer
@@ -23,7 +24,7 @@ on:
         description: "Version number, e.g. 0.1.0 (the tag will be v0.1.0)"
         required: true
       installer_only:
-        description: "Only attach scripts/install.sh to this existing release; build nothing"
+        description: "Only attach scripts/install.sh to this existing release and refresh its notes; build nothing"
         type: boolean
         default: false
   push:
@@ -95,10 +96,8 @@ jobs:
           ditto -c -k --keepParent "$app" Lens.zip
           shasum -a 256 Lens.zip | tee Lens.zip.sha256
 
-      - name: Publish release
-        if: ${{ !inputs.installer_only }}
+      - name: Write release notes
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           cat > notes.md <<NOTES
@@ -121,6 +120,13 @@ jobs:
             { cat "docs/release-notes/$TAG.md"; echo; cat notes.md; } > notes-full.md
             mv notes-full.md notes.md
           fi
+
+      - name: Publish release
+        if: ${{ !inputs.installer_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
           case "$TAG" in
             *-*) channel="--prerelease" ;;
             *) channel="--latest" ;;
@@ -137,16 +143,11 @@ jobs:
 
       # The one-line installer downloads install.sh from the latest release rather than from
       # raw.githubusercontent.com, which some company networks (Zscaler and similar) block.
-      - name: Attach the installer to an existing release
+      - name: Attach the installer and refresh the notes of an existing release
         if: ${{ inputs.installer_only }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           gh release upload "$TAG" scripts/install.sh --clobber
-          # Point the release notes' install command at the attached installer too.
-          gh release view "$TAG" --json body --jq .body > body.md
-          sed -i.bak "s#https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/master/scripts/install.sh#https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/install.sh#g" body.md
-          if ! cmp -s body.md body.md.bak; then
-            gh release edit "$TAG" --notes-file body.md
-          fi
+          gh release edit "$TAG" --notes-file notes.md

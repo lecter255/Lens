@@ -530,7 +530,7 @@ struct GeneralSettings: View {
         }
       }
       Spacer()
-      Text("\(appDisplayName) is inspired by Spectacle by Eric Czarny. Released under the MIT License.")
+      Text("\(appDisplayName) is released under the MIT License.")
         .font(.system(size: 11))
         .foregroundColor(.secondary)
     }
