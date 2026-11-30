@@ -60,10 +60,16 @@ More screenshots, plus the design mockups explored before Lens was built, are in
 Paste this into Terminal:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
+curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash
 ```
 
 The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/Lens/releases), puts `Lens.app` in your Applications folder and opens it. Run the same command again to update. Feel free to read the script before you run it; it is short.
+
+If that command fails, for example on a company network, this older form fetches the same script straight from the repository:
+
+```
+curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
+```
 
 To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/Lens/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
 

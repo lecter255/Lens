@@ -18,9 +18,11 @@ Everything below is relative to Spectacle 1.2.
   connections), a code of conduct, a security policy and updated contributing guide and issue forms.
   The About window's credits now credit Spectacle by Eric Czarny instead of the old icon artwork,
   which Lens no longer uses.
-- The repository is now `lecter255/Lens`. The install command changed to
-  `curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash`;
-  the old `lecter255/spectacle` address redirects for now.
+- The repository is now `lecter255/Lens`; the old `lecter255/spectacle` address redirects for now.
+- The install command is now
+  `curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash`. Each
+  release attaches `install.sh`, so installing no longer needs raw.githubusercontent.com, which some
+  company networks block.
 
 ### Name and icon
 

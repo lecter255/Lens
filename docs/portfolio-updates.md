@@ -9,11 +9,15 @@ Useful stable links:
 
 1. Repository: https://github.com/lecter255/Lens
 2. Releases: https://github.com/lecter255/Lens/releases
-3. Install command: `curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash`
+3. Install command: `curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash`
 4. Screenshots folder: https://github.com/lecter255/Lens/tree/master/docs/screenshots/app
 5. README: https://github.com/lecter255/Lens/blob/master/README.md
 
 ---
+
+## 2026-11-30 (evening): new install command
+
+1. **The install command changed** to `curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash`. It fetches the installer from the latest release instead of raw.githubusercontent.com, which some company networks (Zscaler) block. If the site shows the old `raw.githubusercontent.com/.../scripts/install.sh` command, it still works on most networks but the new one is preferred. The stable link above is updated.
 
 ## 2026-11-30 (later): v0.3.0
 
