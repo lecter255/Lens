@@ -1,6 +1,6 @@
 # Lens images
 
-Images of Lens, a keyboard-first window manager for macOS inspired by [Spectacle](https://github.com/eczarny/spectacle) by Eric Czarny. Use them for a portfolio, a README or a release page.
+Images of Lens, a keyboard-first window manager for macOS. Use them for a portfolio, a README or a release page.
 
 The screenshots in `app/` are of the running app (Lens 0.1.6 on macOS, dark appearance, Mac key labels), captured on a Retina display, so pixel sizes are twice the size in points. The demo windows are TextEdit and Finder.
 
@@ -26,7 +26,7 @@ The screenshots in `app/` are of the running app (Lens 0.1.6 on macOS, dark appe
 
 | File | What it shows |
 |---|---|
-| [icon/lens-app-icon-1024.png](icon/lens-app-icon-1024.png) | The Lens app icon as it ships in the app (1024×1024): a single lens with its left half tinted, a nod to Spectacle without copying its icon. |
+| [icon/lens-app-icon-1024.png](icon/lens-app-icon-1024.png) | The Lens app icon as it ships in the app (1024×1024): a single lens with its left half tinted. |
 | [icon/lens-app-icon-dark-1024.png](icon/lens-app-icon-dark-1024.png) | The dark-appearance variant of the same icon, from the design exploration. |
 
 ## Design mockups
@@ -46,4 +46,4 @@ Design mockups drawn in November 2026 while choosing the interface, rendered to 
 
 ## Credit
 
-Lens is inspired by Spectacle by Eric Czarny, grew out of its code, and is distributed under the MIT License (see [LICENSE.md](../../LICENSE.md)). The original Spectacle icons and artwork were designed by Iiro Jäppinen; none of them appear here.
+Lens is distributed under the MIT License (see [LICENSE.md](../../LICENSE.md)). For credits, see the [README](../../README.md#credits).

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs (or updates) Lens from the latest GitHub release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
+#   curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash
 #
 # Puts Lens.app in /Applications (or ~/Applications if /Applications isn't writable), then opens it.
 # Set LENS_VERSION=0.1.0 to install a specific release instead of the latest one.

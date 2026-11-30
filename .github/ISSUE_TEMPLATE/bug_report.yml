@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! Lens is an independent project. Please don't report Lens issues to the original Spectacle project.
+        Thanks for reporting!
         Window bugs are usually specific to an app or a display setup, so the details below really help.
   - type: textarea
     id: what-happened

@@ -1,7 +1,12 @@
 name: Release
 
-# Builds Lens.app and publishes it as a GitHub Release. The one-line installer (scripts/install.sh)
-# always downloads Lens.zip from the latest release.
+# Builds Lens.app and publishes it as a GitHub Release, with Lens.zip, its checksum and
+# scripts/install.sh attached. The one-line installer is fetched from the latest release's assets
+# and downloads Lens.zip from the latest release.
+#
+# To attach install.sh to a release that is already published and rewrite its notes from the current
+# docs/release-notes/<tag>.md, run the workflow with that version and "installer_only" ticked;
+# nothing is rebuilt.
 #
 # Run it from the Actions tab ("Release" > "Run workflow") and enter a version such as 0.1.0, or push
 # a tag named v0.1.0. The build is ad-hoc signed but not notarized (that needs a paid Apple Developer
@@ -18,6 +23,10 @@ on:
       version:
         description: "Version number, e.g. 0.1.0 (the tag will be v0.1.0)"
         required: true
+      installer_only:
+        description: "Only attach scripts/install.sh to this existing release and refresh its notes; build nothing"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -57,6 +66,7 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
       - name: Build (universal, Release)
+        if: ${{ !inputs.installer_only }}
         run: |
           set -o pipefail
           xcodebuild \
@@ -72,6 +82,7 @@ jobs:
             build
 
       - name: Stamp version and sign
+        if: ${{ !inputs.installer_only }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
           LENS_SIGNING_P12: ${{ secrets.LENS_SIGNING_P12 }}
@@ -85,9 +96,8 @@ jobs:
           ditto -c -k --keepParent "$app" Lens.zip
           shasum -a 256 Lens.zip | tee Lens.zip.sha256
 
-      - name: Publish release
+      - name: Write release notes
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           cat > notes.md <<NOTES
@@ -96,7 +106,7 @@ jobs:
           Paste this into Terminal:
 
           \`\`\`
-          curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/master/scripts/install.sh | bash
+          curl -fsSL https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/install.sh | bash
           \`\`\`
 
           Or download **Lens.zip** below, unzip it, move Lens to Applications, then right-click it and
@@ -110,16 +120,34 @@ jobs:
             { cat "docs/release-notes/$TAG.md"; echo; cat notes.md; } > notes-full.md
             mv notes-full.md notes.md
           fi
+
+      - name: Publish release
+        if: ${{ !inputs.installer_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
           case "$TAG" in
             *-*) channel="--prerelease" ;;
             *) channel="--latest" ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Lens.zip Lens.zip.sha256 --clobber
+            gh release upload "$TAG" Lens.zip Lens.zip.sha256 scripts/install.sh --clobber
           else
-            gh release create "$TAG" Lens.zip Lens.zip.sha256 \
+            gh release create "$TAG" Lens.zip Lens.zip.sha256 scripts/install.sh \
               --target "$GITHUB_SHA" \
               --title "Lens $TAG" \
               --notes-file notes.md \
               "$channel"
           fi
+
+      # The one-line installer downloads install.sh from the latest release rather than from
+      # raw.githubusercontent.com, which some company networks (Zscaler and similar) block.
+      - name: Attach the installer and refresh the notes of an existing release
+        if: ${{ inputs.installer_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release upload "$TAG" scripts/install.sh --clobber
+          gh release edit "$TAG" --notes-file notes.md
