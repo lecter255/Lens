@@ -67,6 +67,28 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
+      # The MIT license needs the copyright notices to ship with the app, so LICENSE.md is bundled
+      # in Resources (the app's own windows no longer name Spectacle).
+      - name: Check the license ships in the app
+        run: |
+          set -euo pipefail
+          license="build/Build/Products/Release/Lens.app/Contents/Resources/LICENSE.md"
+          test -f "$license"
+          grep -q "Copyright (c) 2017 Eric Czarny" "$license"
+          # Only LICENSE.md may name the original app or its author. plutil turns compiled .strings
+          # (binary plists, UTF-16) into text so grep can see them.
+          resources="build/Build/Products/Release/Lens.app/Contents/Resources"
+          for f in "$resources"/*.lproj/*; do
+            case "$f" in
+              *.strings) text="$(plutil -convert xml1 -o - "$f" 2>/dev/null || iconv -f UTF-16 -t UTF-8 "$f")" ;;
+              *.rtf) text="$(cat "$f")" ;;
+              *) continue ;;
+            esac
+            if printf '%s' "$text" | grep -qi "spectacle\|czarny"; then
+              echo "$f still mentions Spectacle or its author" >&2; exit 1
+            fi
+          done
+
       # Releases are signed with Lens's own self-signed certificate so macOS keeps the Accessibility
       # permission across updates. Check that with a throwaway certificate: two different builds
       # signed by scripts/sign-app.sh must share one designated requirement, which is what macOS

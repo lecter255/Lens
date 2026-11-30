@@ -4,6 +4,14 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### About window
+
+- The app no longer names or links Spectacle or its author anywhere people can see it. The About
+  window shows "© 2026 Derek" and the link to Lens's source code. The README credits Derek
+  first and keeps one Spectacle credit line. The credit stays in
+  the README and LICENSE.md, and LICENSE.md (with the original MIT copyright notice) now ships
+  inside the app's Resources folder. CI fails if a bundled .strings or .rtf file names Spectacle.
+
 ### Updates
 
 - Lens can tell you when a newer version is out. The first time you open the menu bar panel it asks
