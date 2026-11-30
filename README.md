@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lecter255/Lens/actions/workflows/ci.yml"><img src="https://github.com/lecter255/Lens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/lecter255/Lens/actions/workflows/ci.yml"><img src="https://github.com/lecter255/Lens/actions/workflows/ci.yml/badge.svg?branch=master&event=push" alt="CI"></a>
   <a href="https://github.com/lecter255/Lens/releases/latest"><img src="https://img.shields.io/github/v/release/lecter255/Lens?label=release" alt="Latest release"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-11%2B-lightgrey" alt="macOS 11 or later">

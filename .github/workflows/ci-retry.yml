@@ -1,0 +1,47 @@
+name: CI retry
+
+# GitHub sometimes has no macOS machine free. After about 15 minutes in the queue it gives up and the
+# CI run ends as cancelled or failed with "The job was not acquired by Runner", which turns the README
+# badge red even though nothing is wrong with Lens. This re-runs such jobs, up to twice per CI run.
+# Real failures (a build or test error) are left alone.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: Re-run jobs GitHub could not start
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run if no runner picked up a job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')"
+          stuck=no
+          for job in $jobs; do
+            if gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[].message' \
+              | grep -q "was not acquired by Runner"; then
+              stuck=yes
+            fi
+          done
+          if [ "$stuck" = yes ]; then
+            echo "A job never got a runner; re-running the failed jobs of run $RUN_ID."
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            echo "No runner-capacity problem found; leaving run $RUN_ID as it is."
+          fi

@@ -16,6 +16,8 @@ name: Release
 # LENS_SIGNING_PASSWORD) so that macOS keeps the Accessibility permission across updates. Without
 # those secrets the build is ad-hoc signed, and each update needs Accessibility turned on again.
 # A version with a suffix, such as 0.2.0-beta.1, is published as a prerelease, which the installer skips.
+#
+# Nothing is published unless the CI workflow passed on the same commit (see the ci-passed job).
 
 on:
   workflow_dispatch:
@@ -38,8 +40,41 @@ permissions:
   contents: write
 
 jobs:
+  # A release is published only from a commit whose CI run on master passed, so the release page and
+  # the README badge never show a red build next to a new version. If CI on that commit is still
+  # running, this waits for it (up to 45 minutes).
+  ci-passed:
+    name: CI passed on this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for a green CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 45); do
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=50")"
+            if printf '%s' "$runs" | jq -e '[.workflow_runs[] | select(.conclusion == "success")] | length > 0' >/dev/null; then
+              echo "CI passed on $SHA."
+              exit 0
+            fi
+            if ! printf '%s' "$runs" | jq -e '[.workflow_runs[] | select(.status != "completed")] | length > 0' >/dev/null; then
+              echo "::error::CI has not passed on $SHA, so nothing is released. Get CI green on master first."
+              exit 1
+            fi
+            echo "CI on $SHA is still running; checking again in a minute."
+            sleep 60
+          done
+          echo "::error::Timed out waiting for CI on $SHA."
+          exit 1
+
   release:
     name: Build and publish
+    needs: ci-passed
     runs-on: macos-15
     timeout-minutes: 30
     steps:
