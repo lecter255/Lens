@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   core:
-    # SpectacleCore, the platform-independent Swift window layout package. Built and tested on Linux
+    # LensCore, the platform-independent Swift window layout package. Built and tested on Linux
     # to keep it free of macOS-only dependencies.
-    name: SpectacleCore (Swift, Linux)
+    name: LensCore (Swift, Linux)
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 10
@@ -26,7 +26,7 @@ jobs:
       - name: Swift version
         run: swift --version
       - name: Build and test
-        run: swift test --package-path SpectacleCore
+        run: swift test --package-path LensCore
 
   build-and-test:
     name: Build and test
@@ -45,8 +45,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Spectacle.xcodeproj \
-            -scheme Spectacle \
+            -project Lens.xcodeproj \
+            -scheme Lens \
             -configuration Debug \
             -destination 'platform=macOS' \
             -resultBundlePath TestResults.xcresult \
@@ -58,8 +58,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Spectacle.xcodeproj \
-            -scheme Spectacle \
+            -project Lens.xcodeproj \
+            -scheme Lens \
             -configuration Release \
             -destination 'platform=macOS' \
             -derivedDataPath build \
@@ -124,7 +124,7 @@ jobs:
       - name: Upload Release build
         uses: actions/upload-artifact@v4
         with:
-          name: Spectacle-unsigned-${{ github.sha }}
+          name: Lens-unsigned-${{ github.sha }}
           path: Lens.zip
           retention-days: 14
 

@@ -60,8 +60,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Spectacle.xcodeproj \
-            -scheme Spectacle \
+            -project Lens.xcodeproj \
+            -scheme Lens \
             -configuration Release \
             -destination 'generic/platform=macOS' \
             -derivedDataPath build \

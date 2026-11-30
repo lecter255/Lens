@@ -22,9 +22,8 @@ personal data with anyone, including the people who make it.
    only when one of those key combinations is pressed. The one exception: while the menu bar panel
    is open, Lens watches for the Escape key so it can close the panel. Key presses are never
    recorded, saved or sent anywhere.
-3. **Settings.** Your shortcuts are saved in `~/Library/Application Support/Spectacle/Shortcuts.json`
-   (the folder name is shared with Spectacle so existing shortcuts carry over), and your other
-   settings in Lens's preferences. Both stay on your Mac. Delete them to reset Lens.
+3. **Settings.** Your shortcuts and saved workspaces are kept in
+   `~/Library/Application Support/Lens/`, and your other settings in Lens's preferences. Both stay on your Mac. Delete them to reset Lens.
 4. **Launch at login**, only if you turn it on.
 
 ## Downloads
