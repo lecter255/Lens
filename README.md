@@ -66,12 +66,6 @@ The [install script](scripts/install.sh) downloads the latest release from this 
 
 To update, click **Update** when the menu bar panel says a new version is available (from Lens 0.4 on, if you turned on update checks), use **Check for Updates** in Settings > General, or run the same command again.
 
-If that command fails, for example on a company network, this older form fetches the same script straight from the repository:
-
-```
-curl -fsSL https://raw.githubusercontent.com/lecter255/Lens/master/scripts/install.sh | bash
-```
-
 To install by hand instead, download `Lens.zip` from the [latest release](https://github.com/lecter255/Lens/releases/latest), unzip it and drag `Lens.app` to Applications. Each release also publishes a `.sha256` checksum.
 
 ### Give Lens Accessibility access
