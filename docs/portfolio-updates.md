@@ -15,6 +15,12 @@ Useful stable links:
 
 ---
 
+## 2026-11-30 (late night): v0.4.1, About window trimmed
+
+1. **New release: v0.4.1.** https://github.com/lecter255/Lens/releases/tag/v0.4.1
+2. **The About window no longer mentions Spectacle or Eric Czarny.** It now shows only the link to Lens's source code on GitHub. The only remaining credit is the README's Credits line and the MIT notice in LICENSE.md (which also ships quietly inside the app). This supersedes the previous entry's note that the About window carries a credit line.
+3. Install command, links and screenshots are unchanged.
+
 ## 2026-11-30 (night): v0.4.0, update notices and one-click updates
 
 1. **New release: v0.4.0.** https://github.com/lecter255/Lens/releases/tag/v0.4.0

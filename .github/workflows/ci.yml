@@ -67,6 +67,18 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
+      # The MIT license needs the copyright notices to ship with the app, so LICENSE.md is bundled
+      # in Resources (the About window itself no longer names Spectacle).
+      - name: Check the license ships in the app
+        run: |
+          set -euo pipefail
+          license="build/Build/Products/Release/Lens.app/Contents/Resources/LICENSE.md"
+          test -f "$license"
+          grep -q "Copyright (c) 2017 Eric Czarny" "$license"
+          if grep -rqi "spectacle\|czarny" build/Build/Products/Release/Lens.app/Contents/Resources/*.lproj/Credits.rtf; then
+            echo "Credits.rtf still mentions Spectacle" >&2; exit 1
+          fi
+
       # Releases are signed with Lens's own self-signed certificate so macOS keeps the Accessibility
       # permission across updates. Check that with a throwaway certificate: two different builds
       # signed by scripts/sign-app.sh must share one designated requirement, which is what macOS

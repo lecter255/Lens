@@ -4,6 +4,12 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### About window
+
+- The About window no longer names or links Spectacle or its author; it shows only the link to
+  Lens's source code. The credit stays in the README and LICENSE.md, and LICENSE.md (with the
+  original MIT copyright notice) now ships inside the app's Resources folder.
+
 ### Updates
 
 - Lens can tell you when a newer version is out. The first time you open the menu bar panel it asks
