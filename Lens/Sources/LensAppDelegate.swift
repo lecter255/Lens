@@ -130,6 +130,10 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       self, selector: #selector(showOnboarding),
       name: Notification.Name(LensOnboardingWindowController.showNotificationName), object: nil)
     turnOnLaunchAtLoginForNewInstalls()
+    notificationCenter.addObserver(
+      self, selector: #selector(updateStatusItemImage), name: LensUpdater.changedNotification, object: nil)
+    // Only if the person has said yes; see LensUpdater.
+    LensUpdater.shared.checkAtStartupIfAllowed()
     // The first-run tour asks for Accessibility access itself; after that, the plain dialog does.
     if LensOnboardingWindowController.isCompleted {
       showAccessibilityAccessDialogIfNeeded()
@@ -339,20 +343,50 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       return
     }
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    let statusImage = Bundle.main.image(forResource: "Lens Status Item")
-    statusImage?.isTemplate = true
-    item.button?.image = statusImage
-    item.button?.toolTip = "Lens " + LensUtilities.applicationVersion
     // Any click opens the layout panel, which holds everything the old status menu did.
     item.button?.target = self
     item.button?.action = #selector(statusItemClicked(_:))
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     statusItem = item
+    updateStatusItemImage()
     if statusPanel == nil {
       let panel = LensStatusPanel()
       panel.delegate = self
       statusPanel = panel
     }
+  }
+
+  /// The menu bar icon, with a dot when a newer version is waiting.
+  @objc private func updateStatusItemImage() {
+    guard let button = statusItem?.button else {
+      return
+    }
+    guard let base = Bundle.main.image(forResource: "Lens Status Item") else {
+      return
+    }
+    base.isTemplate = true
+    let version = LensUpdater.shared.availableRelease?.version
+    if version == nil {
+      button.image = base
+      button.toolTip = "Lens " + LensUtilities.applicationVersion
+      return
+    }
+    let size = base.size
+    let badged = NSImage(size: size, flipped: false) { rect in
+      base.draw(in: rect)
+      let diameter = max(4, (size.height * 0.32).rounded())
+      let dot = NSRect(x: rect.maxX - diameter, y: rect.maxY - diameter, width: diameter, height: diameter)
+      // Clear a ring around the dot so it reads against the icon, then draw the dot.
+      NSGraphicsContext.current?.compositingOperation = .clear
+      NSBezierPath(ovalIn: dot.insetBy(dx: -1.5, dy: -1.5)).fill()
+      NSGraphicsContext.current?.compositingOperation = .sourceOver
+      NSColor.black.setFill()
+      NSBezierPath(ovalIn: dot).fill()
+      return true
+    }
+    badged.isTemplate = true
+    button.image = badged
+    button.toolTip = "Lens \(LensUtilities.applicationVersion). Version \(version ?? "") is available."
   }
 
   @objc private func disableStatusItem() {

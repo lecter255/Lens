@@ -33,6 +33,46 @@ public final class LensStatusPanel: NSObject {
   private let model = StatusPanelModel()
   private var panel: NSPanel?
   private var eventMonitors: [Any] = []
+  private var updaterObserver: NSObjectProtocol?
+
+  public override init() {
+    super.init()
+    model.update = UpdateBanner.current
+    updaterObserver = NotificationCenter.default.addObserver(
+      forName: LensUpdater.changedNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.updateBannerChanged()
+    }
+  }
+
+  deinit {
+    if let observer = updaterObserver {
+      NotificationCenter.default.removeObserver(observer)
+    }
+  }
+
+  /// Shows the update banner's new state, resizing the panel if it is open.
+  private func updateBannerChanged() {
+    let banner = UpdateBanner.current
+    guard banner != model.update else {
+      return
+    }
+    model.update = banner
+    guard isShown else {
+      return
+    }
+    // Let SwiftUI lay out the new banner first, then grow or shrink downwards from the top edge.
+    DispatchQueue.main.async { [weak self] in
+      guard let panel = self?.panel, let hostingView = panel.contentView?.subviews.first else {
+        return
+      }
+      let size = hostingView.fittingSize
+      var frame = panel.frame
+      frame.origin.y = frame.maxY - size.height
+      frame.size = size
+      panel.setFrame(frame, display: true)
+    }
+  }
 
   @objc public var isShown: Bool {
     panel?.isVisible ?? false
@@ -155,6 +195,7 @@ public final class LensStatusPanel: NSObject {
     model.match = currentMatch()
     model.snapHUDEnabled = LensSnapHUD.isEnabled
     model.appearance = LensAppearance.shared.preference
+    model.update = UpdateBanner.current
     model.filter = ""
     model.focusedAction = model.match?.action ?? PanelKeyboard.tiles.first
     model.workspaces = (0..<WorkspaceLayout.slotCount).map { slot in
@@ -230,9 +271,37 @@ public final class LensStatusPanel: NSObject {
     case .quit:
       NSApp.terminate(nil)
       return
+    case .update(let command):
+      performUpdate(command)
+      return
     }
     // Window moves happen synchronously, so the new layout can be read straight away.
     model.match = currentMatch()
+  }
+
+  private func performUpdate(_ command: UpdateCommand) {
+    let updater = LensUpdater.shared
+    switch command {
+    case .answerCheckQuestion(let allow):
+      updater.answerCheckQuestion(allow)
+      // Answering "no" only hides the banner, which posts no updater change.
+      updateBannerChanged()
+    case .install:
+      if let release = updater.availableRelease {
+        updater.install(release)
+      }
+    case .showNotes:
+      if let release = updater.availableRelease {
+        close()
+        updater.showReleaseNotes(release)
+      }
+    case .copyInstallCommand:
+      updater.copyInstallCommand()
+      model.copiedInstallCommand = true
+    case .dismissFailure:
+      model.copiedInstallCommand = false
+      updater.dismissFailure()
+    }
   }
 
   /// Pops up Match System, Light and Dark under the mouse. The menu runs until it closes.
@@ -366,6 +435,39 @@ enum StatusPanelCommand {
   case appearanceMenu
   case about
   case quit
+  case update(UpdateCommand)
+}
+
+enum UpdateCommand {
+  case answerCheckQuestion(Bool)
+  case install
+  case showNotes
+  case copyInstallCommand
+  case dismissFailure
+}
+
+/// The banner at the top of the panel about updates.
+enum UpdateBanner: Equatable {
+  /// The one-time question: may Lens check for updates when it starts?
+  case ask
+  case available(version: String)
+  case updating(version: String)
+  case failed(message: String)
+
+  /// The banner for the updater's current state, or nil for none.
+  static var current: UpdateBanner? {
+    let updater = LensUpdater.shared
+    switch updater.state {
+    case .available(let release):
+      return .available(version: release.version)
+    case .updating(let release):
+      return .updating(version: release.version)
+    case .failed(let message):
+      return .failed(message: message)
+    case .idle, .checking:
+      return updater.hasAnsweredCheckQuestion ? nil : .ask
+    }
+  }
 }
 
 final class StatusPanelModel: ObservableObject {
@@ -388,6 +490,8 @@ final class StatusPanelModel: ObservableObject {
   @Published var shortcuts: [String: String] = [:]
   @Published var snapHUDEnabled = true
   @Published var appearance = AppearancePreference.system
+  @Published var update: UpdateBanner?
+  @Published var copiedInstallCommand = false
 }
 
 let panelAccent = adaptiveColor(light: 0x5B4BD6, dark: 0xA79CFF)
@@ -402,6 +506,12 @@ struct StatusPanelView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
+      if let banner = model.update {
+        UpdateBannerView(banner: banner, copiedInstallCommand: model.copiedInstallCommand) { command in
+          perform(.update(command))
+        }
+      }
+
       VStack(alignment: .leading, spacing: 1) {
         Text("Move front window")
           .font(.system(size: 13, weight: .semibold))
@@ -810,5 +920,121 @@ struct WorkspaceChipView: View {
       }
     }
     .help(chip.isEmpty ? "Save the windows on screen as \(chip.name)" : "Restore \(chip.name). Right-click to save over it.")
+  }
+}
+
+/// The update banner: the one-time question about update checks, a newer version with an Update
+/// button, progress while updating, or what went wrong.
+struct UpdateBannerView: View {
+  let banner: UpdateBanner
+  let copiedInstallCommand: Bool
+  let perform: (UpdateCommand) -> Void
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 10) {
+      icon
+        .frame(width: 20, height: 20)
+      VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(title)
+            .font(.system(size: 12.5, weight: .semibold))
+            .fixedSize(horizontal: false, vertical: true)
+          Text(detail)
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        buttons
+      }
+      Spacer(minLength: 0)
+    }
+    .padding(10)
+    .background(RoundedRectangle(cornerRadius: 10).fill(panelAccentWash))
+  }
+
+  @ViewBuilder private var icon: some View {
+    switch banner {
+    case .updating:
+      ProgressView()
+        .scaleEffect(0.6)
+    case .failed:
+      Image(systemName: "exclamationmark.triangle.fill")
+        .font(.system(size: 15))
+        .foregroundColor(.orange)
+    default:
+      Image(systemName: "arrow.down.circle.fill")
+        .font(.system(size: 16))
+        .foregroundColor(panelAccent)
+    }
+  }
+
+  private var title: String {
+    switch banner {
+    case .ask: return "Check for updates when \(appDisplayName) starts?"
+    case .available(let version): return "\(appDisplayName) \(version) is available"
+    case .updating(let version): return "Updating to \(appDisplayName) \(version)…"
+    case .failed: return "Couldn't update"
+    }
+  }
+
+  private var detail: String {
+    switch banner {
+    case .ask:
+      return "\(appDisplayName) would fetch one small file from GitHub. Nothing about you is sent. You can change this in Settings."
+    case .available:
+      return "You have \(LensUtilities.applicationVersion). Updating takes a few seconds and keeps your settings and Accessibility access."
+    case .updating:
+      return "\(appDisplayName) will restart by itself."
+    case .failed(let message):
+      return message + " You can update with the install command in Terminal instead."
+    }
+  }
+
+  @ViewBuilder private var buttons: some View {
+    switch banner {
+    case .ask:
+      HStack(spacing: 6) {
+        BannerButton(title: "No Thanks") { perform(.answerCheckQuestion(false)) }
+        BannerButton(title: "Check for Updates", isPrimary: true) { perform(.answerCheckQuestion(true)) }
+      }
+    case .available:
+      HStack(spacing: 6) {
+        BannerButton(title: "What's New") { perform(.showNotes) }
+        BannerButton(title: "Update", isPrimary: true) { perform(.install) }
+      }
+    case .updating:
+      EmptyView()
+    case .failed:
+      HStack(spacing: 6) {
+        BannerButton(title: copiedInstallCommand ? "Copied" : "Copy Install Command") { perform(.copyInstallCommand) }
+        BannerButton(title: "OK", isPrimary: true) { perform(.dismissFailure) }
+      }
+    }
+  }
+}
+
+private let bannerPrimaryText = adaptiveColor(light: 0xFFFFFF, dark: 0x1A1730)
+
+struct BannerButton: View {
+  let title: String
+  var isPrimary = false
+  let onTap: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    Button(action: onTap) {
+      Text(title)
+        .font(.system(size: 11.5, weight: .medium))
+        .foregroundColor(isPrimary ? bannerPrimaryText : .primary)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 24)
+        .background(
+          RoundedRectangle(cornerRadius: 6)
+            .fill(isPrimary ? panelAccent.opacity(isHovered ? 0.85 : 1) : Color.primary.opacity(isHovered ? 0.12 : 0.07))
+        )
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(PlainButtonStyle())
+    .onHover { isHovered = $0 }
   }
 }

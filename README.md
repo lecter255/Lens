@@ -32,7 +32,8 @@
 10. **Snap HUD**: a small overlay that names the layout and size after each move. It never takes focus, and you can turn it off.
 11. **A settings window with a picture of each layout**: rebind any shortcut, choose which sizes a held-key resize steps through, and pick Mac (⌃⌥⌘) or PC (Ctrl, Alt, Win) key labels.
 12. **Light and dark appearance**, following the system or forced either way.
-13. **Private by design**: no account, no analytics and no network access. See [Privacy](#privacy).
+13. **Updates in one click**: Lens can tell you when a new version is out and install it from the menu bar panel, keeping your settings and Accessibility access.
+14. **Private by design**: no account and no analytics. The only network request is an optional update check you turn on yourself. See [Privacy](#privacy).
 
 ## Screenshots
 
@@ -61,7 +62,9 @@ Paste this into Terminal:
 curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash
 ```
 
-The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/Lens/releases), puts `Lens.app` in your Applications folder and opens it. Run the same command again to update. Feel free to read the script before you run it; it is short.
+The [install script](scripts/install.sh) downloads the latest release from this repository's [Releases](https://github.com/lecter255/Lens/releases), puts `Lens.app` in your Applications folder and opens it. Feel free to read the script before you run it; it is short.
+
+To update, click **Update** when the menu bar panel says a new version is available (from Lens 0.4 on, if you turned on update checks), use **Check for Updates** in Settings > General, or run the same command again.
 
 If that command fails, for example on a company network, this older form fetches the same script straight from the repository:
 
@@ -165,7 +168,7 @@ New releases are made by running the [Release workflow](.github/workflows/releas
 
 ## Privacy
 
-Lens collects nothing. It has no analytics, no crash reporting, no accounts and no automatic update checks, and the app itself makes no network connections. It reads the position and size of the window you are moving, through the Accessibility API, only when you use a shortcut or the menu bar panel. Your shortcuts and settings are stored only on your Mac, in `~/Library/Application Support/Lens/` and in Lens's preferences.
+Lens collects nothing. It has no analytics, no crash reporting and no accounts. The first time you open the menu bar panel, Lens asks whether it may check for updates when it starts. Only if you say yes (or turn on **Check for updates when Lens starts** in Settings > General, or press **Check for Updates**) does it fetch one small file, `latest.json`, from this repository's GitHub Releases. That request sends nothing about you or your Mac beyond your IP address, which every web request carries. If you click **Update**, Lens downloads the new release from the same place. Otherwise the app makes no network connections. It reads the position and size of the window you are moving, through the Accessibility API, only when you use a shortcut or the menu bar panel. Your shortcuts and settings are stored only on your Mac, in `~/Library/Application Support/Lens/` and in Lens's preferences.
 
 The install script downloads Lens from GitHub, so GitHub sees that request like any download; see [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). More detail is in [PRIVACY.md](PRIVACY.md).
 

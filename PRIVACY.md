@@ -1,6 +1,6 @@
 # Privacy
 
-_Last updated: 29 November 2026_
+_Last updated: 30 November 2026_
 
 Lens is a window manager that runs entirely on your Mac. It does not collect, store or share any
 personal data with anyone, including the people who make it.
@@ -10,7 +10,7 @@ personal data with anyone, including the people who make it.
 1. No analytics, telemetry or usage tracking.
 2. No crash reporting.
 3. No accounts or sign-in.
-4. No automatic update checks. The app itself makes no network connections at all.
+4. No network connections unless you ask for update checks (see below).
 5. No advertising.
 
 ## What Lens accesses on your Mac
@@ -26,9 +26,24 @@ personal data with anyone, including the people who make it.
    `~/Library/Application Support/Lens/`, and your other settings in Lens's preferences. Both stay on your Mac. Delete them to reset Lens.
 4. **Launch at login**, only if you turn it on.
 
+## Update checks
+
+From version 0.4, the first time you open the menu bar panel Lens asks whether it may check for
+updates when it starts. Nothing is sent until you answer yes. You can change your answer at any
+time with **Check for updates when Lens starts** in Settings > General.
+
+1. With checks on, each time Lens starts it fetches one small file, `latest.json`, from
+   `https://github.com/lecter255/Lens/releases/latest/download/latest.json`. **Check for Updates** in
+   Settings fetches the same file once.
+2. The request carries no identifier, no settings and no usage data. Like any web request, it
+   reveals your IP address to GitHub, and it identifies itself only as "Lens".
+3. If a newer version is available and you click **Update**, Lens downloads `Lens.zip` from the same
+   GitHub release, checks its checksum and signature, and replaces itself.
+4. With checks off, Lens makes no network connections at all.
+
 ## Downloads
 
-The install script and the Releases page download Lens from GitHub. GitHub handles those requests
+The install script, the Releases page and the update check download from GitHub. GitHub handles those requests
 under [its own privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 The Lens maintainers don't receive any information about who downloads or uses Lens.
 
