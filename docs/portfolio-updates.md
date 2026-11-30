@@ -15,6 +15,14 @@ Useful stable links:
 
 ---
 
+## 2026-11-30 (night): v0.4.0, update notices and one-click updates
+
+1. **New release: v0.4.0.** https://github.com/lecter255/Lens/releases/tag/v0.4.0
+2. **Lens can tell people about new versions.** The first time the menu bar panel opens, Lens asks whether it may check for updates when it starts. If the answer is yes, it checks once at each launch. When a newer version is out, the panel shows a banner and the menu bar icon gets a dot.
+3. **One-click update.** The banner's Update button downloads the release, verifies its checksum and signing certificate, swaps it in and restarts Lens. Settings and Accessibility access carry over.
+4. **Privacy wording changed.** "Makes no network connections" is no longer quite true. The accurate line is: no analytics or accounts, and the only network request is an optional update check (one small file from GitHub) that the user turns on. If the site repeats the old "no network access" claim, it is out of date.
+5. Install command and links are unchanged. No new screenshots yet.
+
 ## 2026-11-30 (evening): new install command
 
 1. **The install command changed** to `curl -fsSL https://github.com/lecter255/Lens/releases/latest/download/install.sh | bash`. It fetches the installer from the latest release instead of raw.githubusercontent.com, which some company networks (Zscaler) block. If the site shows the old `raw.githubusercontent.com/.../scripts/install.sh` command, it still works on most networks but the new one is preferred. The stable link above is updated.
