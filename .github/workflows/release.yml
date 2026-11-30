@@ -95,6 +95,19 @@ jobs:
           lipo -archs "$app/Contents/MacOS/Lens"
           ditto -c -k --keepParent "$app" Lens.zip
           shasum -a 256 Lens.zip | tee Lens.zip.sha256
+          # What the app's update check reads, from
+          # https://github.com/<repo>/releases/latest/download/latest.json
+          sha="$(shasum -a 256 Lens.zip | cut -d' ' -f1)"
+          cat > latest.json <<JSON
+          {
+            "version": "$VERSION",
+            "url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v$VERSION/Lens.zip",
+            "sha256": "$sha",
+            "notes": "https://github.com/${GITHUB_REPOSITORY}/releases/tag/v$VERSION"
+          }
+          JSON
+          cat latest.json
+          python3 -m json.tool latest.json >/dev/null
 
       - name: Write release notes
         env:
@@ -132,9 +145,9 @@ jobs:
             *) channel="--latest" ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Lens.zip Lens.zip.sha256 scripts/install.sh --clobber
+            gh release upload "$TAG" Lens.zip Lens.zip.sha256 latest.json scripts/install.sh --clobber
           else
-            gh release create "$TAG" Lens.zip Lens.zip.sha256 scripts/install.sh \
+            gh release create "$TAG" Lens.zip Lens.zip.sha256 latest.json scripts/install.sh \
               --target "$GITHUB_SHA" \
               --title "Lens $TAG" \
               --notes-file notes.md \

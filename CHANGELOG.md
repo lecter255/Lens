@@ -4,6 +4,17 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### Updates
+
+- Lens can tell you when a newer version is out. The first time you open the menu bar panel it asks
+  whether it may check for updates when it starts; nothing is sent until you say yes. With checks
+  on, Lens fetches one small `latest.json` file from GitHub Releases at startup.
+- When a newer version is out, the panel shows a banner and the menu bar icon gets a dot. **Update**
+  downloads the release, checks its SHA-256 and that it is signed with the same certificate,
+  replaces Lens and restarts it. Settings and Accessibility access carry over.
+- Settings > General has a **Check for updates when Lens starts** switch and a **Check for Updates**
+  button. The Release workflow attaches `latest.json` to every release.
+
 ### Project
 
 - The Xcode project, scheme, folders and Swift types are all named Lens now: `Lens.xcodeproj`,

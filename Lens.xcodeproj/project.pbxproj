@@ -54,6 +54,7 @@
 		BD098626FC457F1341C0C75A /* LensFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB8085EC312ADB2E8FBE230 /* LensFocus.swift */; };
 		174C92E445F7D202732064C1 /* LensGridOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC890645596005006B8D14D3 /* LensGridOverlay.swift */; };
 		16E37D6DB37BC8D0F86FCCED /* LensWorkspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */; };
+		CB87BC815F22436E7BC791B8 /* LensUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */; };
 		A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F482EC7CA771F07B4889E7B1 /* LensCommands.swift */; };
 		A286B028227B186927866A05 /* LensShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA93C92F5619ECF9D712790 /* LensShortcut.swift */; };
 		C6D2186009460D0A559C4953 /* LensShortcutStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */; };
@@ -72,6 +73,7 @@
 		73471EED0B18324DB9D7425B /* DirectionalFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE704570A1D33175C7342758 /* DirectionalFocus.swift */; };
 		500BDAA3AB08ECF0DCCE08EE /* GridOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4AC6EAD6D867F020FB77A3E /* GridOverlay.swift */; };
 		B97787465B695D4DE9046D86 /* Workspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2480261EBA64E6E75B0274 /* Workspaces.swift */; };
+		EA1E0F79B75BD47C3D228ACC /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C76AB9B39C05EA9367A752 /* AppUpdate.swift */; };
 		48142E452C29FD144DD3CB87 /* PanelKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */; };
 		FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */; };
 		87E3C623E9B8C484601D9C85 /* LensStatusPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C014F5305D87A413587DB98B /* LensStatusPanel.swift */; };
@@ -165,6 +167,7 @@
 		FEB8085EC312ADB2E8FBE230 /* LensFocus.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensFocus.swift; path = Lens/Sources/LensFocus.swift; sourceTree = "<group>"; };
 		FC890645596005006B8D14D3 /* LensGridOverlay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensGridOverlay.swift; path = Lens/Sources/LensGridOverlay.swift; sourceTree = "<group>"; };
 		78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWorkspaces.swift; path = Lens/Sources/LensWorkspaces.swift; sourceTree = "<group>"; };
+		8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensUpdater.swift; path = Lens/Sources/LensUpdater.swift; sourceTree = "<group>"; };
 		F482EC7CA771F07B4889E7B1 /* LensCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensCommands.swift; path = Lens/Sources/LensCommands.swift; sourceTree = "<group>"; };
 		5FA93C92F5619ECF9D712790 /* LensShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensShortcut.swift; path = Lens/Sources/LensShortcut.swift; sourceTree = "<group>"; };
 		ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensShortcutStorage.swift; path = Lens/Sources/LensShortcutStorage.swift; sourceTree = "<group>"; };
@@ -183,6 +186,7 @@
 		BE704570A1D33175C7342758 /* DirectionalFocus.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DirectionalFocus.swift; path = LensCore/Sources/LensCore/DirectionalFocus.swift; sourceTree = "<group>"; };
 		B4AC6EAD6D867F020FB77A3E /* GridOverlay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = GridOverlay.swift; path = LensCore/Sources/LensCore/GridOverlay.swift; sourceTree = "<group>"; };
 		5A2480261EBA64E6E75B0274 /* Workspaces.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Workspaces.swift; path = LensCore/Sources/LensCore/Workspaces.swift; sourceTree = "<group>"; };
+		B3C76AB9B39C05EA9367A752 /* AppUpdate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = AppUpdate.swift; path = LensCore/Sources/LensCore/AppUpdate.swift; sourceTree = "<group>"; };
 		F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PanelKeyboard.swift; path = LensCore/Sources/LensCore/PanelKeyboard.swift; sourceTree = "<group>"; };
 		BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CustomLayouts.swift; path = LensCore/Sources/LensCore/CustomLayouts.swift; sourceTree = "<group>"; };
 		C014F5305D87A413587DB98B /* LensStatusPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensStatusPanel.swift; path = Lens/Sources/LensStatusPanel.swift; sourceTree = "<group>"; };
@@ -331,6 +335,7 @@
 				FEB8085EC312ADB2E8FBE230 /* LensFocus.swift */,
 				FC890645596005006B8D14D3 /* LensGridOverlay.swift */,
 				78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */,
+				8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */,
 				F482EC7CA771F07B4889E7B1 /* LensCommands.swift */,
 				5FA93C92F5619ECF9D712790 /* LensShortcut.swift */,
 				ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */,
@@ -446,6 +451,7 @@
 				BE704570A1D33175C7342758 /* DirectionalFocus.swift */,
 				B4AC6EAD6D867F020FB77A3E /* GridOverlay.swift */,
 				5A2480261EBA64E6E75B0274 /* Workspaces.swift */,
+				B3C76AB9B39C05EA9367A752 /* AppUpdate.swift */,
 				F80E144D0D05B4C8A58A6EE5 /* PanelKeyboard.swift */,
 				BB5C28AC77C79B3B73373EA9 /* CustomLayouts.swift */,
 				9F67CF058B433B70CCEB96D5 /* ShortcutCatalog.swift */,
@@ -598,6 +604,7 @@
 				BD098626FC457F1341C0C75A /* LensFocus.swift in Sources */,
 				174C92E445F7D202732064C1 /* LensGridOverlay.swift in Sources */,
 				16E37D6DB37BC8D0F86FCCED /* LensWorkspaces.swift in Sources */,
+				CB87BC815F22436E7BC791B8 /* LensUpdater.swift in Sources */,
 				A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */,
 				A286B028227B186927866A05 /* LensShortcut.swift in Sources */,
 				C6D2186009460D0A559C4953 /* LensShortcutStorage.swift in Sources */,
@@ -616,6 +623,7 @@
 				73471EED0B18324DB9D7425B /* DirectionalFocus.swift in Sources */,
 				500BDAA3AB08ECF0DCCE08EE /* GridOverlay.swift in Sources */,
 				B97787465B695D4DE9046D86 /* Workspaces.swift in Sources */,
+				EA1E0F79B75BD47C3D228ACC /* AppUpdate.swift in Sources */,
 				48142E452C29FD144DD3CB87 /* PanelKeyboard.swift in Sources */,
 				FCC1FB52CD9D0CAE30418380 /* CustomLayouts.swift in Sources */,
 				87E3C623E9B8C484601D9C85 /* LensStatusPanel.swift in Sources */,

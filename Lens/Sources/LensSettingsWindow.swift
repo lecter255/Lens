@@ -87,6 +87,24 @@ final class SettingsModel: ObservableObject {
   @Published private(set) var workspaces: [Workspace?] = LensWorkspaces.shared.slots
   private var workspacesObserver: NSObjectProtocol?
 
+  @Published private(set) var checksForUpdates = LensUpdater.shared.checksAtStartup
+  @Published private(set) var updateState = LensUpdater.shared.state
+  @Published private(set) var lastUpdateCheck = LensUpdater.shared.lastCheck
+  private var updaterObserver: NSObjectProtocol?
+
+  var checksForUpdatesBinding: Binding<Bool> {
+    Binding(get: { self.checksForUpdates }, set: { enabled in
+      LensUpdater.shared.checksAtStartup = enabled
+    })
+  }
+
+  private func reloadUpdater() {
+    let updater = LensUpdater.shared
+    checksForUpdates = updater.checksAtStartup
+    updateState = updater.state
+    lastUpdateCheck = updater.lastCheck
+  }
+
   func workspaceName(_ slot: Int) -> String {
     LensWorkspaces.shared.name(slot: slot)
   }
@@ -113,6 +131,11 @@ final class SettingsModel: ObservableObject {
       forName: LensWorkspaces.changedNotification, object: nil, queue: .main
     ) { [weak self] _ in
       self?.workspaces = LensWorkspaces.shared.slots
+    }
+    updaterObserver = NotificationCenter.default.addObserver(
+      forName: LensUpdater.changedNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.reloadUpdater()
     }
     keyboardObserver = NotificationCenter.default.addObserver(
       forName: Notification.Name(KeyboardStyle.changedNotificationName), object: nil, queue: .main
@@ -143,6 +166,7 @@ final class SettingsModel: ObservableObject {
     resizeSizes = StoredResizeSizes.current
     gap = LayoutSettings.gap
     customRegions = LayoutSettings.customRegions
+    reloadUpdater()
   }
 
   @Published private(set) var gap = LayoutSettings.gap
@@ -473,6 +497,8 @@ struct GeneralSettings: View {
       SettingsGroup(title: "Startup") {
         Toggle("Launch \(appDisplayName) at login", isOn: model.loginItemBinding)
         Toggle("Show icon in the menu bar", isOn: model.statusItemBinding)
+        Toggle("Check for updates when \(appDisplayName) starts", isOn: model.checksForUpdatesBinding)
+          .help("Fetches one small file from Lens's GitHub releases each time Lens starts. Nothing about you is sent.")
       }
       SettingsGroup(title: "Look") {
         HStack {
@@ -518,16 +544,21 @@ struct GeneralSettings: View {
           .foregroundColor(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
-      SettingsGroup(title: "Shortcuts") {
-        Button("Restore Default Shortcuts…") {
-          model.restoreDefaults()
+      SettingsGroup(title: "Updates and help") {
+        HStack(spacing: 8) {
+          UpdateButton(state: model.updateState)
+          Button("Show Welcome Tour") {
+            NotificationCenter.default.post(
+              name: Notification.Name(LensOnboardingWindowController.showNotificationName), object: nil)
+          }
+          Button("Restore Default Shortcuts…") {
+            model.restoreDefaults()
+          }
         }
-      }
-      SettingsGroup(title: "Help") {
-        Button("Show Welcome Tour") {
-          NotificationCenter.default.post(
-            name: Notification.Name(LensOnboardingWindowController.showNotificationName), object: nil)
-        }
+        Text(updateStatusText)
+          .font(.system(size: 11))
+          .foregroundColor(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
       Spacer()
       Text("\(appDisplayName) is released under the MIT License.")
@@ -536,6 +567,51 @@ struct GeneralSettings: View {
     }
     .padding(28)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+  }
+}
+
+extension GeneralSettings {
+  /// The line under the update button.
+  var updateStatusText: String {
+    let version = LensUtilities.applicationVersion
+    switch model.updateState {
+    case .checking:
+      return "Checking for updates…"
+    case .available(let release):
+      return "\(appDisplayName) \(release.version) is available. You have \(version)."
+    case .updating(let release):
+      return "Updating to \(release.version). \(appDisplayName) will restart by itself."
+    case .failed(let message):
+      return message + " To update by hand, run the install command from the README in Terminal."
+    case .idle:
+      switch model.lastUpdateCheck {
+      case .upToDate: return "You have the latest version, \(version)."
+      case .failed: return "Couldn't reach GitHub to check for updates. You have \(version)."
+      case .never: return "You have \(appDisplayName) \(version)."
+      }
+    }
+  }
+}
+
+/// "Check for Updates", or "Update to 0.4.0" once a newer version has been found.
+struct UpdateButton: View {
+  let state: LensUpdater.State
+
+  var body: some View {
+    switch state {
+    case .available(let release):
+      Button("Update to \(release.version)") {
+        LensUpdater.shared.install(release)
+      }
+    case .checking, .updating:
+      Button("Check for Updates") {}
+        .disabled(true)
+    case .idle, .failed:
+      Button("Check for Updates") {
+        LensUpdater.shared.dismissFailure()
+        LensUpdater.shared.check()
+      }
+    }
   }
 }
 
