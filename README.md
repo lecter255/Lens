@@ -98,6 +98,8 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 | Right half | ⌥⌘→ |
 | Top half | ⌥⌘↑ |
 | Bottom half | ⌥⌘↓ |
+| Center top (top half, centered) | ⌃⌥⌘↑ |
+| Center bottom (bottom half, centered) | ⌃⌥⌘↓ |
 | Upper left quarter | ⌃⌘← |
 | Lower left quarter | ⌃⇧⌘← |
 | Upper right quarter | ⌃⌘→ |
@@ -126,6 +128,8 @@ All shortcuts can be changed or cleared in **Settings > Layouts**.
 ⌘ is Command, ⌥ is Option (Alt), ⌃ is Control and ⇧ is Shift.
 
 **Growing and shrinking.** After a half or a corner shortcut, keep holding its modifier keys. For the left half, → makes the window wider and ← narrower, through ¼, ⅓, ½, ⅔ and ¾ of the screen, stopping at either end. The right half works the other way round, and the top and bottom halves use ↑ and ↓. Corners change their width the same way and keep half the screen's height. Let go of the modifiers to finish; the next press starts again at ½. You can choose which sizes are included in Settings.
+
+**Center top and center bottom** put the window in the top or bottom half of the screen, centered left to right. Keep holding ⌃⌥⌘ and press ← to make it narrower or → to make it wider, through ⅓, ½, ⅔, ¾ and the full width, growing from both sides. Press ↑ or ↓ while still holding to switch between top and bottom at the same width. Once you let go, ⌃⌥⌘← and ⌃⌥⌘→ move windows between displays again. By default they start at the last width you used; Settings > Layouts can make them always start at ⅓, ½ or ⅔.
 
 **Larger and smaller** keep the window touching any screen edges it already touches.
 

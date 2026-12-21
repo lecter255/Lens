@@ -12,7 +12,8 @@ public struct LayoutMatch: Equatable {
 
   /// The layout `window` is in on `screen`, or nil if it isn't in one.
   ///
-  /// Checks Fill Screen, then every half and corner at every resize-session size, then Center.
+  /// Checks Fill Screen, then every half and corner at every resize-session size, then Center Top
+  /// and Center Bottom at every width, then the fixed and custom sizes, then Center.
   /// Apps with a minimum size, or that snap to a character grid, land a few points off, so frames
   /// match within `tolerance` points on every edge.
   ///
@@ -42,6 +43,11 @@ public struct LayoutMatch: Equatable {
         return LayoutMatch(action: action, fraction: fraction)
       }
     }
+    for action in WindowAction.allCases where action.isCenterBand {
+      for fraction in CenterBand.widths where matches(action, fraction) {
+        return LayoutMatch(action: action, fraction: fraction)
+      }
+    }
     for action in WindowAction.allCases where action.fixedRegion != nil || action.customIndex != nil {
       if matches(action, .oneHalf) {
         return LayoutMatch(action: action, fraction: .oneHalf)
@@ -63,8 +69,8 @@ public enum LayoutGrid {
     .smaller, .larger, .previousDisplay, .nextDisplay,
   ]
 
-  /// The row of fixed sizes under the main grid.
-  public static let moreSizes: [WindowAction] = [.leftSixty, .rightForty, .centerSeventy, .readingColumn]
+  /// The rows of more layouts under the main grid: the center bands and the fixed sizes.
+  public static let moreSizes: [WindowAction] = [.centerTop, .centerBottom, .leftSixty, .rightForty, .centerSeventy, .readingColumn]
 }
 
 extension WindowAction {
@@ -77,6 +83,8 @@ extension WindowAction {
     case .rightHalf: return "Right"
     case .topHalf: return "Top"
     case .bottomHalf: return "Bottom"
+    case .centerTop: return "Center top"
+    case .centerBottom: return "Center bottom"
     case .upperLeft: return "Top left"
     case .upperRight: return "Top right"
     case .lowerLeft: return "Bottom left"
@@ -105,6 +113,8 @@ extension WindowAction {
     case .rightHalf: return Rect(x: 0.5, y: 0, width: 0.5, height: 1)
     case .topHalf: return Rect(x: 0, y: 0, width: 1, height: 0.5)
     case .bottomHalf: return Rect(x: 0, y: 0.5, width: 1, height: 0.5)
+    case .centerTop: return Rect(x: 0.25, y: 0, width: 0.5, height: 0.5)
+    case .centerBottom: return Rect(x: 0.25, y: 0.5, width: 0.5, height: 0.5)
     case .upperLeft: return Rect(x: 0, y: 0, width: 0.5, height: 0.5)
     case .upperRight: return Rect(x: 0.5, y: 0, width: 0.5, height: 0.5)
     case .lowerLeft: return Rect(x: 0, y: 0.5, width: 0.5, height: 0.5)

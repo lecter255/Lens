@@ -13,6 +13,7 @@ public enum WindowLayout {
   ///     as `sourceScreen` except for the next and previous display actions.
   ///   - fraction: For halves and corners, the share of the screen the window takes along the
   ///     action's axis (its width for left, right and the corners; its height for top and bottom).
+  ///     For Center Top and Center Bottom, the window's width (see `CenterBand.widths`).
   ///     A plain press is 1/2; `ResizeSession` picks other sizes while the modifiers stay held.
   ///     Ignored by every other action.
   ///   - gap: Points of space between snapped windows and around the screen's edges. Only applies
@@ -81,6 +82,17 @@ public enum WindowLayout {
       return place(fraction) { fraction in
         var rect = screen
         rect.height = fraction.of(screen.height)
+        return rect
+      }
+    case .centerTop, .centerBottom:
+      return place(fraction) { fraction in
+        var rect = screen
+        rect.width = fraction.of(screen.width)
+        rect.x = screen.x + ((screen.width - rect.width) / 2).floored
+        rect.height = (screen.height / 2).floored
+        if action == .centerTop {
+          rect.y = screen.y + screen.height - rect.height
+        }
         return rect
       }
     case .upperLeft:

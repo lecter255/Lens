@@ -48,6 +48,19 @@ final class PanelKeyboardTests: XCTestCase {
 
   func testEveryTileIsUnique() {
     XCTAssertEqual(Set(PanelKeyboard.tiles).count, PanelKeyboard.tiles.count)
-    XCTAssertEqual(PanelKeyboard.tiles.count % PanelKeyboard.columns, 0)
+    XCTAssertEqual(LayoutGrid.tiles.count % PanelKeyboard.columns, 0)
+    XCTAssertTrue(PanelKeyboard.tiles.contains(.centerTop))
+    XCTAssertTrue(PanelKeyboard.tiles.contains(.centerBottom))
+  }
+
+  func testDownFromATileWithNothingBelowStays() {
+    // The last row of more sizes may be short.
+    let tiles = PanelKeyboard.tiles
+    let shortRow = tiles.count % PanelKeyboard.columns
+    guard shortRow != 0 else {
+      return
+    }
+    let above = tiles[tiles.count - shortRow - 1]
+    XCTAssertEqual(PanelKeyboard.move(from: above, .down), above)
   }
 }

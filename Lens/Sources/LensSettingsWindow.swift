@@ -269,6 +269,14 @@ final class SettingsModel: ObservableObject {
     })
   }
 
+  /// The width Center Top and Center Bottom start at.
+  var centerStartWidthBinding: Binding<CenterBandStartWidth> {
+    Binding(get: { StoredCenterBandWidth.startWidth }, set: { choice in
+      StoredCenterBandWidth.startWidth = choice
+      self.objectWillChange.send()
+    })
+  }
+
   func restoreDefaults() {
     dataSource?.settingsRestoreDefaultShortcuts()
     reload()
@@ -456,6 +464,24 @@ struct ShortcutInspector: View {
             .disabled(fraction == .oneHalf)
           }
           Text("Halves and corners start at ½. Keep the keys held and press again to shrink, or press the opposite side to grow. Applies to every half and corner.")
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      if let action = entry.action, action.isCenterBand {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Starting width")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(.secondary)
+          Picker("", selection: model.centerStartWidthBinding) {
+            ForEach(CenterBandStartWidth.allCases, id: \.self) { choice in
+              Text(choice.title).tag(choice)
+            }
+          }
+          .labelsHidden()
+          .frame(width: 200)
+          Text("Keep the keys held and press ← to narrow or → to widen, through ⅓, ½, ⅔, ¾ and full width. Press ↑ or ↓ to switch between top and bottom. Applies to Center Top and Center Bottom.")
             .font(.system(size: 11))
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)

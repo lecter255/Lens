@@ -10,6 +10,9 @@ public enum WindowAction: String, CaseIterable {
   case rightHalf = "LensWindowActionRightHalf"
   case topHalf = "LensWindowActionTopHalf"
   case bottomHalf = "LensWindowActionBottomHalf"
+  // The top or bottom half of the screen, centered left to right, at an adjustable width.
+  case centerTop = "LensWindowActionCenterTop"
+  case centerBottom = "LensWindowActionCenterBottom"
   case upperLeft = "LensWindowActionUpperLeft"
   case upperRight = "LensWindowActionUpperRight"
   case lowerLeft = "LensWindowActionLowerLeft"

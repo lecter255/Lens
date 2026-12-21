@@ -552,7 +552,7 @@ struct StatusPanelView: View {
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.06)))
       }
 
-      if let match = model.match, match.action.resizeMirror != nil {
+      if let match = model.match, !match.action.sessionSizes.isEmpty {
         SizeStrip(match: match, shortcut: model.shortcuts[match.action.rawValue]) { fraction in
           perform(.size(match.action, fraction))
         }
@@ -731,7 +731,7 @@ struct SizeStrip: View {
         }
       }
       HStack(spacing: 6) {
-        ForEach(ResizeSession.sizes, id: \.self) { fraction in
+        ForEach(match.action.sessionSizes, id: \.self) { fraction in
           let isCurrent = fraction == match.fraction
           Button {
             onPick(fraction)
@@ -749,7 +749,10 @@ struct SizeStrip: View {
           .buttonStyle(PlainButtonStyle())
         }
       }
-      Text("Hold the keys and press again to shrink, or the opposite arrow to grow.")
+      Text(
+        match.action.isCenterBand
+          ? "Hold the keys and press ← to narrow or → to widen."
+          : "Hold the keys and press again to shrink, or the opposite arrow to grow.")
         .font(.system(size: 10.5))
         .foregroundColor(.secondary)
         .fixedSize(horizontal: false, vertical: true)

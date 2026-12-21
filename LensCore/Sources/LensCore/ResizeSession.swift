@@ -7,6 +7,11 @@
 /// work the same way on their width, so upper left grows with upper right, and their height stays
 /// at 1/2. Sizes step through 1/4, 1/3, 1/2, 2/3 and 3/4 and stop at either end; people can turn
 /// off any of them except 1/2 (see `ResizeSizePreference`).
+///
+/// Center Top and Center Bottom work on their width instead, around the screen's center: the
+/// previous display shortcut (← by default) narrows, the next display shortcut (→) widens, and
+/// pressing Center Top or Center Bottom switches between them at the same width. Their widths are
+/// `CenterBand.widths`, and the session starts at the width chosen in Settings.
 public struct ResizeSession: Equatable {
   /// Every size a session can step through, smallest first. The default set.
   public static let sizes: [Fraction] = [
@@ -22,10 +27,13 @@ public struct ResizeSession: Equatable {
   public enum Step: Equatable {
     case grow
     case shrink
+    /// Center Top to Center Bottom or back, keeping the width.
+    case switchTo(WindowAction)
   }
 
-  /// The half or corner the session started with. Its anchored edge stays put.
-  public let action: WindowAction
+  /// The half or corner the session started with. Its anchored edge stays put. For Center Top and
+  /// Center Bottom, the one shown now.
+  public private(set) var action: WindowAction
   /// The sizes this session steps through, smallest first. Always includes 1/2.
   public let sizes: [Fraction]
   /// The index in `sizes` of the window's current size.
@@ -34,9 +42,19 @@ public struct ResizeSession: Equatable {
   /// The window's current size.
   public var fraction: Fraction { sizes[sizeIndex] }
 
-  /// Starts a session at 1/2, or returns nil if `action` isn't a half or corner. `sizes` is
-  /// cleaned up with `ResizeSizePreference.normalized`, so it is sorted and contains 1/2.
-  public init?(action: WindowAction, sizes: [Fraction] = ResizeSession.sizes) {
+  /// Starts a session at 1/2, or returns nil if `action` isn't a half, corner or center band.
+  /// `sizes` is cleaned up with `ResizeSizePreference.normalized`, so it is sorted and contains
+  /// 1/2. Center bands ignore `sizes`, step through `CenterBand.widths` and start at
+  /// `centerWidth`.
+  public init?(
+    action: WindowAction, sizes: [Fraction] = ResizeSession.sizes, centerWidth: Fraction = .oneHalf
+  ) {
+    if action.isCenterBand {
+      self.action = action
+      self.sizes = CenterBand.widths
+      self.sizeIndex = CenterBand.widths.firstIndex(of: centerWidth) ?? CenterBand.widths.firstIndex(of: .oneHalf)!
+      return
+    }
     guard action.resizeMirror != nil else {
       return nil
     }
@@ -49,6 +67,14 @@ public struct ResizeSession: Equatable {
   /// What pressing `incoming` does during a session that started with `anchor`, or nil if
   /// `incoming` isn't part of that session (another axis, another row, or not a half or corner).
   public static func step(for incoming: WindowAction, anchor: WindowAction) -> Step? {
+    if anchor.isCenterBand {
+      switch incoming {
+      case .nextDisplay: return .grow
+      case .previousDisplay: return .shrink
+      case .centerTop, .centerBottom: return .switchTo(incoming)
+      default: return nil
+      }
+    }
     if incoming == anchor, anchor.resizeMirror != nil {
       return .shrink
     }
@@ -69,6 +95,8 @@ public struct ResizeSession: Equatable {
       sizeIndex = min(sizeIndex + 1, sizes.count - 1)
     case .shrink:
       sizeIndex = max(sizeIndex - 1, 0)
+    case .switchTo(let other):
+      action = other
     }
     return true
   }
@@ -89,6 +117,8 @@ public struct ResizeSessionTracker: Equatable {
   public private(set) var session: ResizeSession?
   /// The sizes new sessions step through. A running session keeps the sizes it started with.
   public var sizes: [Fraction] = ResizeSession.sizes
+  /// The width Center Top and Center Bottom start at, from `CenterBandStartWidth`.
+  public var centerWidth: Fraction = .oneHalf
   /// The modifiers held when the session started.
   public private(set) var sessionModifiers: UInt64 = 0
 
@@ -104,12 +134,12 @@ public struct ResizeSessionTracker: Equatable {
     session = nil
     // A press with no modifiers held (from the menu, say) can't be followed by a held-key
     // adjustment, so it doesn't start a session.
-    if heldModifiers != 0, let started = ResizeSession(action: action, sizes: sizes) {
+    if heldModifiers != 0, let started = ResizeSession(action: action, sizes: sizes, centerWidth: centerWidth) {
       session = started
       sessionModifiers = heldModifiers
       return Layout(action: action, fraction: started.fraction)
     }
-    return Layout(action: action, fraction: .oneHalf)
+    return Layout(action: action, fraction: action.isCenterBand ? CenterBand.clamped(centerWidth) : .oneHalf)
   }
 
   /// Ends the session if any of its modifiers is no longer held.
@@ -126,6 +156,20 @@ public struct ResizeSessionTracker: Equatable {
 }
 
 extension WindowAction {
+  /// Whether this is Center Top or Center Bottom.
+  public var isCenterBand: Bool {
+    self == .centerTop || self == .centerBottom
+  }
+
+  /// The sizes a session started with this action steps through, with every size turned on.
+  /// Empty for actions that don't take part in resize sessions.
+  public var sessionSizes: [Fraction] {
+    if isCenterBand {
+      return CenterBand.widths
+    }
+    return resizeMirror == nil ? [] : ResizeSession.sizes
+  }
+
   /// The half or corner on the other side of the same axis, whose shortcut grows a session started
   /// with this one. Nil for actions that don't take part in resize sessions.
   public var resizeMirror: WindowAction? {
@@ -172,5 +216,66 @@ extension Fraction {
   /// "1/4" and so on: how a size is written in user defaults.
   public var storedValue: String {
     "\(Int(numerator))/\(Int(denominator))"
+  }
+}
+
+/// Center Top and Center Bottom: the top or bottom half of the screen, centered left to right, at
+/// a width that a held-key session or the panel can change.
+public enum CenterBand {
+  public static let full = Fraction(numerator: 1, denominator: 1)
+
+  /// Every width, narrowest first.
+  public static let widths: [Fraction] = [
+    Fraction(numerator: 1, denominator: 3),
+    .oneHalf,
+    Fraction(numerator: 2, denominator: 3),
+    Fraction(numerator: 3, denominator: 4),
+    full,
+  ]
+
+  /// `width` if it is one of `widths`, otherwise 1/2.
+  public static func clamped(_ width: Fraction) -> Fraction {
+    widths.contains(width) ? width : .oneHalf
+  }
+
+  /// The width stored as `stored` ("2/3" and so on), or nil if it isn't one of `widths`.
+  public static func width(fromStored stored: String?) -> Fraction? {
+    widths.first { $0.storedValue == stored }
+  }
+}
+
+/// The width Center Top and Center Bottom start at, as chosen in Settings.
+public enum CenterBandStartWidth: String, CaseIterable {
+  case oneThird = "1/3"
+  case oneHalf = "1/2"
+  case twoThirds = "2/3"
+  /// Whatever width the window had the last time, starting at 1/2.
+  case lastUsed = "last"
+
+  /// The user defaults key the choice is stored under.
+  public static let defaultsKey = "LensCenterBandStartWidth"
+  /// The user defaults key the last width used is stored under, as "2/3" and so on.
+  public static let lastUsedDefaultsKey = "LensCenterBandLastWidth"
+
+  /// Reads a stored value, falling back to `.lastUsed` for nil or anything unrecognized.
+  public init(storedValue: String?) {
+    self = storedValue.flatMap(CenterBandStartWidth.init(rawValue:)) ?? .lastUsed
+  }
+
+  /// The width to start at, given the stored last width.
+  public func width(lastUsed: String?) -> Fraction {
+    switch self {
+    case .lastUsed: return CenterBand.width(fromStored: lastUsed) ?? .oneHalf
+    default: return CenterBand.width(fromStored: rawValue) ?? .oneHalf
+    }
+  }
+
+  public var title: String {
+    switch self {
+    case .oneThird: return "⅓ of the screen"
+    case .oneHalf: return "½ of the screen"
+    case .twoThirds: return "⅔ of the screen"
+    case .lastUsed: return "Last width used"
+    }
   }
 }

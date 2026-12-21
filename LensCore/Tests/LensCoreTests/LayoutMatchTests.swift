@@ -19,6 +19,22 @@ final class LayoutMatchTests: XCTestCase {
     }
   }
 
+  func testRecognisesCenterTopAndBottomAtEveryWidth() {
+    for action in [WindowAction.centerTop, .centerBottom] {
+      for fraction in CenterBand.widths where fraction != CenterBand.full {
+        let frame = WindowLayout.frame(
+          for: action, window: anyWindow, sourceScreen: screen, destinationScreen: screen, fraction: fraction)
+        XCTAssertEqual(
+          LayoutMatch.match(window: frame, screen: screen),
+          LayoutMatch(action: action, fraction: fraction), "\(action) at \(fraction)")
+      }
+    }
+    // At full width they are the top and bottom halves.
+    let fullTop = WindowLayout.frame(
+      for: .centerTop, window: anyWindow, sourceScreen: screen, destinationScreen: screen, fraction: CenterBand.full)
+    XCTAssertEqual(LayoutMatch.match(window: fullTop, screen: screen)?.action, .topHalf)
+  }
+
   func testRecognisesFillScreenBeforeHalves() {
     XCTAssertEqual(
       LayoutMatch.match(window: screen, screen: screen),
