@@ -15,7 +15,7 @@ final class ShortcutCatalogTests: XCTestCase {
     // The names the app stores shortcuts under (LensDefaultShortcutHelpers.m).
     let stored: Set<String> = [
       "MoveToCenter", "MoveToFullscreen", "MoveToLeftHalf", "MoveToRightHalf", "MoveToTopHalf",
-      "MoveToBottomHalf", "MoveToUpperLeft", "MoveToLowerLeft", "MoveToUpperRight", "MoveToLowerRight",
+      "MoveToBottomHalf", "MoveToCenterTop", "MoveToCenterBottom", "MoveToUpperLeft", "MoveToLowerLeft", "MoveToUpperRight", "MoveToLowerRight",
       "MoveToNextDisplay", "MoveToPreviousDisplay", "MoveToNextThird", "MoveToPreviousThird",
       "MakeLarger", "MakeSmaller", "UndoLastMove", "RedoLastMove",
       "MoveToLeftSixty", "MoveToRightForty", "MoveToCenterSeventy", "MoveToReadingColumn",

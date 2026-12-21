@@ -100,11 +100,108 @@ final class ResizeSessionTests: XCTestCase {
     XCTAssertEqual(tracker.layout(for: .leftHalf, heldModifiers: 0).fraction, .oneHalf)
   }
 
-  func testOnlyHalvesAndCornersStartSessions() {
+  func testOnlyHalvesCornersAndCenterBandsStartSessions() {
     for action in WindowAction.allCases {
-      let expected: Set<WindowAction> = [.leftHalf, .rightHalf, .topHalf, .bottomHalf, .upperLeft, .upperRight, .lowerLeft, .lowerRight]
+      let expected: Set<WindowAction> = [
+        .leftHalf, .rightHalf, .topHalf, .bottomHalf, .upperLeft, .upperRight, .lowerLeft, .lowerRight,
+        .centerTop, .centerBottom,
+      ]
       XCTAssertEqual(ResizeSession(action: action) != nil, expected.contains(action), "\(action)")
     }
+  }
+}
+
+final class CenterBandSessionTests: XCTestCase {
+  let held: UInt64 = (1 << 18) | (1 << 19) | (1 << 20)
+  let screen = Rect(x: 0, y: 4, width: 1440, height: 873)
+
+  func layouts(_ presses: [WindowAction], centerWidth: Fraction = .oneHalf) -> [String] {
+    var tracker = ResizeSessionTracker()
+    tracker.centerWidth = centerWidth
+    return presses.map {
+      let layout = tracker.layout(for: $0, heldModifiers: held)
+      return "\(layout.action == .centerTop ? "top" : layout.action == .centerBottom ? "bottom" : "\(layout.action)") \(layout.fraction)"
+    }
+  }
+
+  func testDisplayShortcutsWidenAndNarrowAroundTheCenter() {
+    XCTAssertEqual(
+      layouts([.centerTop, .nextDisplay, .nextDisplay, .nextDisplay, .nextDisplay, .previousDisplay]),
+      ["top 1/2", "top 2/3", "top 3/4", "top 1/1", "top 1/1", "top 3/4"])
+    XCTAssertEqual(
+      layouts([.centerBottom, .previousDisplay, .previousDisplay]),
+      ["bottom 1/2", "bottom 1/3", "bottom 1/3"])
+  }
+
+  func testUpAndDownSwitchBetweenTopAndBottomAtTheSameWidth() {
+    XCTAssertEqual(
+      layouts([.centerTop, .nextDisplay, .centerBottom, .nextDisplay, .centerTop]),
+      ["top 1/2", "top 2/3", "bottom 2/3", "bottom 3/4", "top 3/4"])
+  }
+
+  func testStartsAtTheChosenWidth() {
+    XCTAssertEqual(
+      layouts([.centerTop, .previousDisplay], centerWidth: Fraction(numerator: 2, denominator: 3)),
+      ["top 2/3", "top 1/2"])
+    XCTAssertEqual(layouts([.centerTop], centerWidth: Fraction(numerator: 1, denominator: 4)), ["top 1/2"])
+  }
+
+  func testAPressWithNoModifiersUsesTheStartingWidth() {
+    var tracker = ResizeSessionTracker()
+    tracker.centerWidth = Fraction(numerator: 1, denominator: 3)
+    XCTAssertEqual(tracker.layout(for: .centerBottom, heldModifiers: 0).fraction, Fraction(numerator: 1, denominator: 3))
+    XCTAssertNil(tracker.session)
+  }
+
+  func testDisplayShortcutsStillMoveDisplaysOutsideACenterBandSession() {
+    var tracker = ResizeSessionTracker()
+    XCTAssertEqual(tracker.layout(for: .leftHalf, heldModifiers: held).action, .leftHalf)
+    XCTAssertEqual(tracker.layout(for: .nextDisplay, heldModifiers: held).action, .nextDisplay)
+    XCTAssertNil(tracker.session)
+    _ = tracker.layout(for: .centerTop, heldModifiers: held)
+    tracker.modifiersChanged(0)
+    XCTAssertEqual(tracker.layout(for: .nextDisplay, heldModifiers: held).action, .nextDisplay)
+  }
+
+  func testHalfShortcutsEndACenterBandSession() {
+    var tracker = ResizeSessionTracker()
+    _ = tracker.layout(for: .centerTop, heldModifiers: held)
+    XCTAssertEqual(tracker.layout(for: .leftHalf, heldModifiers: held).action, .leftHalf)
+    XCTAssertEqual(tracker.session?.action, .leftHalf)
+  }
+
+  func testFramesAreCenteredHalvesOfTheScreen() {
+    func frame(_ action: WindowAction, _ fraction: Fraction) -> Rect {
+      WindowLayout.frame(for: action, window: screen, sourceScreen: screen, destinationScreen: screen, fraction: fraction)
+    }
+    XCTAssertEqual(frame(.centerTop, .oneHalf), Rect(x: 360, y: 4 + 873 - 436, width: 720, height: 436))
+    XCTAssertEqual(frame(.centerBottom, .oneHalf), Rect(x: 360, y: 4, width: 720, height: 436))
+    XCTAssertEqual(frame(.centerTop, Fraction(numerator: 2, denominator: 3)), Rect(x: 240, y: 441, width: 960, height: 436))
+    XCTAssertEqual(frame(.centerBottom, CenterBand.full), Rect(x: 0, y: 4, width: 1440, height: 436))
+  }
+
+  func testFramesKeepTheWindowGap() {
+    let frame = WindowLayout.frame(
+      for: .centerTop, window: screen, sourceScreen: screen, destinationScreen: screen, fraction: .oneHalf, gap: 10)
+    XCTAssertEqual(screen.maxY - frame.maxY, 10)
+    XCTAssertEqual(frame.minX - screen.minX, screen.maxX - frame.maxX, accuracy: 1)
+  }
+}
+
+final class CenterBandStartWidthTests: XCTestCase {
+  func testDefaultsToTheLastWidthUsedStartingAtOneHalf() {
+    XCTAssertEqual(CenterBandStartWidth(storedValue: nil), .lastUsed)
+    XCTAssertEqual(CenterBandStartWidth(storedValue: "bogus"), .lastUsed)
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: nil), .oneHalf)
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "3/4"), Fraction(numerator: 3, denominator: 4))
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/1"), CenterBand.full)
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/4"), .oneHalf)
+  }
+
+  func testFixedChoicesIgnoreTheLastWidth() {
+    XCTAssertEqual(CenterBandStartWidth(storedValue: "2/3").width(lastUsed: "1/3"), Fraction(numerator: 2, denominator: 3))
+    XCTAssertEqual(CenterBandStartWidth.oneThird.width(lastUsed: nil), Fraction(numerator: 1, denominator: 3))
+    XCTAssertEqual(CenterBandStartWidth.oneHalf.width(lastUsed: "3/4"), .oneHalf)
   }
 }
 

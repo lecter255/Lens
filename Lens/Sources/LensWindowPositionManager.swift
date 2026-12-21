@@ -95,8 +95,13 @@ final class LensWindowPositionManager: NSObject {
       failureFeedback()
       return
     }
+    // During a resize session a half or corner press grows or shrinks the session's half instead of
+    // moving the window, so the layout's action can differ from the one pressed. Work it out before
+    // picking screens: a display shortcut that widens Center Top keeps the window on its screen.
+    let layout = layout ?? resizeSessionMonitor.layout(forAction: action)
     let screenDetectionResult = screenDetector.screen(
-      withAction: action, frontmostWindowElement: frontmostWindowElement, screens: screens, mainScreen: mainScreen)
+      withAction: layout.action, frontmostWindowElement: frontmostWindowElement, screens: screens,
+      mainScreen: mainScreen)
     var frameOfDestinationScreen = CGRect.null
     var visibleFrameOfDestinationScreen = CGRect.null
     var visibleFrameOfSourceScreen = CGRect.null
@@ -125,9 +130,6 @@ final class LensWindowPositionManager: NSObject {
     frontmostWindowRect = LensAccessibilityElement.normalizeCoordinates(
       of: frontmostWindowRect, frameOfScreen: frameOfDestinationScreen)
     let previousFrontmostWindowRect = frontmostWindowRect
-    // During a resize session a half or corner press grows or shrinks the session's half instead of
-    // moving the window, so the layout's action can differ from the one pressed.
-    let layout = layout ?? resizeSessionMonitor.layout(forAction: action)
     guard
       let windowPositionCalculationResult = windowPositionCalculator.calculateWindowRect(
         frontmostWindowRect,
@@ -144,6 +146,10 @@ final class LensWindowPositionManager: NSObject {
     if previousFrontmostWindowRect == frontmostWindowRect {
       failureFeedback()
       return
+    }
+    if let centerBand = WindowAction(rawValue: layout.action), centerBand.isCenterBand {
+      StoredCenterBandWidth.recordLastUsed(
+        Fraction(numerator: layout.fractionNumerator, denominator: layout.fractionDenominator))
     }
     if showsSnapHUD {
       // Both rects are in AppKit's bottom-left-origin coordinates here, before the window rect is

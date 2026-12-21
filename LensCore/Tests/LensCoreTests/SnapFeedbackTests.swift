@@ -29,6 +29,25 @@ final class SnapFeedbackTests: XCTestCase {
     XCTAssertEqual(largest.hint, "Again for ⅔")
   }
 
+  func testCenterBandsShowTheirWidthAndArrowHints() {
+    let window = Rect(x: 250, y: 400, width: 500, height: 400)
+    let top = SnapFeedback.make(action: .centerTop, fraction: .oneHalf, sessionActive: true, window: window, screen: screen)
+    XCTAssertEqual(top.title, "Center Top")
+    XCTAssertEqual(top.sizeLabel, "½")
+    XCTAssertEqual(top.steps, ["⅓", "½", "⅔", "¾", "Full"])
+    XCTAssertEqual(top.currentStep, 1)
+    XCTAssertEqual(top.hint, "← for ⅓ · → for ⅔ · ↓ to move down")
+    XCTAssertEqual(top.region, Rect(x: 0.25, y: 0, width: 0.5, height: 0.5))
+    let full = SnapFeedback.make(
+      action: .centerBottom, fraction: CenterBand.full, sessionActive: true,
+      window: Rect(x: 0, y: 0, width: 1000, height: 400), screen: screen)
+    XCTAssertEqual(full.sizeLabel, "Full")
+    XCTAssertEqual(full.hint, "← for ¾ · ↑ to move up")
+    let noSession = SnapFeedback.make(
+      action: .centerBottom, fraction: .oneHalf, sessionActive: false, window: window, screen: screen)
+    XCTAssertNil(noSession.hint)
+  }
+
   func testNoHintWithoutSession() {
     let feedback = SnapFeedback.make(
       action: .upperRight, fraction: .oneHalf, sessionActive: false,

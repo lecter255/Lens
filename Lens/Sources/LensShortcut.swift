@@ -93,6 +93,8 @@ final class LensShortcut: NSObject, NSCoding {
     "MoveToRightHalf": WindowAction.rightHalf.rawValue,
     "MoveToTopHalf": WindowAction.topHalf.rawValue,
     "MoveToBottomHalf": WindowAction.bottomHalf.rawValue,
+    "MoveToCenterTop": WindowAction.centerTop.rawValue,
+    "MoveToCenterBottom": WindowAction.centerBottom.rawValue,
     "MoveToUpperLeft": WindowAction.upperLeft.rawValue,
     "MoveToLowerLeft": WindowAction.lowerLeft.rawValue,
     "MoveToUpperRight": WindowAction.upperRight.rawValue,

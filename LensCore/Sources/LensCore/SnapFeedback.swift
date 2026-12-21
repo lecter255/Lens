@@ -52,6 +52,30 @@ public struct SnapFeedback: Equatable {
     sizes: [Fraction] = ResizeSession.sizes
   ) -> SnapFeedback {
     let region = Self.region(of: window, in: screen)
+    if action.isCenterBand {
+      let widths = CenterBand.widths
+      let index = widths.firstIndex(of: fraction)
+      var hint: String?
+      if sessionActive, let index = index {
+        var parts: [String] = []
+        if index > 0 {
+          parts.append("← for \(widths[index - 1].glyph)")
+        }
+        if index < widths.count - 1 {
+          parts.append("→ for \(widths[index + 1].glyph)")
+        }
+        parts.append(action == .centerTop ? "↓ to move down" : "↑ to move up")
+        hint = parts.joined(separator: " · ")
+      }
+      return SnapFeedback(
+        title: action.title,
+        sizeLabel: fraction.glyph,
+        steps: widths.map(\.glyph),
+        currentStep: index,
+        hint: hint,
+        region: region
+      )
+    }
     guard action.resizeMirror != nil else {
       return SnapFeedback(title: action.title, region: region)
     }
@@ -103,6 +127,8 @@ extension WindowAction {
     case .rightHalf: return "Right Half"
     case .topHalf: return "Top Half"
     case .bottomHalf: return "Bottom Half"
+    case .centerTop: return "Center Top"
+    case .centerBottom: return "Center Bottom"
     case .upperLeft: return "Top Left"
     case .upperRight: return "Top Right"
     case .lowerLeft: return "Bottom Left"
@@ -128,7 +154,7 @@ extension Fraction {
   /// The Unicode vulgar fraction for this fraction, such as "¾", or "3/8" when there is none.
   public var glyph: String {
     let glyphs: [String: String] = [
-      "1/4": "¼", "1/3": "⅓", "1/2": "½", "2/3": "⅔", "3/4": "¾",
+      "1/4": "¼", "1/3": "⅓", "1/1": "Full", "1/2": "½", "2/3": "⅔", "3/4": "¾",
       "1/5": "⅕", "2/5": "⅖", "3/5": "⅗", "4/5": "⅘", "1/6": "⅙", "5/6": "⅚",
       "1/8": "⅛", "3/8": "⅜", "5/8": "⅝", "7/8": "⅞",
     ]

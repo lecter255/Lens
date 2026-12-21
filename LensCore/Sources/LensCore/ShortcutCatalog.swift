@@ -22,6 +22,8 @@ public enum ShortcutCatalog {
       entry("MoveToRightHalf", .rightHalf),
       entry("MoveToTopHalf", .topHalf),
       entry("MoveToBottomHalf", .bottomHalf),
+      entry("MoveToCenterTop", .centerTop),
+      entry("MoveToCenterBottom", .centerBottom),
     ]),
     Section(title: "Corners", entries: [
       entry("MoveToUpperLeft", .upperLeft),

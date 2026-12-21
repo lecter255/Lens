@@ -72,6 +72,7 @@ public final class LensResizeSessionMonitor: NSObject {
       return LensResizeLayout(action: actionName, fraction: .oneHalf)
     }
     tracker.sizes = StoredResizeSizes.current
+    tracker.centerWidth = StoredCenterBandWidth.current
     let layout = tracker.layout(for: action, heldModifiers: heldModifiers())
     updatePolling()
     return LensResizeLayout(action: layout.action.rawValue, fraction: layout.fraction)
@@ -118,5 +119,31 @@ enum StoredResizeSizes {
       UserDefaults.standard.set(
         ResizeSizePreference.storedValue(for: newValue), forKey: ResizeSizePreference.defaultsKey)
     }
+  }
+}
+
+/// The width Center Top and Center Bottom start at, from the settings window's choice and the last
+/// width used, read from user defaults.
+enum StoredCenterBandWidth {
+  static var startWidth: CenterBandStartWidth {
+    get {
+      CenterBandStartWidth(storedValue: UserDefaults.standard.string(forKey: CenterBandStartWidth.defaultsKey))
+    }
+    set {
+      UserDefaults.standard.set(newValue.rawValue, forKey: CenterBandStartWidth.defaultsKey)
+    }
+  }
+
+  /// The width a new Center Top or Center Bottom starts at.
+  static var current: Fraction {
+    startWidth.width(lastUsed: UserDefaults.standard.string(forKey: CenterBandStartWidth.lastUsedDefaultsKey))
+  }
+
+  /// Remembers `width` for "Last width used".
+  static func recordLastUsed(_ width: Fraction) {
+    guard CenterBand.widths.contains(width) else {
+      return
+    }
+    UserDefaults.standard.set(width.storedValue, forKey: CenterBandStartWidth.lastUsedDefaultsKey)
   }
 }
