@@ -15,6 +15,14 @@ Useful stable links:
 
 ---
 
+## 2026-12-21: v0.5.0, Center Top and Center Bottom
+
+1. **New release: v0.5.0.** https://github.com/lecter255/Lens/releases/tag/v0.5.0
+2. **Center Top and Center Bottom.** ⌃⌥⌘↑ and ⌃⌥⌘↓ put the window in the top or bottom half of the screen, centered left to right.
+3. **Adjustable width.** Holding ⌃⌥⌘, ← and → narrow or widen the window through ⅓, ½, ⅔, ¾ and full width, growing from both sides; ↑ and ↓ switch between top and bottom at the same width. Lens remembers the last width, or starts at a fixed ⅓, ½ or ⅔ chosen in Settings.
+4. **Panel and HUD.** The menu bar panel has two new tiles with width chips, and the snap HUD shows the width (for example "Center Top · ⅔").
+5. Links and the published screenshots are unchanged. The panel now has one more short row of tiles, so the screenshots in docs/screenshots/app/ no longer show every tile.
+
 ## 2026-11-30 (late night): v0.4.1, About window trimmed
 
 1. **New release: v0.4.1.** https://github.com/lecter255/Lens/releases/tag/v0.4.1
