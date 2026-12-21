@@ -641,6 +641,8 @@ struct LayoutTile: View {
           .font(.system(size: 10.5, weight: isCurrent ? .semibold : .regular))
           .foregroundColor(isCurrent ? panelAccent : .primary)
           .lineLimit(1)
+          // Longer names such as "Center bottom" shrink a little rather than get cut off.
+          .minimumScaleFactor(0.8)
         ShortcutLabel(shortcut: shortcut, isCurrent: isCurrent)
       }
       .frame(maxWidth: .infinity)
