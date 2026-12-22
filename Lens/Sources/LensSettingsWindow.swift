@@ -77,20 +77,20 @@ final class SettingsModel: ObservableObject {
   @Published private(set) var workspaces: [Workspace?] = LensWorkspaces.shared.slots
   private var workspacesObserver: NSObjectProtocol?
 
-  @Published private(set) var checksForUpdates = LensUpdater.shared.checksAtStartup
+  @Published private(set) var checksForUpdates = LensUpdater.shared.checksAutomatically
   @Published private(set) var updateState = LensUpdater.shared.state
   @Published private(set) var lastUpdateCheck = LensUpdater.shared.lastCheck
   private var updaterObserver: NSObjectProtocol?
 
   var checksForUpdatesBinding: Binding<Bool> {
     Binding(get: { self.checksForUpdates }, set: { enabled in
-      LensUpdater.shared.checksAtStartup = enabled
+      LensUpdater.shared.checksAutomatically = enabled
     })
   }
 
   private func reloadUpdater() {
     let updater = LensUpdater.shared
-    checksForUpdates = updater.checksAtStartup
+    checksForUpdates = updater.checksAutomatically
     updateState = updater.state
     lastUpdateCheck = updater.lastCheck
   }
@@ -471,7 +471,7 @@ struct ShortcutInspector: View {
           }
           .labelsHidden()
           .frame(width: 200)
-          Text("Keep the keys held and press ← to narrow or → to widen, through ⅓, ½, ⅔, ¾ and full width. Press ↑ or ↓ to switch between top and bottom. Applies to Center Top and Center Bottom.")
+          Text("Keep the keys held and press ← to narrow or → to widen, through ¼, ⅓, ½, ⅔, ¾ and full width. Press ↑ or ↓ to switch between top and bottom. Applies to Center Top and Center Bottom.")
             .font(.system(size: 11))
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -513,8 +513,8 @@ struct GeneralSettings: View {
       SettingsGroup(title: "Startup") {
         Toggle("Launch \(appDisplayName) at login", isOn: model.loginItemBinding)
         Toggle("Show icon in the menu bar", isOn: model.statusItemBinding)
-        Toggle("Check for updates when \(appDisplayName) starts", isOn: model.checksForUpdatesBinding)
-          .help("Fetches one small file from Lens's GitHub releases each time Lens starts. Nothing about you is sent.")
+        Toggle("Check for updates automatically", isOn: model.checksForUpdatesBinding)
+          .help("Fetches one small file from Lens's GitHub releases each time Lens starts and each time you open the menu bar panel. Nothing about you is sent.")
       }
       SettingsGroup(title: "Look") {
         HStack {

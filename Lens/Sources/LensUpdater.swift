@@ -5,9 +5,9 @@ import Security
 /// Tells people when a newer Lens is out and installs it in one click.
 ///
 /// Privacy: nothing is fetched until the person has said yes, either to the one-time question in the
-/// menu bar panel or by turning on "Check for updates when Lens starts" in Settings. With it on,
-/// Lens fetches one small file (`latest.json`) from GitHub Releases each time it starts. "Check for
-/// Updates" in Settings fetches it once on request.
+/// menu bar panel or by turning on "Check for updates automatically" in Settings. With it on,
+/// Lens fetches one small file (`latest.json`) from GitHub Releases each time it starts and each time
+/// the panel opens. "Check for Updates" in Settings fetches it once on request.
 ///
 /// Updating downloads Lens.zip from the same release, checks its SHA-256 against `latest.json`,
 /// checks that the new app has the same bundle identifier and satisfies the running app's own
@@ -62,14 +62,14 @@ final class LensUpdater {
 
   /// Whether the person has been asked about update checks yet.
   var hasAnsweredCheckQuestion: Bool {
-    UserDefaults.standard.object(forKey: Self.checkPreferenceKey) != nil
+    defaults.object(forKey: Self.checkPreferenceKey) != nil
   }
 
-  /// Whether Lens checks for updates each time it starts.
-  var checksAtStartup: Bool {
-    get { UserDefaults.standard.bool(forKey: Self.checkPreferenceKey) }
+  /// Whether Lens checks for updates each time it starts and each time the panel opens.
+  var checksAutomatically: Bool {
+    get { defaults.bool(forKey: Self.checkPreferenceKey) }
     set {
-      UserDefaults.standard.set(newValue, forKey: Self.checkPreferenceKey)
+      defaults.set(newValue, forKey: Self.checkPreferenceKey)
       notify()
     }
   }
@@ -86,7 +86,21 @@ final class LensUpdater {
     return nil
   }
 
-  private let session: URLSession = {
+  /// Fetches `latest.json` and calls back on the main queue, with nil when that didn't work.
+  typealias FetchLatestRelease = (@escaping (Release?) -> Void) -> Void
+
+  private let defaults: UserDefaults
+  private let fetchLatestRelease: FetchLatestRelease
+  /// Whether a check started by opening the panel is still running.
+  private var isCheckingInBackground = false
+
+  /// Tests pass their own defaults and fetch; the app uses `shared`.
+  init(defaults: UserDefaults = .standard, fetchLatestRelease: @escaping FetchLatestRelease = LensUpdater.download) {
+    self.defaults = defaults
+    self.fetchLatestRelease = fetchLatestRelease
+  }
+
+  private static let session: URLSession = {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
     configuration.timeoutIntervalForRequest = 20
@@ -99,14 +113,42 @@ final class LensUpdater {
 
   /// Called once at launch. Checks only if the person has turned checks on.
   func checkAtStartupIfAllowed() {
-    if checksAtStartup {
+    if checksAutomatically {
       check()
+    }
+  }
+
+  /// Called each time the panel opens. Checks only if the person has turned checks on, and doesn't
+  /// touch what the panel shows while it runs, so a banner that is already there doesn't flicker. A
+  /// check that fails, say with no network, changes nothing.
+  func checkInBackgroundIfAllowed() {
+    guard checksAutomatically, !isCheckingInBackground, canApplyBackgroundCheck else {
+      return
+    }
+    isCheckingInBackground = true
+    fetchLatestRelease { [weak self] release in
+      guard let self = self else {
+        return
+      }
+      self.isCheckingInBackground = false
+      // The person may have clicked Update, or turned checks off, while this was running.
+      if let release = release, self.checksAutomatically, self.canApplyBackgroundCheck {
+        self.finishCheck(release)
+      }
+    }
+  }
+
+  /// False while another check or an update runs, and while a failure message waits to be read.
+  private var canApplyBackgroundCheck: Bool {
+    switch state {
+    case .idle, .available: return true
+    case .checking, .updating, .failed: return false
     }
   }
 
   /// The answer to the one-time question in the panel.
   func answerCheckQuestion(_ allow: Bool) {
-    checksAtStartup = allow
+    checksAutomatically = allow
     if allow {
       check()
     }
@@ -120,14 +162,21 @@ final class LensUpdater {
     default:
       break
     }
+    state = .checking
+    fetchLatestRelease { [weak self] release in
+      self?.finishCheck(release)
+    }
+  }
+
+  static func download(completion: @escaping (Release?) -> Void) {
     guard let url = URL(string: AppUpdate.latestReleaseInfoURL) else {
+      completion(nil)
       return
     }
-    state = .checking
-    session.dataTask(with: url) { [weak self] data, response, error in
+    session.dataTask(with: url) { data, response, error in
       let release = LensUpdater.decodeRelease(data: data, response: response, error: error)
       DispatchQueue.main.async {
-        self?.finishCheck(release)
+        completion(release)
       }
     }.resume()
   }
@@ -199,7 +248,7 @@ final class LensUpdater {
       return
     }
     state = .updating(release)
-    session.downloadTask(with: url) { [weak self] location, response, error in
+    Self.session.downloadTask(with: url) { [weak self] location, response, error in
       // The downloaded file is deleted when this handler returns, so do the work here, off the
       // main thread, and report back.
       let result: Result<URL, UpdateError>

@@ -34,8 +34,8 @@ final class SnapFeedbackTests: XCTestCase {
     let top = SnapFeedback.make(action: .centerTop, fraction: .oneHalf, sessionActive: true, window: window, screen: screen)
     XCTAssertEqual(top.title, "Center Top")
     XCTAssertEqual(top.sizeLabel, "½")
-    XCTAssertEqual(top.steps, ["⅓", "½", "⅔", "¾", "Full"])
-    XCTAssertEqual(top.currentStep, 1)
+    XCTAssertEqual(top.steps, ["¼", "⅓", "½", "⅔", "¾", "Full"])
+    XCTAssertEqual(top.currentStep, 2)
     XCTAssertEqual(top.hint, "← for ⅓ · → for ⅔ · ↓ to move down")
     XCTAssertEqual(top.region, Rect(x: 0.25, y: 0, width: 0.5, height: 0.5))
     let full = SnapFeedback.make(

@@ -1,6 +1,6 @@
 # Privacy
 
-_Last updated: 30 November 2026_
+_Last updated: 22 December 2026_
 
 Lens is a window manager that runs entirely on your Mac. It does not collect, store or share any
 personal data with anyone, including the people who make it.
@@ -29,10 +29,11 @@ personal data with anyone, including the people who make it.
 ## Update checks
 
 From version 0.4, the first time you open the menu bar panel Lens asks whether it may check for
-updates when it starts. Nothing is sent until you answer yes. You can change your answer at any
-time with **Check for updates when Lens starts** in Settings > General.
+updates automatically. Nothing is sent until you answer yes. You can change your answer at any
+time with **Check for updates automatically** in Settings > General.
 
-1. With checks on, each time Lens starts it fetches one small file, `latest.json`, from
+1. With checks on, each time Lens starts and (from version 0.5.3) each time you open the menu bar
+   panel, it fetches one small file, `latest.json`, from
    `https://github.com/lecter255/Lens/releases/latest/download/latest.json`. **Check for Updates** in
    Settings fetches the same file once.
 2. The request carries no identifier, no settings and no usage data. Like any web request, it

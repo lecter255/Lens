@@ -15,6 +15,13 @@ Useful stable links:
 
 ---
 
+## 2026-12-22 (v0.5.3): update checks when the panel opens, narrower Center Top and Bottom
+
+1. **New release: v0.5.3.** https://github.com/lecter255/Lens/releases/tag/v0.5.3
+2. If update checks are on, Lens now also checks each time the menu bar panel opens, and shows a new version at the top of the panel. The checks are still optional.
+3. Center Top and Center Bottom can now be narrowed to ¼ of the screen. They used to stop at ⅓.
+4. Links and screenshots are unchanged.
+
 ## 2026-12-22 (later): v0.5.2, fixes
 
 1. **New release: v0.5.2.** https://github.com/lecter255/Lens/releases/tag/v0.5.2

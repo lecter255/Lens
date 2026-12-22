@@ -129,8 +129,8 @@ final class CenterBandSessionTests: XCTestCase {
       layouts([.centerTop, .nextDisplay, .nextDisplay, .nextDisplay, .nextDisplay, .previousDisplay]),
       ["top 1/2", "top 2/3", "top 3/4", "top 1/1", "top 1/1", "top 3/4"])
     XCTAssertEqual(
-      layouts([.centerBottom, .previousDisplay, .previousDisplay]),
-      ["bottom 1/2", "bottom 1/3", "bottom 1/3"])
+      layouts([.centerBottom, .previousDisplay, .previousDisplay, .previousDisplay]),
+      ["bottom 1/2", "bottom 1/3", "bottom 1/4", "bottom 1/4"])
   }
 
   func testUpAndDownSwitchBetweenTopAndBottomAtTheSameWidth() {
@@ -143,7 +143,8 @@ final class CenterBandSessionTests: XCTestCase {
     XCTAssertEqual(
       layouts([.centerTop, .previousDisplay], centerWidth: Fraction(numerator: 2, denominator: 3)),
       ["top 2/3", "top 1/2"])
-    XCTAssertEqual(layouts([.centerTop], centerWidth: Fraction(numerator: 1, denominator: 4)), ["top 1/2"])
+    XCTAssertEqual(layouts([.centerTop], centerWidth: Fraction(numerator: 1, denominator: 4)), ["top 1/4"])
+    XCTAssertEqual(layouts([.centerTop], centerWidth: Fraction(numerator: 1, denominator: 5)), ["top 1/2"])
   }
 
   func testAPressWithNoModifiersUsesTheStartingWidth() {
@@ -211,6 +212,7 @@ final class CenterBandSessionTests: XCTestCase {
     XCTAssertEqual(frame(.centerTop, .oneHalf), Rect(x: 360, y: 4 + 873 - 436, width: 720, height: 436))
     XCTAssertEqual(frame(.centerBottom, .oneHalf), Rect(x: 360, y: 4, width: 720, height: 436))
     XCTAssertEqual(frame(.centerTop, Fraction(numerator: 2, denominator: 3)), Rect(x: 240, y: 441, width: 960, height: 436))
+    XCTAssertEqual(frame(.centerTop, Fraction(numerator: 1, denominator: 4)), Rect(x: 540, y: 441, width: 360, height: 436))
     XCTAssertEqual(frame(.centerBottom, CenterBand.full), Rect(x: 0, y: 4, width: 1440, height: 436))
   }
 
@@ -229,7 +231,8 @@ final class CenterBandStartWidthTests: XCTestCase {
     XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: nil), .oneHalf)
     XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "3/4"), Fraction(numerator: 3, denominator: 4))
     XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/1"), CenterBand.full)
-    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/4"), .oneHalf)
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/4"), Fraction(numerator: 1, denominator: 4))
+    XCTAssertEqual(CenterBandStartWidth.lastUsed.width(lastUsed: "1/5"), .oneHalf)
   }
 
   func testFixedChoicesIgnoreTheLastWidth() {
