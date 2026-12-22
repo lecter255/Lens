@@ -30,6 +30,7 @@
 		F374473CC1BE9B1564356568 /* LensBottomHalfWindowCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0E956FB163A09AB84691B7 /* LensBottomHalfWindowCalculationTests.swift */; };
 		2243F3FE31DC1845553B5E32 /* LensShortcutManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC92B28E425DF2D2DC3A2E2 /* LensShortcutManagerTests.swift */; };
 		42F3BACE5CFDA22CDFC4207E /* LensWorkspacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE776B8AA342CC61A42E136A /* LensWorkspacesTests.swift */; };
+		7C1E5A90B3D24F6881A0C35D /* LensUpdaterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D42F7B16E0C4A53B7F81E26 /* LensUpdaterTests.swift */; };
 		7FF3DC702B44AF539EB991DE /* LensResizeSessionMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B5FD333CAF3EDD825DA1D3 /* LensResizeSessionMonitorTests.swift */; };
 		B53F62C36E9A79235AEABBE4 /* LensPreferencesControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2667619FFFEDEF97274EDD6 /* LensPreferencesControllerTests.swift */; };
 		09143730399A8330D9BA357E /* LensMultipleDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288E2E9648D16970BF32CEF7 /* LensMultipleDisplayTests.swift */; };
@@ -133,6 +134,7 @@
 		DE0E956FB163A09AB84691B7 /* LensBottomHalfWindowCalculationTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensBottomHalfWindowCalculationTests.swift; path = Sources/LensBottomHalfWindowCalculationTests.swift; sourceTree = "<group>"; };
 		FBC92B28E425DF2D2DC3A2E2 /* LensShortcutManagerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensShortcutManagerTests.swift; path = Sources/LensShortcutManagerTests.swift; sourceTree = "<group>"; };
 		EE776B8AA342CC61A42E136A /* LensWorkspacesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWorkspacesTests.swift; path = Sources/LensWorkspacesTests.swift; sourceTree = "<group>"; };
+		9D42F7B16E0C4A53B7F81E26 /* LensUpdaterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensUpdaterTests.swift; path = Sources/LensUpdaterTests.swift; sourceTree = "<group>"; };
 		95B5FD333CAF3EDD825DA1D3 /* LensResizeSessionMonitorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensResizeSessionMonitorTests.swift; path = Sources/LensResizeSessionMonitorTests.swift; sourceTree = "<group>"; };
 		E2667619FFFEDEF97274EDD6 /* LensPreferencesControllerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensPreferencesControllerTests.swift; path = Sources/LensPreferencesControllerTests.swift; sourceTree = "<group>"; };
 		288E2E9648D16970BF32CEF7 /* LensMultipleDisplayTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensMultipleDisplayTests.swift; path = Sources/LensMultipleDisplayTests.swift; sourceTree = "<group>"; };
@@ -312,6 +314,7 @@
 				DE0E956FB163A09AB84691B7 /* LensBottomHalfWindowCalculationTests.swift */,
 				FBC92B28E425DF2D2DC3A2E2 /* LensShortcutManagerTests.swift */,
 				EE776B8AA342CC61A42E136A /* LensWorkspacesTests.swift */,
+				9D42F7B16E0C4A53B7F81E26 /* LensUpdaterTests.swift */,
 				95B5FD333CAF3EDD825DA1D3 /* LensResizeSessionMonitorTests.swift */,
 				E2667619FFFEDEF97274EDD6 /* LensPreferencesControllerTests.swift */,
 				288E2E9648D16970BF32CEF7 /* LensMultipleDisplayTests.swift */,
@@ -668,6 +671,7 @@
 				F374473CC1BE9B1564356568 /* LensBottomHalfWindowCalculationTests.swift in Sources */,
 				2243F3FE31DC1845553B5E32 /* LensShortcutManagerTests.swift in Sources */,
 				42F3BACE5CFDA22CDFC4207E /* LensWorkspacesTests.swift in Sources */,
+				7C1E5A90B3D24F6881A0C35D /* LensUpdaterTests.swift in Sources */,
 				7FF3DC702B44AF539EB991DE /* LensResizeSessionMonitorTests.swift in Sources */,
 				B53F62C36E9A79235AEABBE4 /* LensPreferencesControllerTests.swift in Sources */,
 				09143730399A8330D9BA357E /* LensMultipleDisplayTests.swift in Sources */,

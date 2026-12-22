@@ -116,6 +116,8 @@ final class LensStatusPanel: NSObject {
   private func present(_ panel: NSPanel) {
     panel.orderFrontRegardless()
     panel.makeKey()
+    // Only if the person has said yes. A newer version shows up as the banner at the top.
+    LensUpdater.shared.checkInBackgroundIfAllowed()
   }
 
   /// Handles a key press while the panel has the keyboard. Returns false for keys it ignores.
@@ -438,7 +440,7 @@ enum UpdateCommand {
 
 /// The banner at the top of the panel about updates.
 enum UpdateBanner: Equatable {
-  /// The one-time question: may Lens check for updates when it starts?
+  /// The one-time question: may Lens check for updates by itself?
   case ask
   case available(version: String)
   case updating(version: String)
@@ -965,7 +967,7 @@ struct UpdateBannerView: View {
 
   private var title: String {
     switch banner {
-    case .ask: return "Check for updates when \(appDisplayName) starts?"
+    case .ask: return "Check for updates automatically?"
     case .available(let version): return "\(appDisplayName) \(version) is available"
     case .updating(let version): return "Updating to \(appDisplayName) \(version)…"
     case .failed: return "Couldn't update"
@@ -975,7 +977,7 @@ struct UpdateBannerView: View {
   private var detail: String {
     switch banner {
     case .ask:
-      return "\(appDisplayName) would fetch one small file from GitHub. Nothing about you is sent. You can change this in Settings."
+      return "\(appDisplayName) would fetch one small file from GitHub when it starts and when you open this panel. Nothing about you is sent. You can change this in Settings."
     case .available:
       return "You have \(LensUtilities.applicationVersion). Updating takes a few seconds and keeps your settings and Accessibility access."
     case .updating:

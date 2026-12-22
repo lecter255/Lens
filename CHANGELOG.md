@@ -4,6 +4,12 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### Update checks
+
+- With update checks on, Lens also checks each time the menu bar panel opens, not only when it starts,
+  and shows a newer version at the top of the panel. With checks off, it still sends nothing. The
+  switch in Settings > General is now called **Check for updates automatically**.
+
 ### Fixes
 
 - Settings > Layouts shows a shortcut's current keys the first time it opens, instead of "Click to
