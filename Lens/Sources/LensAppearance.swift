@@ -6,9 +6,8 @@ import Foundation
 /// The choice is stored in user defaults under `AppearancePreference.defaultsKey`. Nothing stored
 /// means "Match System", which leaves `NSApp.appearance` nil so AppKit follows the system setting
 /// and switches automatically when it changes.
-@objc(LensAppearance)
 public final class LensAppearance: NSObject {
-  @objc public static let shared = LensAppearance()
+  public static let shared = LensAppearance()
 
   private let userDefaults: UserDefaults
   private var defaultsObserver: NSObjectProtocol?
@@ -26,7 +25,7 @@ public final class LensAppearance: NSObject {
   }
 
   /// Applies the stored preference now and again whenever it changes.
-  @objc public func start() {
+  public func start() {
     apply()
     guard defaultsObserver == nil else {
       return
@@ -64,61 +63,5 @@ public final class LensAppearance: NSObject {
     case .dark:
       NSApp.appearance = NSAppearance(named: .darkAqua)
     }
-  }
-}
-
-/// The status menu's Appearance submenu and "Show Snap HUD" toggle. These live here until the new
-/// settings window replaces the old preferences window.
-@objc(LensDisplaySettingsMenu)
-public final class LensDisplaySettingsMenu: NSObject {
-  private let appearanceItems: [(AppearancePreference, NSMenuItem)]
-  private let snapHUDItem: NSMenuItem
-  private let appearanceItem: NSMenuItem
-
-  @objc public override init() {
-    appearanceItems = AppearancePreference.allCases.map { preference in
-      (preference, NSMenuItem(title: preference.title, action: nil, keyEquivalent: ""))
-    }
-    snapHUDItem = NSMenuItem(title: "Show Snap HUD", action: nil, keyEquivalent: "")
-    appearanceItem = NSMenuItem(title: "Appearance", action: nil, keyEquivalent: "")
-    super.init()
-    let submenu = NSMenu(title: "Appearance")
-    for (index, (_, item)) in appearanceItems.enumerated() {
-      item.target = self
-      item.action = #selector(chooseAppearance(_:))
-      item.tag = index
-      submenu.addItem(item)
-    }
-    appearanceItem.submenu = submenu
-    snapHUDItem.target = self
-    snapHUDItem.action = #selector(toggleSnapHUD(_:))
-    refresh()
-  }
-
-  /// The items to add to the status menu, in order.
-  @objc public var menuItems: [NSMenuItem] {
-    [snapHUDItem, appearanceItem]
-  }
-
-  /// Updates the check marks. Call it before the menu opens.
-  @objc public func refresh() {
-    let current = LensAppearance.shared.preference
-    for (preference, item) in appearanceItems {
-      item.state = preference == current ? .on : .off
-    }
-    snapHUDItem.state = LensSnapHUD.isEnabled ? .on : .off
-  }
-
-  @objc private func chooseAppearance(_ sender: NSMenuItem) {
-    guard appearanceItems.indices.contains(sender.tag) else {
-      return
-    }
-    LensAppearance.shared.preference = appearanceItems[sender.tag].0
-    refresh()
-  }
-
-  @objc private func toggleSnapHUD(_ sender: NSMenuItem) {
-    LensSnapHUD.isEnabled.toggle()
-    refresh()
   }
 }

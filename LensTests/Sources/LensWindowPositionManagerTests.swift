@@ -4,14 +4,11 @@ import XCTest
 @testable import Lens
 
 private final class FakeScreenDetector: LensScreenDetector {
-  var result: LensScreenDetectionResult?
+  var result: Result?
 
-  override func screen(
-    withAction action: String,
-    windowRect: CGRect,
-    screens: [NSScreen],
-    mainScreen: NSScreen?
-  ) -> LensScreenDetectionResult? {
+  override func screens(
+    for action: WindowAction?, windowRect: CGRect, among screens: [NSScreen], mainScreen: NSScreen?
+  ) -> Result? {
     result
   }
 }
@@ -26,13 +23,11 @@ private final class FakeWindowPositionCalculator: LensWindowPositionCalculator {
     _ windowRect: CGRect,
     visibleFrameOfSourceScreen: CGRect,
     visibleFrameOfDestinationScreen: CGRect,
-    action: String,
-    fractionNumerator: Double,
-    fractionDenominator: Double
-  ) -> LensWindowPositionCalculationResult? {
+    action: WindowAction,
+    fraction: Fraction
+  ) -> CGRect {
     calculationCount += 1
-    return LensWindowPositionCalculationResult(
-      action: action, windowRect: returnsInputRect ? windowRect : resultRect)
+    return returnsInputRect ? windowRect : resultRect
   }
 }
 
@@ -72,8 +67,7 @@ private final class RecordingWindowMover: LensWindowMover {
   func moveWindowRect(
     _ windowRect: CGRect,
     visibleFrameOfScreen: CGRect,
-    frontmostWindowElement: LensAccessibilityElement,
-    action: String
+    frontmostWindowElement: LensAccessibilityElement
   ) {
     moveCount += 1
     lastWindowRect = windowRect
@@ -95,7 +89,7 @@ final class LensWindowPositionManagerTests: XCTestCase {
     screen.fakeFrame = NSRect(x: 0, y: 0, width: 1440, height: 900)
     screen.fakeVisibleFrame = NSRect(x: 0, y: 4, width: 1440, height: 873)
     screenDetector = FakeScreenDetector()
-    screenDetector.result = LensScreenDetectionResult(sourceScreen: screen, destinationScreen: screen)
+    screenDetector.result = LensScreenDetector.Result(source: screen, destination: screen)
     windowPositionCalculator = FakeWindowPositionCalculator()
     windowMover = RecordingWindowMover()
     accessibilityElement = FakeAccessibilityElement()
@@ -110,8 +104,8 @@ final class LensWindowPositionManagerTests: XCTestCase {
   }
 
   private func move(_ action: WindowAction) {
-    windowPositionManager.moveFrontmostWindowElement(
-      accessibilityElement, action: action.rawValue, screens: [screen], mainScreen: screen)
+    windowPositionManager.moveWindow(
+      accessibilityElement, action: action, screens: [screen], mainScreen: screen)
   }
 
   func testDoNothingIfTheFrontmostWindowIsASheet() {
@@ -152,8 +146,8 @@ final class LensWindowPositionManagerTests: XCTestCase {
   }
 
   func testDoNothingIfThereIsNoFrontmostWindow() {
-    windowPositionManager.moveFrontmostWindowElement(
-      nil, action: WindowAction.center.rawValue, screens: [screen], mainScreen: screen)
+    windowPositionManager.moveWindow(
+      nil, action: .center, screens: [screen], mainScreen: screen)
 
     XCTAssertEqual(windowPositionCalculator.calculationCount, 0)
     XCTAssertEqual(windowMover.moveCount, 0)

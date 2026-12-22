@@ -2,43 +2,36 @@ import AppKit
 import SwiftUI
 
 /// What the first-run tour needs from the app delegate.
-@objc(LensOnboardingDelegate)
 public protocol LensOnboardingDelegate: AnyObject {
   /// The shortcut's display string, such as "⌥⌘←", or nil if it has none.
-  @objc(onboardingShortcutDisplayStringForShortcutName:)
   func onboardingShortcutDisplayString(forShortcutName shortcutName: String) -> String?
   /// The stored name of the shortcut `event` presses, or nil. Lens's own shortcuts are off
   /// while it is frontmost, so the tour watches for them itself.
-  @objc(onboardingShortcutNameMatchingEvent:)
   func onboardingShortcutName(matching event: NSEvent) -> String?
   /// Performs a shortcut on the frontmost window, which is the tour's own window.
-  @objc(onboardingPerformShortcutNamed:)
   func onboardingPerformShortcut(named shortcutName: String)
-  @objc(onboardingOpenAccessibilitySettings)
   func onboardingOpenAccessibilitySettings()
-  @objc(onboardingShowSettings)
   func onboardingShowSettings()
 }
 
 /// The first-run tour: asks for Accessibility access if needed, then has people try a half, a
 /// corner and Fill Screen on the tour's own window.
-@objc(LensOnboardingWindowController)
 public final class LensOnboardingWindowController: NSObject, NSWindowDelegate {
   /// Set once the tour has been finished or skipped, so it shows only on first launch.
-  @objc public static let completedDefaultsKey = "LensOnboardingCompleted"
+  public static let completedDefaultsKey = "LensOnboardingCompleted"
   /// Posted by the settings window's "Show Welcome Tour" button.
-  @objc public static let showNotificationName = "LensShowOnboardingNotification"
+  public static let showNotificationName = "LensShowOnboardingNotification"
   /// Posted by the app whenever one of its global shortcuts moves a window, with the shortcut's
   /// name under `shortcutNameUserInfoKey`. If the global shortcuts are live while the tour is in
   /// front, they take the key press before the tour sees it, so the tour listens for this too.
-  @objc public static let shortcutPerformedNotificationName = "LensShortcutPerformedNotification"
-  @objc public static let shortcutNameUserInfoKey = "LensShortcutName"
+  public static let shortcutPerformedNotificationName = "LensShortcutPerformedNotification"
+  public static let shortcutNameUserInfoKey = "LensShortcutName"
 
-  @objc public static var isCompleted: Bool {
+  public static var isCompleted: Bool {
     UserDefaults.standard.bool(forKey: completedDefaultsKey)
   }
 
-  @objc public weak var delegate: LensOnboardingDelegate? {
+  public weak var delegate: LensOnboardingDelegate? {
     didSet { model.delegate = delegate }
   }
 
@@ -47,7 +40,7 @@ public final class LensOnboardingWindowController: NSObject, NSWindowDelegate {
   private var keyMonitor: Any?
   private var performedObserver: NSObjectProtocol?
 
-  @objc public func show() {
+  public func show() {
     let window = self.window ?? makeWindow()
     model.start()
     window.center()
@@ -494,7 +487,6 @@ struct AccessibilityIllustration: View {
 
 /// The window that asks for Accessibility access after the first-run tour: a short explanation, the
 /// illustration and the buttons. It closes itself once access is granted.
-@objc(LensAccessibilityDialog)
 public final class LensAccessibilityDialog: NSObject {
   private var window: NSWindow?
   private let permission = LensAccessibilityPermission()
@@ -502,7 +494,7 @@ public final class LensAccessibilityDialog: NSObject {
   /// Opens Privacy & Security › Accessibility in System Settings.
   var openSettings: () -> Void = {}
 
-  @objc public func showIfNeeded() {
+  public func showIfNeeded() {
     if LensAccessibilityPermission.isGranted {
       return
     }

@@ -11,13 +11,12 @@ typealias LensShortcutAction = (LensShortcut) -> Void
 /// Two shortcuts are equal when they use the same keys, whatever their names.
 @objc(LensShortcut)
 final class LensShortcut: NSObject, NSCoding {
-  @objc let shortcutName: String?
+  let shortcutName: String?
   /// The virtual key code, or -1 for a cleared shortcut.
-  @objc let shortcutKeyCode: Int
-  @objc let shortcutModifiers: UInt
-  @objc let shortcutAction: LensShortcutAction?
+  let shortcutKeyCode: Int
+  let shortcutModifiers: UInt
+  let shortcutAction: LensShortcutAction?
 
-  @objc(initWithShortcutName:shortcutKeyCode:shortcutModifiers:shortcutAction:)
   init(shortcutName: String?, shortcutKeyCode: Int, shortcutModifiers: UInt, shortcutAction: LensShortcutAction?) {
     self.shortcutName = shortcutName
     self.shortcutKeyCode = shortcutKeyCode
@@ -26,7 +25,6 @@ final class LensShortcut: NSObject, NSCoding {
     super.init()
   }
 
-  @objc(initWithShortcutName:shortcutKeyCode:shortcutModifiers:)
   convenience init(shortcutName: String?, shortcutKeyCode: Int, shortcutModifiers: UInt) {
     self.init(
       shortcutName: shortcutName, shortcutKeyCode: shortcutKeyCode, shortcutModifiers: shortcutModifiers,
@@ -35,7 +33,6 @@ final class LensShortcut: NSObject, NSCoding {
 
   /// A shortcut from a key binding such as `"alt+cmd+left"`. A nil or unreadable key binding makes
   /// a cleared shortcut.
-  @objc(initWithShortcutName:shortcutKeyBinding:shortcutAction:)
   convenience init(shortcutName: String?, shortcutKeyBinding: String?, shortcutAction: LensShortcutAction?) {
     self.init(
       shortcutName: shortcutName,
@@ -44,7 +41,6 @@ final class LensShortcut: NSObject, NSCoding {
       shortcutAction: shortcutAction)
   }
 
-  @objc(initWithShortcutName:shortcutKeyBinding:)
   convenience init(shortcutName: String?, shortcutKeyBinding: String?) {
     self.init(shortcutName: shortcutName, shortcutKeyBinding: shortcutKeyBinding, shortcutAction: nil)
   }
@@ -64,7 +60,6 @@ final class LensShortcut: NSObject, NSCoding {
   }
 
   /// The same keys with a different action.
-  @objc(copyWithShortcutAction:)
   func copy(shortcutAction: LensShortcutAction?) -> LensShortcut {
     LensShortcut(
       shortcutName: shortcutName, shortcutKeyCode: shortcutKeyCode, shortcutModifiers: shortcutModifiers,
@@ -72,72 +67,26 @@ final class LensShortcut: NSObject, NSCoding {
   }
 
   /// The key binding for storage, such as `"alt+cmd+left"`, or nil for a cleared shortcut.
-  @objc var shortcutKeyBinding: String? {
+  var shortcutKeyBinding: String? {
     LensShortcutKeyBindings.keyBinding(for: self)
   }
 
-  /// The `WindowAction` raw value this shortcut performs.
-  @objc var windowAction: String {
-    guard let shortcutName = shortcutName else {
-      return Self.noWindowAction
-    }
-    return Self.windowActionsByShortcutName[shortcutName] ?? Self.noWindowAction
+  /// What this shortcut does, or nil for a name Lens doesn't know, such as one saved by a newer
+  /// version.
+  var target: ShortcutTarget? {
+    shortcutName.flatMap(ShortcutCatalog.entry(named:))?.target
   }
 
-  static let noWindowAction = "LensWindowActionNone"
-
-  private static let windowActionsByShortcutName: [String: String] = [
-    "MoveToCenter": WindowAction.center.rawValue,
-    "MoveToFullscreen": WindowAction.fullscreen.rawValue,
-    "MoveToLeftHalf": WindowAction.leftHalf.rawValue,
-    "MoveToRightHalf": WindowAction.rightHalf.rawValue,
-    "MoveToTopHalf": WindowAction.topHalf.rawValue,
-    "MoveToBottomHalf": WindowAction.bottomHalf.rawValue,
-    "MoveToCenterTop": WindowAction.centerTop.rawValue,
-    "MoveToCenterBottom": WindowAction.centerBottom.rawValue,
-    "MoveToUpperLeft": WindowAction.upperLeft.rawValue,
-    "MoveToLowerLeft": WindowAction.lowerLeft.rawValue,
-    "MoveToUpperRight": WindowAction.upperRight.rawValue,
-    "MoveToLowerRight": WindowAction.lowerRight.rawValue,
-    "MoveToNextDisplay": WindowAction.nextDisplay.rawValue,
-    "MoveToPreviousDisplay": WindowAction.previousDisplay.rawValue,
-    "MoveToNextThird": WindowAction.nextThird.rawValue,
-    "MoveToPreviousThird": WindowAction.previousThird.rawValue,
-    "MakeLarger": WindowAction.larger.rawValue,
-    "MakeSmaller": WindowAction.smaller.rawValue,
-    "MoveToLeftSixty": WindowAction.leftSixty.rawValue,
-    "MoveToRightForty": WindowAction.rightForty.rawValue,
-    "MoveToCenterSeventy": WindowAction.centerSeventy.rawValue,
-    "MoveToReadingColumn": WindowAction.readingColumn.rawValue,
-    "MoveToCustom1": WindowAction.custom1.rawValue,
-    "MoveToCustom2": WindowAction.custom2.rawValue,
-    "MoveToCustom3": WindowAction.custom3.rawValue,
-    "ShowLayoutPanel": LensCommand.showLayoutPanel.rawValue,
-    "RestoreWorkspace1": LensCommand.restoreWorkspace1.rawValue,
-    "RestoreWorkspace2": LensCommand.restoreWorkspace2.rawValue,
-    "RestoreWorkspace3": LensCommand.restoreWorkspace3.rawValue,
-    "SaveWorkspace1": LensCommand.saveWorkspace1.rawValue,
-    "SaveWorkspace2": LensCommand.saveWorkspace2.rawValue,
-    "SaveWorkspace3": LensCommand.saveWorkspace3.rawValue,
-    "ShowGridOverlay": LensCommand.showGridOverlay.rawValue,
-    "FocusLeft": LensCommand.focusLeft.rawValue,
-    "FocusRight": LensCommand.focusRight.rawValue,
-    "FocusUp": LensCommand.focusUp.rawValue,
-    "FocusDown": LensCommand.focusDown.rawValue,
-    "UndoLastMove": LensWindowPositionManager.undoAction,
-    "RedoLastMove": LensWindowPositionManager.redoAction,
-  ]
-
-  @objc func triggerShortcutAction() {
+  func triggerShortcutAction() {
     shortcutAction?(self)
   }
 
-  @objc func isClearedShortcut() -> Bool {
+  func isClearedShortcut() -> Bool {
     shortcutKeyCode == -1 || (shortcutKeyCode == 0 && shortcutModifiers == 0)
   }
 
   /// The shortcut as menus show it, such as "⌥⌘←".
-  @objc func displayString() -> String {
+  func displayString() -> String {
     LensShortcutTranslations.translate(self)
   }
 
@@ -152,7 +101,6 @@ final class LensShortcut: NSObject, NSCoding {
     shortcutKeyCode.hashValue ^ shortcutModifiers.hashValue
   }
 
-  @objc(isEqualToShortcut:)
   func isEqual(to shortcut: LensShortcut) -> Bool {
     shortcut === self
       || (shortcut.shortcutKeyCode == shortcutKeyCode && shortcut.shortcutModifiers == shortcutModifiers)
@@ -161,13 +109,11 @@ final class LensShortcut: NSObject, NSCoding {
   /// Whether the shortcut's modifiers are exactly `modifiers` (Cocoa or Carbon flags). An exact
   /// match, because it detects clashes with system-wide shortcuts, where ⌘Space and ⌥⌘Space don't
   /// conflict.
-  @objc(containsModifiers:)
   func containsModifiers(_ modifiers: UInt) -> Bool {
     shortcutModifiers == LensShortcutTranslations.convertModifiersToCarbonIfNecessary(modifiers)
   }
 
   /// Whether `modifiers` (Cocoa flags) include at least one of ⌃⌥⇧⌘.
-  @objc(validCocoaModifiers:)
   static func validCocoaModifiers(_ modifiers: UInt) -> Bool {
     !NSEvent.ModifierFlags(rawValue: modifiers).intersection([.option, .command, .control, .shift]).isEmpty
   }
@@ -296,7 +242,6 @@ enum LensShortcutKeyBindings {
 
 /// Turns key codes and modifiers into what menus and the settings window show, and converts
 /// modifiers between Cocoa flags (`NSEvent.ModifierFlags`) and Carbon flags (`cmdKey`, …).
-@objc(LensShortcutTranslations)
 final class LensShortcutTranslations: NSObject {
   private static let modifierPairs: [(cocoa: NSEvent.ModifierFlags, carbon: UInt, glyph: String)] = [
     (.control, UInt(controlKey), "⌃"),
@@ -307,7 +252,6 @@ final class LensShortcutTranslations: NSObject {
 
   /// The key's label: a glyph or name for keys that don't depend on the keyboard layout, otherwise
   /// what the key types on the current layout, uppercased. "?" if it can't be worked out.
-  @objc(translateKeyCode:)
   static func translateKeyCode(_ keyCode: Int) -> String {
     if let translation = layoutIndependentKeyCodeTranslations[keyCode] {
       return translation
@@ -341,7 +285,6 @@ final class LensShortcutTranslations: NSObject {
   }
 
   /// Glyphs for the modifiers (Cocoa or Carbon flags), in the standard order: ⌃⌥⇧⌘.
-  @objc(translateModifiers:)
   static func translateModifiers(_ modifiers: UInt) -> String {
     let cocoaModifiers = NSEvent.ModifierFlags(rawValue: convertModifiersToCocoaIfNecessary(modifiers))
     return modifierPairs.filter { cocoaModifiers.contains($0.cocoa) }.map { $0.glyph }.joined()
@@ -364,7 +307,6 @@ final class LensShortcutTranslations: NSObject {
     LensShortcut.validCocoaModifiers(modifiers) ? convertCocoaModifiersToCarbon(modifiers) : modifiers
   }
 
-  @objc(convertModifiersToCocoaIfNecessary:)
   static func convertModifiersToCocoaIfNecessary(_ modifiers: UInt) -> UInt {
     LensShortcut.validCocoaModifiers(modifiers) ? modifiers : convertCarbonModifiersToCocoa(modifiers)
   }

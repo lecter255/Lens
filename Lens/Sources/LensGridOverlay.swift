@@ -160,8 +160,6 @@ final class GridOverlayModel: ObservableObject {
   @Published var shortcutRows: [(String, [(String, String?)])] = []
 }
 
-private let gridAccent = adaptiveColor(light: 0x148F73, dark: 0x5FD6B6)
-
 struct GridOverlayView: View {
   @ObservedObject var model: GridOverlayModel
 
@@ -180,10 +178,10 @@ struct GridOverlayView: View {
       HStack {
         Text(model.showsShortcuts ? "\(appDisplayName) shortcuts" : "Place \(model.appName)")
           .font(.system(size: 17, weight: .bold))
-        if !model.showsShortcuts, let anchor = model.anchor, let preview = model.preview {
-          Text(label(anchor: anchor, preview: preview))
+        if !model.showsShortcuts, let preview = model.preview {
+          Text(GridOverlay.label(for: preview))
             .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(gridAccent)
+            .foregroundColor(hudAccent)
         }
         Spacer()
         Text(model.showsShortcuts ? "Tab: grid" : "Tab: shortcuts")
@@ -212,12 +210,6 @@ struct GridOverlayView: View {
     .shadow(color: Color.black.opacity(0.3), radius: 30, y: 10)
   }
 
-  private func label(anchor: GridOverlay.Cell, preview: Rect) -> String {
-    let columns = Int((preview.width * Double(GridOverlay.columnCount)).rounded())
-    let rows = Int((preview.height * Double(GridOverlay.rowCount)).rounded())
-    return "\(columns) × \(rows) · \(Int((preview.width * 100).rounded()))% wide · \(Int((preview.height * 100).rounded()))% tall"
-  }
-
   private var grid: some View {
     GeometryReader { geometry in
       let gap: CGFloat = 6
@@ -229,11 +221,11 @@ struct GridOverlayView: View {
             let cell = GridOverlay.Cell(column: column, row: row)
             let isAnchor = model.anchor == cell
             RoundedRectangle(cornerRadius: 8)
-              .fill(isAnchor ? gridAccent.opacity(0.3) : Color.primary.opacity(0.06))
+              .fill(isAnchor ? hudAccent.opacity(0.3) : Color.primary.opacity(0.06))
               .overlay(
                 Text(String(GridOverlay.letter(for: cell)))
                   .font(.system(size: 24, weight: .semibold))
-                  .foregroundColor(isAnchor ? gridAccent : .secondary))
+                  .foregroundColor(isAnchor ? hudAccent : .secondary))
               .frame(width: cellWidth, height: cellHeight)
               .offset(x: CGFloat(column) * (cellWidth + gap), y: CGFloat(row) * (cellHeight + gap))
           }
@@ -246,8 +238,8 @@ struct GridOverlayView: View {
         }
         if let preview = model.preview {
           RoundedRectangle(cornerRadius: 8)
-            .fill(gridAccent.opacity(0.18))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(gridAccent, lineWidth: 2))
+            .fill(hudAccent.opacity(0.18))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(hudAccent, lineWidth: 2))
             .frame(width: geometry.size.width * CGFloat(preview.width), height: geometry.size.height * CGFloat(preview.height))
             .offset(x: geometry.size.width * CGFloat(preview.x), y: geometry.size.height * CGFloat(preview.y))
         }

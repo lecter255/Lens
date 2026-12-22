@@ -2,11 +2,7 @@ import Cocoa
 
 /// Owns the settings window (built in SwiftUI by `LensSettingsWindowController`) and the
 /// shortcut recorders and settings it shows.
-@objc(LensPreferencesController)
 final class LensPreferencesController: NSWindowController {
-  /// The shortcuts that get a recorder, in the order the settings window used to list them.
-  static let recordedShortcutNames = LensShortcutNames.all
-
   private let shortcutManager: LensShortcutManager
   /// By shortcut name.
   let shortcutRecorders: [String: LensShortcutRecorder]
@@ -15,8 +11,8 @@ final class LensPreferencesController: NSWindowController {
   init(shortcutManager: LensShortcutManager) {
     self.shortcutManager = shortcutManager
     var recorders: [String: LensShortcutRecorder] = [:]
-    for shortcutName in Self.recordedShortcutNames {
-      recorders[shortcutName] = LensShortcutRecorder(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+    for entry in ShortcutCatalog.entries {
+      recorders[entry.shortcutName] = LensShortcutRecorder(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
     }
     shortcutRecorders = recorders
     super.init(window: nil)

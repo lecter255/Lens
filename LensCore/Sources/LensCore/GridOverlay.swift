@@ -50,9 +50,13 @@ public enum GridOverlay {
 
   /// "2 × 2 · 50% wide · 67% tall"
   public static func label(from a: Cell, to b: Cell) -> String {
-    let region = Self.region(from: a, to: b)
-    let columns = abs(a.column - b.column) + 1
-    let rows = abs(a.row - b.row) + 1
+    label(for: region(from: a, to: b))
+  }
+
+  /// The same for a region made of whole cells.
+  public static func label(for region: Rect) -> String {
+    let columns = Int((region.width * Double(columnCount)).rounded())
+    let rows = Int((region.height * Double(rowCount)).rounded())
     let wide = Int((region.width * 100).rounded())
     let tall = Int((region.height * 100).rounded())
     return "\(columns) × \(rows) · \(wide)% wide · \(tall)% tall"

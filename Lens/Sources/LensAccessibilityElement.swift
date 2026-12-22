@@ -6,7 +6,6 @@ import ApplicationServices
 /// the primary screen (the one with the menu bar) and y grows downward.
 ///
 /// Not final so the specs can replace it with a fake.
-@objc(LensAccessibilityElement)
 class LensAccessibilityElement: NSObject {
   private let underlyingElement: AXUIElement?
 
@@ -20,7 +19,7 @@ class LensAccessibilityElement: NSObject {
     self.init(underlyingElement: nil)
   }
 
-  @objc static func frontmostApplicationElement() -> LensAccessibilityElement? {
+  static func frontmostApplicationElement() -> LensAccessibilityElement? {
     guard let frontmostApplication = NSWorkspace.shared.frontmostApplication else {
       return nil
     }
@@ -28,7 +27,7 @@ class LensAccessibilityElement: NSObject {
       underlyingElement: AXUIElementCreateApplication(frontmostApplication.processIdentifier))
   }
 
-  @objc static func frontmostWindowElement() -> LensAccessibilityElement? {
+  static func frontmostWindowElement() -> LensAccessibilityElement? {
     guard let frontmostApplicationElement = frontmostApplicationElement() else {
       NSLog("Failed to find the application that currently has focus.")
       return nil
@@ -55,7 +54,7 @@ class LensAccessibilityElement: NSObject {
   }
 
   /// The element's frame, or `CGRect.null` if it can't be read.
-  @objc func rectOfElement() -> CGRect {
+  func rectOfElement() -> CGRect {
     var position = CGPoint.zero
     var size = CGSize.zero
     guard axValue(ofAttribute: kAXPositionAttribute, type: .cgPoint, into: &position),
@@ -68,7 +67,7 @@ class LensAccessibilityElement: NSObject {
 
   /// Sets the element's frame. The size is set before and after the position: some apps clamp a
   /// window's size to the screen it's on, so the second pass applies the size on the new screen.
-  @objc func setRectOfElement(_ rect: CGRect) {
+  func setRectOfElement(_ rect: CGRect) {
     var origin = rect.origin
     var size = rect.size
     guard let positionValue = AXValueCreate(.cgPoint, &origin), let sizeValue = AXValueCreate(.cgSize, &size) else {
@@ -117,11 +116,11 @@ class LensAccessibilityElement: NSObject {
     AXUIElementPerformAction(underlyingElement, kAXRaiseAction as CFString)
   }
 
-  @objc func isSheet() -> Bool {
+  func isSheet() -> Bool {
     stringValue(ofAttribute: kAXRoleAttribute) == kAXSheetRole
   }
 
-  @objc func isSystemDialog() -> Bool {
+  func isSystemDialog() -> Bool {
     stringValue(ofAttribute: kAXSubroleAttribute) == kAXSystemDialogSubrole
   }
 

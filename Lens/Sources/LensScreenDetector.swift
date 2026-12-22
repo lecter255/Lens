@@ -4,31 +4,42 @@ import AppKit
 /// should move to. The selection logic lives in LensCore (`ScreenSelection`), where it is
 /// tested on its own; this class maps `NSScreen` objects to and from the frames it works with.
 ///
-/// Not final so the specs can replace it with a fake.
-@objc(LensScreenDetector)
-class LensScreenDetector: NSObject {
+/// Not final so the tests can replace it with a fake.
+class LensScreenDetector {
+  struct Result {
+    /// The screen the window is on.
+    let source: NSScreen
+    /// The screen it should end up on. The same as `source` except for the display actions.
+    let destination: NSScreen
+  }
+
+  /// The screens for `action`, or for just locating the window when `action` is nil. Nil if there is
+  /// nowhere to go, such as the next display with only one attached.
+  ///
   /// `windowRect` is the window's frame in accessibility coordinates.
-  func screen(
-    withAction action: String,
-    windowRect: CGRect,
-    screens: [NSScreen],
-    mainScreen: NSScreen?
-  ) -> LensScreenDetectionResult? {
+  func screens(
+    for action: WindowAction?, windowRect: CGRect, among screens: [NSScreen], mainScreen: NSScreen?
+  ) -> Result? {
     let screenFrames = screens.map { Rect($0.frame) }
-    let fallbackIndex = mainScreen.flatMap { screens.firstIndex(of: $0) }
     let sourceIndex = ScreenSelection.screenIndex(
       containing: Rect(windowRect),
       screens: screenFrames,
       primaryScreenHeight: Double(LensScreenGeometry.primaryScreenHeight(of: screens)),
-      fallback: fallbackIndex)
-    let sourceScreen = sourceIndex.map { screens[$0] } ?? mainScreen
-    var destinationScreen = sourceScreen
-    let next = action == WindowAction.nextDisplay.rawValue
-    if next || action == WindowAction.previousDisplay.rawValue {
-      destinationScreen = sourceIndex
-        .flatMap { ScreenSelection.adjacentScreenIndex(to: $0, in: screenFrames, direction: next ? .next : .previous) }
-        .map { screens[$0] }
+      fallback: mainScreen.flatMap { screens.firstIndex(of: $0) })
+    guard let source = sourceIndex.map({ screens[$0] }) ?? mainScreen else {
+      return nil
     }
-    return LensScreenDetectionResult(sourceScreen: sourceScreen, destinationScreen: destinationScreen)
+    let direction: ScreenSelection.Direction
+    switch action {
+    case .nextDisplay: direction = .next
+    case .previousDisplay: direction = .previous
+    default: return Result(source: source, destination: source)
+    }
+    guard let index = sourceIndex,
+      let destinationIndex = ScreenSelection.adjacentScreenIndex(to: index, in: screenFrames, direction: direction)
+    else {
+      return nil
+    }
+    return Result(source: source, destination: screens[destinationIndex])
   }
 }

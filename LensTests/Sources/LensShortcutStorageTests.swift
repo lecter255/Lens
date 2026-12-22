@@ -44,10 +44,10 @@ final class LensShortcutStorageTests: XCTestCase {
   func testDefaultShortcutsCoverEveryShortcutName() {
     let shortcuts = LensDefaultShortcuts.shortcuts(action: nil)
 
-    XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, LensShortcutNames.all)
+    XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, ShortcutCatalog.entries.map(\.shortcutName))
     // Only shortcuts without a default key binding start out cleared.
-    for (shortcut, entry) in zip(shortcuts, LensDefaultShortcuts.keyBindings) {
-      XCTAssertEqual(shortcut.isClearedShortcut(), entry.keyBinding == nil, entry.name)
+    for (shortcut, entry) in zip(shortcuts, ShortcutCatalog.entries) {
+      XCTAssertEqual(shortcut.isClearedShortcut(), entry.defaultKeyBinding == nil, entry.shortcutName)
     }
     // No two defaults share keys.
     let bound = shortcuts.filter { !$0.isClearedShortcut() }
@@ -62,13 +62,13 @@ final class LensShortcutStorageTests: XCTestCase {
 
     shortcuts.first?.triggerShortcutAction()
 
-    XCTAssertEqual(triggered, ["MoveToCenter"])
+    XCTAssertEqual(triggered, ["MoveToLeftHalf"])
   }
 
   func testFillingInMissingUsesDefaultsWhenNothingIsStored() {
     let shortcuts = LensDefaultShortcuts.fillingInMissing([], action: nil)
 
-    XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, LensShortcutNames.all)
+    XCTAssertEqual(shortcuts.map { $0.shortcutName ?? "" }, ShortcutCatalog.entries.map(\.shortcutName))
   }
 
   func testFillingInMissingAddsDefaultsForShortcutsNotStored() {
@@ -77,7 +77,7 @@ final class LensShortcutStorageTests: XCTestCase {
     let shortcuts = LensDefaultShortcuts.fillingInMissing(stored, action: nil)
     let nextDisplay = shortcuts.first { $0.shortcutName == "MoveToNextDisplay" }
 
-    XCTAssertEqual(Set(shortcuts.compactMap(\.shortcutName)), Set(LensShortcutNames.all))
+    XCTAssertEqual(Set(shortcuts.compactMap(\.shortcutName)), Set(ShortcutCatalog.entries.map(\.shortcutName)))
     XCTAssertEqual(shortcuts.first?.shortcutKeyBinding, "ctrl+alt+h")
     XCTAssertEqual(nextDisplay?.shortcutKeyBinding, "ctrl+alt+cmd+right")
   }
@@ -179,7 +179,7 @@ final class LensShortcutStorageTests: XCTestCase {
       storage.storeShortcuts(LensDefaultShortcuts.shortcuts(action: nil))
 
       XCTAssertEqual(try String(contentsOf: copyURL, encoding: .utf8), contents)
-      XCTAssertEqual(storage.loadShortcuts(action: nil)?.count, LensShortcutNames.all.count)
+      XCTAssertEqual(storage.loadShortcuts(action: nil)?.count, ShortcutCatalog.entries.count)
     }
   }
 
@@ -201,7 +201,7 @@ final class LensShortcutStorageTests: XCTestCase {
     destination.isMigrationNeeded = true
     let storage = LensMigratingShortcutStorage(shortcutStorage: legacy, migrationDestination: destination)
 
-    XCTAssertEqual(storage.loadShortcuts(action: nil)?.count, LensShortcutNames.all.count)
+    XCTAssertEqual(storage.loadShortcuts(action: nil)?.count, ShortcutCatalog.entries.count)
 
     destination.isMigrationNeeded = false
     XCTAssertNil(storage.loadShortcuts(action: nil))

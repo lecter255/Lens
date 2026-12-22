@@ -13,8 +13,7 @@ final class LensWindowMoverTests: XCTestCase {
       innerWindowMover: LensQuantizedWindowMover(
         innerWindowMover: LensBestEffortWindowMover(primaryScreenHeight: { 900 })))
     mover.moveWindowRect(
-      rect, visibleFrameOfScreen: visibleFrame, frontmostWindowElement: window,
-      action: WindowAction.leftHalf.rawValue)
+      rect, visibleFrameOfScreen: visibleFrame, frontmostWindowElement: window)
   }
 
   func testAnOrdinaryWindowGoesExactlyWhereAsked() {

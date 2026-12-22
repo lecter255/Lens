@@ -37,7 +37,7 @@ final class LensMultipleDisplayTests: XCTestCase {
   }
 
   private func move(_ window: SimulatedWindow, _ action: WindowAction, screens: [NSScreen]) {
-    manager.moveFrontmostWindowElement(window, action: action.rawValue, screens: screens, mainScreen: screens.first)
+    manager.moveWindow(window, action: action, screens: screens, mainScreen: screens.first)
   }
 
   func testNextDisplayCentersTheWindowThereAndThenComesBack() {

@@ -2,11 +2,7 @@ import AppKit
 
 /// Carries out window actions on the frontmost window: works out the screens involved, calculates
 /// the new frame, moves the window and records each move in a per-application undo/redo history.
-@objc(LensWindowPositionManager)
 final class LensWindowPositionManager: NSObject {
-  static let undoAction = "LensWindowActionUndo"
-  static let redoAction = "LensWindowActionRedo"
-
   private var applicationHistories: [String: LensHistory] = [:]
   private let screenDetector: LensScreenDetector
   private let windowPositionCalculator: LensWindowPositionCalculator
@@ -17,18 +13,18 @@ final class LensWindowPositionManager: NSObject {
   private let resizeSessionMonitor = LensResizeSessionMonitor()
 
   /// Called when a resize session ends.
-  @objc var resizeSessionDidEnd: (() -> Void)? {
+  var resizeSessionDidEnd: (() -> Void)? {
     get { resizeSessionMonitor.sessionDidEnd }
     set { resizeSessionMonitor.sessionDidEnd = newValue }
   }
 
-  /// The `WindowAction` raw value of a running Center Top or Center Bottom session, or nil.
-  @objc var activeCenterBandAction: String? {
+  /// The action of a running Center Top or Center Bottom session, or nil.
+  var activeCenterBandAction: WindowAction? {
     resizeSessionMonitor.activeCenterBandAction
   }
 
   /// Shows the snap HUD after each layout. Off by default so tests never put up windows.
-  @objc var showsSnapHUD = false
+  var showsSnapHUD = false
 
   init(
     screenDetector: LensScreenDetector,
@@ -45,7 +41,6 @@ final class LensWindowPositionManager: NSObject {
     super.init()
   }
 
-  @objc(initWithScreenDetector:windowPositionCalculator:sharedWorkspace:)
   convenience init(
     screenDetector: LensScreenDetector,
     windowPositionCalculator: LensWindowPositionCalculator,
@@ -61,139 +56,86 @@ final class LensWindowPositionManager: NSObject {
           innerWindowMover: LensBestEffortWindowMover())))
   }
 
-  /// Performs `action` (a `WindowAction` raw value) on the window, including undo and
-  /// redo. A nil window (no app has focus, or it has no windows) gives failure feedback.
-  @objc(moveFrontmostWindowElement:action:)
-  func moveFrontmostWindowElement(_ frontmostWindowElement: LensAccessibilityElement?, action: String) {
-    moveFrontmostWindowElement(frontmostWindowElement, action: action, keyCode: -1)
-  }
-
-  /// Performs `action` for a shortcut on the key `keyCode` (a virtual key code, or -1 when it
-  /// isn't a key press), so a Center Top or Center Bottom session can follow the arrow keys.
-  @objc(moveFrontmostWindowElement:action:keyCode:)
-  func moveFrontmostWindowElement(
-    _ frontmostWindowElement: LensAccessibilityElement?, action: String, keyCode: Int
+  /// Lays out the window. A nil window (no app has focus, or it has no windows) gives failure
+  /// feedback. `keyCode` is the virtual key code when a key press asked for this, so a held-modifier
+  /// press can grow or shrink the window and a Center Top or Center Bottom session can follow the
+  /// arrow keys.
+  func moveWindow(
+    _ window: LensAccessibilityElement?, action: WindowAction, keyCode: Int? = nil,
+    screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main
   ) {
-    if action == Self.undoAction || action == Self.redoAction {
-      resizeSessionMonitor.endSession()
-    }
-    if action == Self.undoAction {
-      undoLastWindowAction()
-    } else if action == Self.redoAction {
-      redoLastWindowAction()
-    } else {
-      moveFrontmostWindowElement(
-        frontmostWindowElement, action: action, screens: NSScreen.screens, mainScreen: NSScreen.main,
-        keyCode: keyCode)
-    }
-  }
-
-  /// Lays out a half or corner at a given size, outside any resize session (the menu bar panel's
-  /// size chips).
-  @objc(moveFrontmostWindowElement:action:fractionNumerator:fractionDenominator:)
-  func moveFrontmostWindowElement(
-    _ frontmostWindowElement: LensAccessibilityElement?,
-    action: String,
-    fractionNumerator: Double,
-    fractionDenominator: Double
-  ) {
-    resizeSessionMonitor.endSession()
-    let layout = LensResizeLayout(
-      action: action, fractionNumerator: fractionNumerator, fractionDenominator: fractionDenominator)
-    moveFrontmostWindowElement(
-      frontmostWindowElement, action: action, screens: NSScreen.screens, mainScreen: NSScreen.main, layout: layout)
-  }
-
-  /// A nil layout asks the resize session monitor, so a held-modifier press can grow or shrink.
-  func moveFrontmostWindowElement(
-    _ frontmostWindowElement: LensAccessibilityElement?,
-    action: String,
-    screens: [NSScreen],
-    mainScreen: NSScreen?,
-    layout: LensResizeLayout? = nil,
-    keyCode: Int = -1
-  ) {
-    guard let frontmostWindowElement = frontmostWindowElement else {
+    guard let window = window else {
       failureFeedback()
       return
     }
     // During a resize session a half or corner press grows or shrinks the session's half instead of
     // moving the window, so the layout's action can differ from the one pressed. Work it out before
     // picking screens: a display shortcut that widens Center Top keeps the window on its screen.
-    let layout = layout ?? resizeSessionMonitor.layout(forAction: action, keyCode: keyCode)
-    var frontmostWindowRect = frontmostWindowElement.rectOfElement()
-    let screenDetectionResult = screenDetector.screen(
-      withAction: layout.action, windowRect: frontmostWindowRect, screens: screens,
-      mainScreen: mainScreen)
-    var visibleFrameOfDestinationScreen = CGRect.null
-    var visibleFrameOfSourceScreen = CGRect.null
-    if let destinationScreen = screenDetectionResult?.destinationScreen,
-      let sourceScreen = screenDetectionResult?.sourceScreen
-    {
-      visibleFrameOfDestinationScreen = destinationScreen.visibleFrame
-      visibleFrameOfSourceScreen = sourceScreen.visibleFrame
-    }
-    let history = historyForCurrentApplication()
-    let primaryScreenHeight = LensScreenGeometry.primaryScreenHeight(of: screens)
-    if frontmostWindowElement.isSheet()
-      || frontmostWindowElement.isSystemDialog()
-      || frontmostWindowRect.isNull
-      || visibleFrameOfDestinationScreen.isNull
-      || visibleFrameOfSourceScreen.isNull
-    {
+    apply(
+      resizeSessionMonitor.layout(for: action, keyCode: keyCode), to: window, screens: screens, mainScreen: mainScreen)
+  }
+
+  /// Lays out a half, corner or center band at a given size, outside any resize session (the menu bar
+  /// panel's size chips).
+  func moveWindow(
+    _ window: LensAccessibilityElement?, action: WindowAction, fraction: Fraction,
+    screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main
+  ) {
+    resizeSessionMonitor.endSession()
+    guard let window = window else {
       failureFeedback()
       return
     }
-    if let history = history, history.isEmpty {
-      history.add(LensHistoryItem(accessibilityElement: frontmostWindowElement, windowRect: frontmostWindowRect))
-    }
-    frontmostWindowRect = LensScreenGeometry.flipped(
-      frontmostWindowRect, primaryScreenHeight: primaryScreenHeight)
-    let previousFrontmostWindowRect = frontmostWindowRect
-    guard
-      let windowPositionCalculationResult = windowPositionCalculator.calculateWindowRect(
-        frontmostWindowRect,
-        visibleFrameOfSourceScreen: visibleFrameOfSourceScreen,
-        visibleFrameOfDestinationScreen: visibleFrameOfDestinationScreen,
-        action: layout.action,
-        fractionNumerator: layout.fractionNumerator,
-        fractionDenominator: layout.fractionDenominator)
+    apply(
+      ResizeSessionTracker.Layout(action: action, fraction: fraction), to: window, screens: screens,
+      mainScreen: mainScreen)
+  }
+
+  private func apply(
+    _ layout: ResizeSessionTracker.Layout, to window: LensAccessibilityElement, screens: [NSScreen],
+    mainScreen: NSScreen?
+  ) {
+    let oldRect = window.rectOfElement()
+    guard !window.isSheet(), !window.isSystemDialog(), !oldRect.isNull,
+      let screen = screenDetector.screens(
+        for: layout.action, windowRect: oldRect, among: screens, mainScreen: mainScreen)
     else {
       failureFeedback()
       return
     }
-    frontmostWindowRect = windowPositionCalculationResult.windowRect
-    if previousFrontmostWindowRect == frontmostWindowRect {
+    // The calculation and the HUD work in AppKit's bottom-left-origin coordinates; the window and its
+    // history are in accessibility coordinates.
+    let primaryScreenHeight = LensScreenGeometry.primaryScreenHeight(of: screens)
+    let oldFrame = LensScreenGeometry.flipped(oldRect, primaryScreenHeight: primaryScreenHeight)
+    let visibleFrame = screen.destination.visibleFrame
+    let newFrame = windowPositionCalculator.calculateWindowRect(
+      oldFrame,
+      visibleFrameOfSourceScreen: screen.source.visibleFrame,
+      visibleFrameOfDestinationScreen: visibleFrame,
+      action: layout.action,
+      fraction: layout.fraction)
+    if newFrame == oldFrame {
       failureFeedback()
       return
     }
-    if let centerBand = WindowAction(rawValue: layout.action), centerBand.isCenterBand {
-      StoredCenterBandWidth.recordLastUsed(
-        Fraction(numerator: layout.fractionNumerator, denominator: layout.fractionDenominator))
+    if layout.action.isCenterBand {
+      StoredCenterBandWidth.recordLastUsed(layout.fraction)
     }
     if showsSnapHUD {
-      // Both rects are in AppKit's bottom-left-origin coordinates here, before the window rect is
-      // converted back for the accessibility API.
       LensSnapHUD.shared.show(
-        forAction: layout.action,
-        fractionNumerator: layout.fractionNumerator,
-        fractionDenominator: layout.fractionDenominator,
+        for: layout.action,
+        fraction: layout.fraction,
         sessionActive: resizeSessionMonitor.isSessionActive,
-        windowRect: frontmostWindowRect,
-        visibleFrameOfScreen: visibleFrameOfDestinationScreen)
+        windowRect: newFrame,
+        visibleFrameOfScreen: visibleFrame)
     }
-    frontmostWindowRect = LensScreenGeometry.flipped(
-      frontmostWindowRect, primaryScreenHeight: primaryScreenHeight)
-    history?.add(LensHistoryItem(accessibilityElement: frontmostWindowElement, windowRect: frontmostWindowRect))
-    windowMover.moveWindowRect(
-      frontmostWindowRect,
-      visibleFrameOfScreen: visibleFrameOfDestinationScreen,
-      frontmostWindowElement: frontmostWindowElement,
-      action: windowPositionCalculationResult.action)
+    let newRect = LensScreenGeometry.flipped(newFrame, primaryScreenHeight: primaryScreenHeight)
+    recordMove(of: window, from: oldRect, to: newRect)
+    windowMover.moveWindowRect(newRect, visibleFrameOfScreen: visibleFrame, frontmostWindowElement: window)
   }
 
-  /// Records a move made outside the usual actions (the grid overlay) so undo can reverse it.
-  /// Both rects are in accessibility coordinates.
+  /// Records a move so undo can reverse it. The grid overlay, which moves windows itself, calls this
+  /// too. Both rects are in accessibility coordinates.
   func recordMove(of element: LensAccessibilityElement, from oldRect: CGRect, to newRect: CGRect) {
     guard let history = historyForCurrentApplication(), !oldRect.isNull else {
       return
@@ -205,15 +147,11 @@ final class LensWindowPositionManager: NSObject {
   }
 
   func undoLastWindowAction(screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main) {
-    moveWithHistoryItem(
-      historyForCurrentApplication()?.previousHistoryItem(),
-      action: Self.undoAction, screens: screens, mainScreen: mainScreen)
+    move(to: historyForCurrentApplication()?.previousHistoryItem(), screens: screens, mainScreen: mainScreen)
   }
 
   func redoLastWindowAction(screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main) {
-    moveWithHistoryItem(
-      historyForCurrentApplication()?.nextHistoryItem(),
-      action: Self.redoAction, screens: screens, mainScreen: mainScreen)
+    move(to: historyForCurrentApplication()?.nextHistoryItem(), screens: screens, mainScreen: mainScreen)
   }
 
   private func historyForCurrentApplication() -> LensHistory? {
@@ -228,29 +166,22 @@ final class LensWindowPositionManager: NSObject {
     return history
   }
 
-  private func moveWithHistoryItem(
-    _ historyItem: LensHistoryItem?, action: String, screens: [NSScreen], mainScreen: NSScreen?
-  ) {
-    // A window that has closed since the move can't be read any more; don't try to move it.
+  private func move(to historyItem: LensHistoryItem?, screens: [NSScreen], mainScreen: NSScreen?) {
+    resizeSessionMonitor.endSession()
+    // A window that has closed since the move can't be read any more; don't try to move it. Use the
+    // screen the window is going back to, not the one it is on now: undoing a move to another display
+    // has to end up on the first display.
     guard let historyItem = historyItem, !historyItem.windowRect.isNull,
-      !historyItem.accessibilityElement.rectOfElement().isNull
+      !historyItem.accessibilityElement.rectOfElement().isNull,
+      let screen = screenDetector.screens(
+        for: nil, windowRect: historyItem.windowRect, among: screens, mainScreen: mainScreen)
     else {
-      failureFeedback()
-      return
-    }
-    // The screen the window is going back to, not the one it is on now: undoing a move to another
-    // display has to end up on the first display.
-    let screenDetectionResult = screenDetector.screen(
-      withAction: action, windowRect: historyItem.windowRect, screens: screens,
-      mainScreen: mainScreen)
-    guard let visibleFrameOfScreen = screenDetectionResult?.destinationScreen?.visibleFrame else {
       failureFeedback()
       return
     }
     windowMover.moveWindowRect(
       historyItem.windowRect,
-      visibleFrameOfScreen: visibleFrameOfScreen,
-      frontmostWindowElement: historyItem.accessibilityElement,
-      action: action)
+      visibleFrameOfScreen: screen.destination.visibleFrame,
+      frontmostWindowElement: historyItem.accessibilityElement)
   }
 }

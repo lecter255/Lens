@@ -7,18 +7,16 @@ import Foundation
 /// macOS doesn't post a notification when the user grants access in System Settings, so this
 /// checks periodically while waiting. Once access is granted, the window actions work right away,
 /// with no relaunch needed.
-@objc(LensAccessibilityPermission)
 public final class LensAccessibilityPermission: NSObject {
   private var timer: Timer?
 
   /// Whether Lens currently has Accessibility access.
-  @objc public static var isGranted: Bool {
+  public static var isGranted: Bool {
     AXIsProcessTrusted()
   }
 
   /// Calls `completion` on the main thread once access is granted, checking every `interval`
   /// seconds. Calls it immediately if access is already granted. Replaces any earlier wait.
-  @objc(waitUntilGrantedCheckingEvery:completion:)
   public func waitUntilGranted(checkingEvery interval: TimeInterval, completion: @escaping () -> Void) {
     stopWaiting()
     if Self.isGranted {
@@ -38,7 +36,7 @@ public final class LensAccessibilityPermission: NSObject {
   }
 
   /// Stops a wait started with `waitUntilGranted(checkingEvery:completion:)`, if any.
-  @objc public func stopWaiting() {
+  public func stopWaiting() {
     timer?.invalidate()
     timer = nil
   }
