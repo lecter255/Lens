@@ -3,43 +3,6 @@ import XCTest
 
 @testable import Lens
 
-private final class FakeHotKeyRegistrar: LensHotKeyRegistrar {
-  var hotKeyPressed: ((UInt32) -> Void)?
-  var registered: [UInt32: (keyCode: Int, modifiers: UInt)] = [:]
-  var refusedKeyCodes: Set<Int> = []
-
-  func registerHotKey(keyCode: Int, modifiers: UInt, id: UInt32) -> Bool {
-    guard !refusedKeyCodes.contains(keyCode) else {
-      return false
-    }
-    registered[id] = (keyCode, modifiers)
-    return true
-  }
-
-  func unregisterHotKey(id: UInt32) -> Bool {
-    registered[id] = nil
-    return true
-  }
-
-  func press(keyCode: Int) {
-    for (id, hotKey) in registered where hotKey.keyCode == keyCode {
-      hotKeyPressed?(id)
-    }
-  }
-}
-
-private final class RecordingStorage: NSObject, LensShortcutStorage {
-  var stored: [LensShortcut] = []
-
-  func loadShortcuts(action: LensShortcutAction?) -> [LensShortcut]? {
-    stored
-  }
-
-  func storeShortcuts(_ shortcuts: [LensShortcut]) {
-    stored = shortcuts
-  }
-}
-
 final class LensShortcutManagerTests: XCTestCase {
   private var registrar: FakeHotKeyRegistrar!
   private var storage: RecordingStorage!
@@ -127,6 +90,35 @@ final class LensShortcutManagerTests: XCTestCase {
     XCTAssertEqual(registrar.registered.count, 1)
     XCTAssertEqual(triggered, ["MoveToLeftHalf"])
     XCTAssertEqual(storage.stored.first?.shortcutKeyBinding, "ctrl+alt+h")
+  }
+
+  func testShortcutsCanTradeKeys() {
+    manager.manageShortcuts([shortcut("MoveToLeftHalf", "alt+cmd+left"), shortcut("MoveToRightHalf", "alt+cmd+right")])
+
+    manager.updateShortcuts([
+      shortcut("MoveToLeftHalf", "alt+cmd+right", withAction: false),
+      shortcut("MoveToRightHalf", "alt+cmd+left", withAction: false),
+    ])
+    registrar.press(keyCode: kVK_RightArrow)
+
+    XCTAssertEqual(registrar.registered.count, 2)
+    XCTAssertEqual(triggered, ["MoveToLeftHalf"])
+  }
+
+  func testEveryChangeIsAnnouncedOnceAndStoredOnce() {
+    var announcements = 0
+    let observer = NotificationCenter.default.addObserver(
+      forName: LensShortcutManager.shortcutsChangedNotification, object: manager, queue: nil
+    ) { _ in announcements += 1 }
+    defer { NotificationCenter.default.removeObserver(observer) }
+
+    manager.manageShortcuts(LensDefaultShortcuts.shortcuts(action: nil))
+    XCTAssertEqual(announcements, 1)
+    manager.updateShortcuts(LensDefaultShortcuts.shortcuts(action: nil))
+    XCTAssertEqual(announcements, 2)
+    manager.clearShortcut(shortcut("MoveToLeftHalf", nil))
+    XCTAssertEqual(announcements, 3)
+    XCTAssertEqual(storage.storeCount, 3)
   }
 
   func testUpdatingAnUnknownShortcutDoesNothing() {

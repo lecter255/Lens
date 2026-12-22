@@ -108,17 +108,6 @@ class LensAccessibilityElement: NSObject {
     return AXUIElementCreateApplication(pid)
   }
 
-  /// Flips `rect` between AppKit's bottom-left-origin coordinates and accessibility's top-left-origin
-  /// coordinates. The conversion is its own inverse.
-  @objc(normalizeCoordinatesOfRect:frameOfScreen:)
-  static func normalizeCoordinates(of rect: CGRect, frameOfScreen: CGRect) -> CGRect {
-    let frameOfScreenWithMenuBar = NSScreen.screens.first?.frame ?? .zero
-    var rect = rect
-    rect.origin.y =
-      frameOfScreen.size.height - rect.maxY + (frameOfScreenWithMenuBar.size.height - frameOfScreen.size.height)
-    return rect
-  }
-
   /// Brings the window to the front of its app and makes it the app's main window.
   func raise() {
     guard let underlyingElement = underlyingElement else {

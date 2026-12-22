@@ -5,8 +5,6 @@ import Cocoa
 /// they shouldn't fire.
 @objc(LensAppDelegate)
 final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  static let shortcutChangedNotification = Notification.Name("LensShortcutChangedNotification")
-
   @IBOutlet var statusItemMenu: NSMenu!
   @IBOutlet var moveToCenterShortcutMenuItem: NSMenuItem!
   @IBOutlet var moveToFullscreenShortcutMenuItem: NSMenuItem!
@@ -56,16 +54,12 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // A hung app would otherwise block Lens's main thread for the Accessibility API's default of about
     // six seconds on every call. Setting it on the system-wide element applies it to every element.
     AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
-    LensActionRouter.handler = { [weak self] action in
-      self?.moveFrontmostWindow(action: action)
-    }
     let notificationCenter = NotificationCenter.default
     let workspaceNotificationCenter = NSWorkspace.shared.notificationCenter
     let observers: [(Selector, Notification.Name)] = [
       (#selector(enableStatusItem), Notification.Name("LensStatusItemEnabledNotification")),
       (#selector(disableStatusItem), Notification.Name("LensStatusItemDisabledNotification")),
-      (#selector(updateShortcutMenuItems), Self.shortcutChangedNotification),
-      (#selector(updateShortcutMenuItems), LensPreferencesController.restoreDefaultShortcutsNotification),
+      (#selector(updateShortcutMenuItems), LensShortcutManager.shortcutsChangedNotification),
       (#selector(menuDidSendAction(_:)), NSMenu.didSendActionNotification),
       (#selector(inputSourceSelectionDidChange), NSTextInputContext.keyboardSelectionDidChangeNotification),
     ]
@@ -118,8 +112,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       sharedWorkspace: .shared)
     windowPositionManager.showsSnapHUD = true
     addDisplaySettingsMenuItems()
-    preferencesController = LensPreferencesController(
-      shortcutManager: shortcutManager, windowPositionManager: windowPositionManager, shortcutStorage: shortcutStorage)
+    preferencesController = LensPreferencesController(shortcutManager: shortcutManager)
     manageShortcuts()
     disableShortcutsIfFrontmostApplicationIsBlacklisted()
     if userDefaults.bool(forKey: "StatusItemEnabled") {
@@ -463,7 +456,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       return
     }
     shortcutManager.registerShortcuts()
-    NotificationCenter.default.post(name: Self.shortcutChangedNotification, object: self)
   }
 
   private func disableShortcutsIfFrontmostApplicationIsBlacklisted() {

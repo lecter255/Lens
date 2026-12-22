@@ -108,6 +108,10 @@ final class LensCarbonHotKeyRegistrar: LensHotKeyRegistrar {
 /// changes are recorded and registered once they're enabled again.
 @objc(LensShortcutManager)
 final class LensShortcutManager: NSObject {
+  /// Posted after any shortcut is added, changed, cleared or registered again, with the manager as
+  /// its object. Everything that shows shortcuts listens for this one notification.
+  static let shortcutsChangedNotification = Notification.Name("LensShortcutsChangedNotification")
+
   private struct Registration {
     var id: UInt32
     var shortcut: LensShortcut
@@ -159,31 +163,40 @@ final class LensShortcutManager: NSObject {
       registrations[shortcutName] = areShortcutsEnabled ? register(registration) : registration
       shortcutNames.append(shortcutName)
     }
-    storeShortcuts()
+    shortcutsDidChange()
   }
 
   /// Replaces the keys of the managed shortcut with the same name. A shortcut without an action
   /// keeps the existing one's.
-  @objc(updateShortcut:)
   func updateShortcut(_ shortcut: LensShortcut) {
-    guard let shortcutName = shortcut.shortcutName, var registration = registrations[shortcutName] else {
-      NSLog("Unable to update shortcut %@ as it does not exist.", shortcut.shortcutName ?? "")
+    updateShortcuts([shortcut])
+  }
+
+  /// Updates several shortcuts at once. Every old hot key is given back before the new ones are
+  /// registered, so shortcuts can trade keys with each other.
+  func updateShortcuts(_ shortcuts: [LensShortcut]) {
+    var updatedNames: [String] = []
+    for shortcut in shortcuts {
+      guard let shortcutName = shortcut.shortcutName, var registration = registrations[shortcutName] else {
+        NSLog("Unable to update shortcut %@ as it does not exist.", shortcut.shortcutName ?? "")
+        continue
+      }
+      guard unregister(&registration) else {
+        NSLog("Unable to unregister the hot key for shortcut %@", shortcutName)
+        continue
+      }
+      registration.shortcut = shortcut.copy(
+        shortcutAction: shortcut.shortcutAction ?? registration.shortcut.shortcutAction)
+      registrations[shortcutName] = registration
+      updatedNames.append(shortcutName)
+    }
+    guard !updatedNames.isEmpty else {
       return
     }
     if areShortcutsEnabled {
-      guard unregister(&registration) else {
-        NSLog("Unable to unregister the hot key for shortcut %@", shortcutName)
-        return
-      }
+      updatedNames.forEach(registerShortcut(named:))
     }
-    registration.shortcut = shortcut.copy(shortcutAction: shortcut.shortcutAction ?? registration.shortcut.shortcutAction)
-    registrations[shortcutName] = areShortcutsEnabled ? register(registration) : registration
-    storeShortcuts()
-  }
-
-  @objc(updateShortcuts:)
-  func updateShortcuts(_ shortcuts: [LensShortcut]) {
-    shortcuts.forEach(updateShortcut)
+    shortcutsDidChange()
   }
 
   /// Removes the keys from the managed shortcut with the same name, keeping its action.
@@ -201,7 +214,7 @@ final class LensShortcutManager: NSObject {
     }
     registration.shortcut = Self.clearedCopy(of: registration.shortcut)
     registrations[shortcutName] = registration
-    storeShortcuts()
+    shortcutsDidChange()
   }
 
   @objc func shortcuts() -> [LensShortcut] {
@@ -227,12 +240,10 @@ final class LensShortcutManager: NSObject {
     guard !areShortcutsEnabled else {
       return
     }
-    for shortcutName in shortcutNames {
-      if let registration = registrations[shortcutName] {
-        registrations[shortcutName] = register(registration)
-      }
-    }
+    shortcutNames.forEach(registerShortcut(named:))
     areShortcutsEnabled = true
+    // Registering clears any shortcut the system refuses, so whoever shows them needs to know.
+    NotificationCenter.default.post(name: Self.shortcutsChangedNotification, object: self)
   }
 
   @objc func unregisterShortcuts() {
@@ -279,8 +290,15 @@ final class LensShortcutManager: NSObject {
     sessionKeyCodes = [:]
   }
 
-  private func storeShortcuts() {
+  private func shortcutsDidChange() {
     shortcutStorage.storeShortcuts(shortcuts())
+    NotificationCenter.default.post(name: Self.shortcutsChangedNotification, object: self)
+  }
+
+  private func registerShortcut(named shortcutName: String) {
+    if let registration = registrations[shortcutName] {
+      registrations[shortcutName] = register(registration)
+    }
   }
 
   /// Registers the hot key. If the system refuses it, the shortcut is cleared so the settings window

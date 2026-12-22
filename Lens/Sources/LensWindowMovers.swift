@@ -4,12 +4,14 @@ import Foundation
 /// Moves a window to a frame. Movers wrap each other: each does its part and then hands the move
 /// to its inner mover. The app uses Standard → Quantized → BestEffort.
 ///
-/// `windowRect` is in accessibility (top-left origin) coordinates. `frameOfScreen` is
-/// `CGRect.null` when replaying undo/redo history.
+/// `windowRect` is in accessibility (top-left origin) coordinates, `visibleFrameOfScreen` in AppKit's.
+///
+/// An app that is busy may not answer when asked for its window's frame, which then reads as
+/// `CGRect.null`. The movers that correct a window's frame leave it alone then: they can't tell where
+/// it is, and correcting from a null frame would throw it off the screen.
 protocol LensWindowMover: AnyObject {
   func moveWindowRect(
     _ windowRect: CGRect,
-    frameOfScreen: CGRect,
     visibleFrameOfScreen: CGRect,
     frontmostWindowElement: LensAccessibilityElement,
     action: String)
@@ -25,7 +27,6 @@ final class LensStandardWindowMover: LensWindowMover {
 
   func moveWindowRect(
     _ windowRect: CGRect,
-    frameOfScreen: CGRect,
     visibleFrameOfScreen: CGRect,
     frontmostWindowElement: LensAccessibilityElement,
     action: String
@@ -35,7 +36,7 @@ final class LensStandardWindowMover: LensWindowMover {
     }
     frontmostWindowElement.setRectOfElement(windowRect)
     innerWindowMover?.moveWindowRect(
-      windowRect, frameOfScreen: frameOfScreen, visibleFrameOfScreen: visibleFrameOfScreen,
+      windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
       frontmostWindowElement: frontmostWindowElement, action: action)
   }
 }
@@ -52,12 +53,14 @@ final class LensQuantizedWindowMover: LensWindowMover {
 
   func moveWindowRect(
     _ windowRect: CGRect,
-    frameOfScreen: CGRect,
     visibleFrameOfScreen: CGRect,
     frontmostWindowElement: LensAccessibilityElement,
     action: String
   ) {
     var movedWindowRect = frontmostWindowElement.rectOfElement()
+    guard !movedWindowRect.isNull else {
+      return
+    }
     if movedWindowRect != windowRect {
       var adjustedWindowRect = windowRect
       while movedWindowRect.size.width > windowRect.size.width || movedWindowRect.size.height > windowRect.size.height {
@@ -74,13 +77,16 @@ final class LensQuantizedWindowMover: LensWindowMover {
         }
         frontmostWindowElement.setRectOfElement(adjustedWindowRect)
         movedWindowRect = frontmostWindowElement.rectOfElement()
+        guard !movedWindowRect.isNull else {
+          return
+        }
       }
       adjustedWindowRect.origin.x += floor((windowRect.size.width - movedWindowRect.size.width) / 2)
       adjustedWindowRect.origin.y += floor((windowRect.size.height - movedWindowRect.size.height) / 2)
       frontmostWindowElement.setRectOfElement(adjustedWindowRect)
     }
     innerWindowMover?.moveWindowRect(
-      windowRect, frameOfScreen: frameOfScreen, visibleFrameOfScreen: visibleFrameOfScreen,
+      windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
       frontmostWindowElement: frontmostWindowElement, action: action)
   }
 }
@@ -89,45 +95,45 @@ final class LensQuantizedWindowMover: LensWindowMover {
 /// refused the requested size) back onto it.
 final class LensBestEffortWindowMover: LensWindowMover {
   private let innerWindowMover: LensWindowMover?
+  private let primaryScreenHeight: () -> CGFloat
 
-  init(innerWindowMover: LensWindowMover? = nil) {
+  /// `primaryScreenHeight` is for tests; the app uses the current primary screen's.
+  init(
+    innerWindowMover: LensWindowMover? = nil,
+    primaryScreenHeight: @escaping () -> CGFloat = { LensScreenGeometry.primaryScreenHeight() }
+  ) {
     self.innerWindowMover = innerWindowMover
+    self.primaryScreenHeight = primaryScreenHeight
   }
 
   func moveWindowRect(
     _ windowRect: CGRect,
-    frameOfScreen: CGRect,
     visibleFrameOfScreen: CGRect,
     frontmostWindowElement: LensAccessibilityElement,
     action: String
   ) {
     innerWindowMover?.moveWindowRect(
-      windowRect, frameOfScreen: frameOfScreen, visibleFrameOfScreen: visibleFrameOfScreen,
+      windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
       frontmostWindowElement: frontmostWindowElement, action: action)
-    var movedWindowRect = frontmostWindowElement.rectOfElement()
-    let previouslyMovedWindowRect = movedWindowRect
-    if movedWindowRect.origin.x < visibleFrameOfScreen.origin.x {
-      movedWindowRect.origin.x = visibleFrameOfScreen.origin.x
-    } else if movedWindowRect.origin.x + movedWindowRect.size.width
-      > visibleFrameOfScreen.origin.x + visibleFrameOfScreen.size.width
-    {
-      movedWindowRect.origin.x =
-        visibleFrameOfScreen.origin.x + visibleFrameOfScreen.size.width - movedWindowRect.size.width
+    let movedWindowRect = frontmostWindowElement.rectOfElement()
+    guard !movedWindowRect.isNull else {
+      return
     }
-    movedWindowRect = LensAccessibilityElement.normalizeCoordinates(
-      of: movedWindowRect, frameOfScreen: frameOfScreen)
-    if movedWindowRect.origin.y < visibleFrameOfScreen.origin.y {
-      movedWindowRect.origin.y = visibleFrameOfScreen.origin.y
-    } else if movedWindowRect.origin.y + movedWindowRect.size.height
-      > visibleFrameOfScreen.origin.y + visibleFrameOfScreen.size.height
-    {
-      movedWindowRect.origin.y =
-        visibleFrameOfScreen.origin.y + visibleFrameOfScreen.size.height - movedWindowRect.size.height
+    let height = primaryScreenHeight()
+    var frame = LensScreenGeometry.flipped(movedWindowRect, primaryScreenHeight: height)
+    if frame.minX < visibleFrameOfScreen.minX {
+      frame.origin.x = visibleFrameOfScreen.minX
+    } else if frame.maxX > visibleFrameOfScreen.maxX {
+      frame.origin.x = visibleFrameOfScreen.maxX - frame.width
     }
-    movedWindowRect = LensAccessibilityElement.normalizeCoordinates(
-      of: movedWindowRect, frameOfScreen: frameOfScreen)
-    if movedWindowRect != previouslyMovedWindowRect {
-      frontmostWindowElement.setRectOfElement(movedWindowRect)
+    if frame.minY < visibleFrameOfScreen.minY {
+      frame.origin.y = visibleFrameOfScreen.minY
+    } else if frame.maxY > visibleFrameOfScreen.maxY {
+      frame.origin.y = visibleFrameOfScreen.maxY - frame.height
+    }
+    let correctedWindowRect = LensScreenGeometry.flipped(frame, primaryScreenHeight: height)
+    if correctedWindowRect != movedWindowRect {
+      frontmostWindowElement.setRectOfElement(correctedWindowRect)
     }
   }
 }

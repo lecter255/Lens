@@ -7,21 +7,19 @@ import AppKit
 /// Not final so the specs can replace it with a fake.
 @objc(LensScreenDetector)
 class LensScreenDetector: NSObject {
+  /// `windowRect` is the window's frame in accessibility coordinates.
   func screen(
     withAction action: String,
-    frontmostWindowElement: LensAccessibilityElement?,
+    windowRect: CGRect,
     screens: [NSScreen],
     mainScreen: NSScreen?
   ) -> LensScreenDetectionResult? {
     let screenFrames = screens.map { Rect($0.frame) }
-    // Accessibility coordinates are relative to the top left of the primary screen (the one with the
-    // menu bar), which is always the first in NSScreen.screens.
-    let primaryScreenHeight = Double(NSScreen.screens.first?.frame.size.height ?? 0)
     let fallbackIndex = mainScreen.flatMap { screens.firstIndex(of: $0) }
     let sourceIndex = ScreenSelection.screenIndex(
-      containing: Rect(frontmostWindowElement?.rectOfElement() ?? .zero),
+      containing: Rect(windowRect),
       screens: screenFrames,
-      primaryScreenHeight: primaryScreenHeight,
+      primaryScreenHeight: Double(LensScreenGeometry.primaryScreenHeight(of: screens)),
       fallback: fallbackIndex)
     let sourceScreen = sourceIndex.map { screens[$0] } ?? mainScreen
     var destinationScreen = sourceScreen

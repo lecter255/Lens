@@ -4,27 +4,16 @@ import Cocoa
 /// shortcut recorders and settings it shows.
 @objc(LensPreferencesController)
 final class LensPreferencesController: NSWindowController {
-  static let shortcutChangedNotification = Notification.Name("LensShortcutChangedNotification")
-  static let restoreDefaultShortcutsNotification = Notification.Name("LensRestoreDefaultShortcutsNotification")
-
   /// The shortcuts that get a recorder, in the order the settings window used to list them.
   static let recordedShortcutNames = LensShortcutNames.all
 
   private let shortcutManager: LensShortcutManager
-  private let windowPositionManager: LensWindowPositionManager
-  private let shortcutStorage: LensShortcutStorage
-  private let shortcutRecorders: [String: LensShortcutRecorder]
+  /// By shortcut name.
+  let shortcutRecorders: [String: LensShortcutRecorder]
   private var settingsWindowController: LensSettingsWindowController?
 
-  @objc(initWithShortcutManager:windowPositionManager:shortcutStorage:)
-  init(
-    shortcutManager: LensShortcutManager,
-    windowPositionManager: LensWindowPositionManager,
-    shortcutStorage: LensShortcutStorage
-  ) {
+  init(shortcutManager: LensShortcutManager) {
     self.shortcutManager = shortcutManager
-    self.windowPositionManager = windowPositionManager
-    self.shortcutStorage = shortcutStorage
     var recorders: [String: LensShortcutRecorder] = [:]
     for shortcutName in Self.recordedShortcutNames {
       recorders[shortcutName] = LensShortcutRecorder(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
@@ -35,10 +24,9 @@ final class LensPreferencesController: NSWindowController {
     let settingsWindowController = LensSettingsWindowController(dataSource: self)
     self.settingsWindowController = settingsWindowController
     window = settingsWindowController.window
-    let notificationCenter = NotificationCenter.default
-    for name in [Self.shortcutChangedNotification, Self.restoreDefaultShortcutsNotification] {
-      notificationCenter.addObserver(self, selector: #selector(loadRegisteredShortcuts), name: name, object: nil)
-    }
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(loadRegisteredShortcuts), name: LensShortcutManager.shortcutsChangedNotification,
+      object: shortcutManager)
   }
 
   required init?(coder: NSCoder) {
@@ -72,26 +60,21 @@ final class LensPreferencesController: NSWindowController {
     settingsWindowController?.reload()
   }
 
-  /// The action every shortcut set from the settings window performs: move the frontmost window.
-  private func moveFrontmostWindow(_ shortcut: LensShortcut) {
-    if let handler = LensActionRouter.handler {
-      handler(shortcut.windowAction)
-      return
-    }
-    windowPositionManager.moveFrontmostWindowElement(
-      LensAccessibilityElement.frontmostWindowElement(), action: shortcut.windowAction)
+  /// Puts every shortcut back on its default keys.
+  func restoreDefaultShortcuts() {
+    shortcutManager.updateShortcuts(LensDefaultShortcuts.shortcuts(action: nil))
   }
 }
 
+// Shortcuts recorded here carry no action of their own: the shortcut manager keeps the one it was
+// set up with, so a shortcut does the same thing whether its keys came from Settings or from launch.
 extension LensPreferencesController: LensShortcutRecorderDelegate {
   func shortcutRecorder(_ shortcutRecorder: LensShortcutRecorder, didReceiveNewShortcut shortcut: LensShortcut) {
-    shortcutManager.updateShortcut(shortcut.copy(shortcutAction: { [weak self] in self?.moveFrontmostWindow($0) }))
-    NotificationCenter.default.post(name: Self.shortcutChangedNotification, object: self)
+    shortcutManager.updateShortcut(shortcut)
   }
 
   func shortcutRecorder(_ shortcutRecorder: LensShortcutRecorder, didClearExistingShortcut shortcut: LensShortcut) {
     shortcutManager.clearShortcut(shortcut)
-    NotificationCenter.default.post(name: Self.shortcutChangedNotification, object: self)
   }
 }
 
@@ -109,9 +92,7 @@ extension LensPreferencesController: LensSettingsDataSource {
 
   func settingsRestoreDefaultShortcuts() {
     LensUtilities.displayRestoreDefaultsAlert {
-      let shortcuts = LensDefaultShortcuts.shortcuts(action: { [weak self] in self?.moveFrontmostWindow($0) })
-      shortcutManager.updateShortcuts(shortcuts)
-      NotificationCenter.default.post(name: Self.restoreDefaultShortcutsNotification, object: self)
+      restoreDefaultShortcuts()
     }
   }
 

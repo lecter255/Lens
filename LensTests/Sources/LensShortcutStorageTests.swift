@@ -167,6 +167,22 @@ final class LensShortcutStorageTests: XCTestCase {
     XCTAssertNil(storage.loadShortcuts(action: nil))
   }
 
+  func testJSONStorageKeepsACopyOfAFileItCannotRead() throws {
+    let fileURL = temporaryDirectory.appendingPathComponent("Shortcuts.json")
+    let copyURL = temporaryDirectory.appendingPathComponent("Shortcuts.unreadable.json")
+    let storage = jsonStorage()
+
+    // Valid JSON of the wrong shape, then a typo. The newest unreadable file is the one kept.
+    for contents in ["{}", "[{\"shortcut_name\": \"MoveToCenter\",]"] {
+      try Data(contents.utf8).write(to: fileURL)
+      XCTAssertNil(storage.loadShortcuts(action: nil))
+      storage.storeShortcuts(LensDefaultShortcuts.shortcuts(action: nil))
+
+      XCTAssertEqual(try String(contentsOf: copyURL, encoding: .utf8), contents)
+      XCTAssertEqual(storage.loadShortcuts(action: nil)?.count, LensShortcutNames.all.count)
+    }
+  }
+
   func testUserDefaultsStorageRoundTripsShortcuts() throws {
     let suiteName = "LensShortcutStorageTests-\(UUID().uuidString)"
     let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))

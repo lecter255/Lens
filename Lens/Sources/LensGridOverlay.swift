@@ -37,7 +37,7 @@ final class LensGridOverlay {
       NSSound.beep()
       return
     }
-    let frame = LensWorkspaces.appKitRect(fromAccessibility: axRect)
+    let frame = LensScreenGeometry.flipped(axRect)
     let center = CGPoint(x: frame.midX, y: frame.midY)
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(center) }) ?? NSScreen.main else {
       return
@@ -126,7 +126,7 @@ final class LensGridOverlay {
     }
     let oldRect = window.rectOfElement()
     let frame = GridOverlay.frame(for: region, in: Rect(screen.visibleFrame), gap: LayoutSettings.gap)
-    let newRect = LensWorkspaces.accessibilityRect(fromAppKit: CGRect(frame))
+    let newRect = LensScreenGeometry.flipped(CGRect(frame))
     window.setRectOfElement(newRect)
     close()
     didMoveWindow?(window, oldRect, newRect)

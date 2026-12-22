@@ -132,10 +132,12 @@ final class LensShortcutJSONStorage: NSObject, LensShortcutStorageMigrationDesti
       jsonObject = try JSONSerialization.jsonObject(with: content)
     } catch {
       NSLog("Deserializing shortcuts failed: %@", error.localizedDescription)
+      LensSettingsFolder.keepCopyOfUnreadableFile(at: shortcutsFileURL)
       return nil
     }
     guard let jsonArray = jsonObject as? [[String: Any]] else {
       NSLog("Deserializing shortcuts failed: the file isn't a list of shortcuts")
+      LensSettingsFolder.keepCopyOfUnreadableFile(at: shortcutsFileURL)
       return nil
     }
     return jsonArray.compactMap { jsonObject -> LensShortcut? in
@@ -387,6 +389,22 @@ enum LensSettingsFolder {
   private static func applicationSupportDirectory() throws -> URL {
     try FileManager.default.url(
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+  }
+
+  /// Copies a settings file Lens can't read, such as one with a typo from editing it by hand, to
+  /// `<name>.unreadable.json` beside it. Lens carries on with its defaults and the next save
+  /// replaces the file, so without the copy everything in it would be lost.
+  static func keepCopyOfUnreadableFile(at fileURL: URL, fileManager: FileManager = .default) {
+    let copyURL = fileURL.deletingPathExtension().appendingPathExtension("unreadable.json")
+    do {
+      if fileManager.fileExists(atPath: copyURL.path) {
+        try fileManager.removeItem(at: copyURL)
+      }
+      try fileManager.copyItem(at: fileURL, to: copyURL)
+      NSLog("Lens: %@ can't be read; kept a copy at %@", fileURL.path, copyURL.path)
+    } catch {
+      NSLog("Lens: unable to keep a copy of %@: %@", fileURL.path, error.localizedDescription)
+    }
   }
 
   /// Copies files and settings saved by older versions, once. Run at launch, before anything reads

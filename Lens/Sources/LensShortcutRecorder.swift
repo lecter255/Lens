@@ -39,11 +39,17 @@ final class LensShortcutRecorder: NSView {
     }
   }
 
-  private var isRecording = false
+  private(set) var isRecording = false
   private var isMouseDown = false
   private var isMouseAboveBadge = false
   private var badgeButtonTrackingArea: NSTrackingArea?
   private var symbolicHotKeyMode: UnsafeMutableRawPointer?
+
+  /// Turn system shortcuts (such as Mission Control's) off and back on. Replaced in tests.
+  var disableSystemShortcuts: () -> UnsafeMutableRawPointer? = {
+    PushSymbolicHotKeyMode(OptionBits(kHIHotKeyModeAllDisabled))
+  }
+  var restoreSystemShortcuts: (UnsafeMutableRawPointer) -> Void = { PopSymbolicHotKeyMode($0) }
 
   @objc override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
@@ -67,6 +73,23 @@ final class LensShortcutRecorder: NSView {
   override func resignFirstResponder() -> Bool {
     stopRecording()
     return true
+  }
+
+  // Closing the window or moving to another card doesn't make the recorder resign first responder, so
+  // also stop when it leaves its window or the window stops being the key window.
+  override func viewWillMove(toWindow newWindow: NSWindow?) {
+    super.viewWillMove(toWindow: newWindow)
+    stopRecording()
+    let notificationCenter = NotificationCenter.default
+    notificationCenter.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
+    if let newWindow = newWindow {
+      notificationCenter.addObserver(
+        self, selector: #selector(windowDidResignKey), name: NSWindow.didResignKeyNotification, object: newWindow)
+    }
+  }
+
+  @objc private func windowDidResignKey() {
+    stopRecording()
   }
 
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -142,20 +165,25 @@ final class LensShortcutRecorder: NSView {
 
   // MARK: - Recording
 
-  private func startRecording() {
+  func startRecording() {
+    // A second click while recording must not turn system shortcuts off twice: only one of the two
+    // would be undone, leaving them off.
+    guard !isRecording else {
+      return
+    }
     isRecording = true
-    // Turn off system shortcuts (such as Mission Control's) so that they can be recorded.
-    symbolicHotKeyMode = PushSymbolicHotKeyMode(OptionBits(kHIHotKeyModeAllDisabled))
+    // Turn off system shortcuts so that they can be recorded.
+    symbolicHotKeyMode = disableSystemShortcuts()
     updateTrackingArea()
     needsDisplay = true
   }
 
-  private func stopRecording() {
+  func stopRecording() {
     guard isRecording else {
       return
     }
     if let symbolicHotKeyMode = symbolicHotKeyMode {
-      PopSymbolicHotKeyMode(symbolicHotKeyMode)
+      restoreSystemShortcuts(symbolicHotKeyMode)
     }
     symbolicHotKeyMode = nil
     isRecording = false

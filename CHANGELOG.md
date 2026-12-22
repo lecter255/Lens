@@ -4,6 +4,20 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### Fixes
+
+- Settings > Layouts shows a shortcut's current keys the first time it opens, instead of "Click to
+  record".
+- Changing a shortcut in Settings, or restoring the defaults, no longer stops the arrow keys from
+  resizing Center Top and Center Bottom until Lens is restarted.
+- Undoing a move to another display puts the window back on the display it came from.
+- A window whose app is too busy to answer is no longer pushed aside or off the edge of the screen.
+- Redo after a new move no longer jumps to a position from before that move.
+- If `Shortcuts.json` or `Workspaces.json` can't be read, for example after a typo while editing it by
+  hand, Lens keeps a copy (`Shortcuts.unreadable.json`) before it saves a new one.
+- Clicking a shortcut box twice, or closing Settings while recording, no longer leaves system
+  shortcuts such as Mission Control's turned off while Lens is in front.
+
 ### About window
 
 - The app no longer names or links Spectacle or its author anywhere people can see it. The About

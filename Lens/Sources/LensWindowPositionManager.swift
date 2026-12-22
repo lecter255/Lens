@@ -121,36 +121,34 @@ final class LensWindowPositionManager: NSObject {
     // moving the window, so the layout's action can differ from the one pressed. Work it out before
     // picking screens: a display shortcut that widens Center Top keeps the window on its screen.
     let layout = layout ?? resizeSessionMonitor.layout(forAction: action, keyCode: keyCode)
+    var frontmostWindowRect = frontmostWindowElement.rectOfElement()
     let screenDetectionResult = screenDetector.screen(
-      withAction: layout.action, frontmostWindowElement: frontmostWindowElement, screens: screens,
+      withAction: layout.action, windowRect: frontmostWindowRect, screens: screens,
       mainScreen: mainScreen)
-    var frameOfDestinationScreen = CGRect.null
     var visibleFrameOfDestinationScreen = CGRect.null
     var visibleFrameOfSourceScreen = CGRect.null
     if let destinationScreen = screenDetectionResult?.destinationScreen,
       let sourceScreen = screenDetectionResult?.sourceScreen
     {
-      frameOfDestinationScreen = destinationScreen.frame
       visibleFrameOfDestinationScreen = destinationScreen.visibleFrame
       visibleFrameOfSourceScreen = sourceScreen.visibleFrame
     }
     let history = historyForCurrentApplication()
-    var frontmostWindowRect = frontmostWindowElement.rectOfElement()
+    let primaryScreenHeight = LensScreenGeometry.primaryScreenHeight(of: screens)
     if frontmostWindowElement.isSheet()
       || frontmostWindowElement.isSystemDialog()
       || frontmostWindowRect.isNull
-      || frameOfDestinationScreen.isNull
       || visibleFrameOfDestinationScreen.isNull
       || visibleFrameOfSourceScreen.isNull
     {
       failureFeedback()
       return
     }
-    if let history = history, history.isEmpty() {
+    if let history = history, history.isEmpty {
       history.add(LensHistoryItem(accessibilityElement: frontmostWindowElement, windowRect: frontmostWindowRect))
     }
-    frontmostWindowRect = LensAccessibilityElement.normalizeCoordinates(
-      of: frontmostWindowRect, frameOfScreen: frameOfDestinationScreen)
+    frontmostWindowRect = LensScreenGeometry.flipped(
+      frontmostWindowRect, primaryScreenHeight: primaryScreenHeight)
     let previousFrontmostWindowRect = frontmostWindowRect
     guard
       let windowPositionCalculationResult = windowPositionCalculator.calculateWindowRect(
@@ -184,12 +182,11 @@ final class LensWindowPositionManager: NSObject {
         windowRect: frontmostWindowRect,
         visibleFrameOfScreen: visibleFrameOfDestinationScreen)
     }
-    frontmostWindowRect = LensAccessibilityElement.normalizeCoordinates(
-      of: frontmostWindowRect, frameOfScreen: frameOfDestinationScreen)
+    frontmostWindowRect = LensScreenGeometry.flipped(
+      frontmostWindowRect, primaryScreenHeight: primaryScreenHeight)
     history?.add(LensHistoryItem(accessibilityElement: frontmostWindowElement, windowRect: frontmostWindowRect))
     windowMover.moveWindowRect(
       frontmostWindowRect,
-      frameOfScreen: frameOfDestinationScreen,
       visibleFrameOfScreen: visibleFrameOfDestinationScreen,
       frontmostWindowElement: frontmostWindowElement,
       action: windowPositionCalculationResult.action)
@@ -201,22 +198,22 @@ final class LensWindowPositionManager: NSObject {
     guard let history = historyForCurrentApplication(), !oldRect.isNull else {
       return
     }
-    if history.isEmpty() {
+    if history.isEmpty {
       history.add(LensHistoryItem(accessibilityElement: element, windowRect: oldRect))
     }
     history.add(LensHistoryItem(accessibilityElement: element, windowRect: newRect))
   }
 
-  @objc func undoLastWindowAction() {
+  func undoLastWindowAction(screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main) {
     moveWithHistoryItem(
       historyForCurrentApplication()?.previousHistoryItem(),
-      action: Self.undoAction, screens: NSScreen.screens, mainScreen: NSScreen.main)
+      action: Self.undoAction, screens: screens, mainScreen: mainScreen)
   }
 
-  @objc func redoLastWindowAction() {
+  func redoLastWindowAction(screens: [NSScreen] = NSScreen.screens, mainScreen: NSScreen? = NSScreen.main) {
     moveWithHistoryItem(
       historyForCurrentApplication()?.nextHistoryItem(),
-      action: Self.redoAction, screens: NSScreen.screens, mainScreen: NSScreen.main)
+      action: Self.redoAction, screens: screens, mainScreen: mainScreen)
   }
 
   private func historyForCurrentApplication() -> LensHistory? {
@@ -241,8 +238,10 @@ final class LensWindowPositionManager: NSObject {
       failureFeedback()
       return
     }
+    // The screen the window is going back to, not the one it is on now: undoing a move to another
+    // display has to end up on the first display.
     let screenDetectionResult = screenDetector.screen(
-      withAction: action, frontmostWindowElement: historyItem.accessibilityElement, screens: screens,
+      withAction: action, windowRect: historyItem.windowRect, screens: screens,
       mainScreen: mainScreen)
     guard let visibleFrameOfScreen = screenDetectionResult?.destinationScreen?.visibleFrame else {
       failureFeedback()
@@ -250,7 +249,6 @@ final class LensWindowPositionManager: NSObject {
     }
     windowMover.moveWindowRect(
       historyItem.windowRect,
-      frameOfScreen: .null,
       visibleFrameOfScreen: visibleFrameOfScreen,
       frontmostWindowElement: historyItem.accessibilityElement,
       action: action)
