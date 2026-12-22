@@ -16,6 +16,17 @@ final class LensWindowPositionManager: NSObject {
   /// Grows and shrinks halves and corners while a shortcut's modifier keys stay held.
   private let resizeSessionMonitor = LensResizeSessionMonitor()
 
+  /// Called when a resize session ends.
+  @objc var resizeSessionDidEnd: (() -> Void)? {
+    get { resizeSessionMonitor.sessionDidEnd }
+    set { resizeSessionMonitor.sessionDidEnd = newValue }
+  }
+
+  /// The `WindowAction` raw value of a running Center Top or Center Bottom session, or nil.
+  @objc var activeCenterBandAction: String? {
+    resizeSessionMonitor.activeCenterBandAction
+  }
+
   /// Shows the snap HUD after each layout. Off by default so tests never put up windows.
   @objc var showsSnapHUD = false
 
@@ -54,6 +65,15 @@ final class LensWindowPositionManager: NSObject {
   /// redo. A nil window (no app has focus, or it has no windows) gives failure feedback.
   @objc(moveFrontmostWindowElement:action:)
   func moveFrontmostWindowElement(_ frontmostWindowElement: LensAccessibilityElement?, action: String) {
+    moveFrontmostWindowElement(frontmostWindowElement, action: action, keyCode: -1)
+  }
+
+  /// Performs `action` for a shortcut on the key `keyCode` (a virtual key code, or -1 when it
+  /// isn't a key press), so a Center Top or Center Bottom session can follow the arrow keys.
+  @objc(moveFrontmostWindowElement:action:keyCode:)
+  func moveFrontmostWindowElement(
+    _ frontmostWindowElement: LensAccessibilityElement?, action: String, keyCode: Int
+  ) {
     if action == Self.undoAction || action == Self.redoAction {
       resizeSessionMonitor.endSession()
     }
@@ -63,7 +83,8 @@ final class LensWindowPositionManager: NSObject {
       redoLastWindowAction()
     } else {
       moveFrontmostWindowElement(
-        frontmostWindowElement, action: action, screens: NSScreen.screens, mainScreen: NSScreen.main)
+        frontmostWindowElement, action: action, screens: NSScreen.screens, mainScreen: NSScreen.main,
+        keyCode: keyCode)
     }
   }
 
@@ -89,7 +110,8 @@ final class LensWindowPositionManager: NSObject {
     action: String,
     screens: [NSScreen],
     mainScreen: NSScreen?,
-    layout: LensResizeLayout? = nil
+    layout: LensResizeLayout? = nil,
+    keyCode: Int = -1
   ) {
     guard let frontmostWindowElement = frontmostWindowElement else {
       failureFeedback()
@@ -98,7 +120,7 @@ final class LensWindowPositionManager: NSObject {
     // During a resize session a half or corner press grows or shrinks the session's half instead of
     // moving the window, so the layout's action can differ from the one pressed. Work it out before
     // picking screens: a display shortcut that widens Center Top keeps the window on its screen.
-    let layout = layout ?? resizeSessionMonitor.layout(forAction: action)
+    let layout = layout ?? resizeSessionMonitor.layout(forAction: action, keyCode: keyCode)
     let screenDetectionResult = screenDetector.screen(
       withAction: layout.action, frontmostWindowElement: frontmostWindowElement, screens: screens,
       mainScreen: mainScreen)

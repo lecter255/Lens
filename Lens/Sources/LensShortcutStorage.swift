@@ -254,8 +254,8 @@ final class LensDefaultShortcuts: NSObject {
     ("MoveToRightHalf", "alt+cmd+right"),
     ("MoveToTopHalf", "alt+cmd+up"),
     ("MoveToBottomHalf", "alt+cmd+down"),
-    ("MoveToCenterTop", "ctrl+alt+cmd+up"),
-    ("MoveToCenterBottom", "ctrl+alt+cmd+down"),
+    ("MoveToCenterTop", "ctrl+cmd+up"),
+    ("MoveToCenterBottom", "ctrl+cmd+down"),
     ("MoveToUpperLeft", "ctrl+cmd+left"),
     ("MoveToLowerLeft", "ctrl+shift+cmd+left"),
     ("MoveToUpperRight", "ctrl+cmd+right"),
@@ -295,6 +295,40 @@ final class LensDefaultShortcuts: NSObject {
       LensShortcut(shortcutName: $0.name, shortcutKeyBinding: $0.keyBinding, shortcutAction: action)
         as LensShortcut
     }
+  }
+
+  /// Defaults that earlier versions shipped and later changed: shortcut name, old keys.
+  static let retiredKeyBindings: [(name: String, keyBinding: String)] = [
+    // 0.5.0 put Center Top and Center Bottom on three modifiers; 0.5.1 moved them to Ctrl+Cmd.
+    ("MoveToCenterTop", "ctrl+alt+cmd+up"),
+    ("MoveToCenterBottom", "ctrl+alt+cmd+down"),
+  ]
+
+  /// `stored` with every shortcut still on a retired default moved to the current default, unless
+  /// another stored shortcut already uses the current default's keys. Shortcuts people changed
+  /// themselves are left alone.
+  static func replacingRetiredDefaults(_ stored: [LensShortcut], action: LensShortcutAction?) -> [LensShortcut] {
+    let current = Dictionary(keyBindings.map { ($0.name, $0.keyBinding) }, uniquingKeysWith: { first, _ in first })
+    var result = stored
+    for retired in retiredKeyBindings {
+      guard let index = result.firstIndex(where: { $0.shortcutName == retired.name }),
+        let newBinding = current[retired.name] ?? nil
+      else {
+        continue
+      }
+      let old = LensShortcut(shortcutName: retired.name, shortcutKeyBinding: retired.keyBinding, shortcutAction: nil)
+      guard !result[index].isClearedShortcut(), keys(result[index]) == keys(old) else {
+        continue
+      }
+      let replacement = LensShortcut(shortcutName: retired.name, shortcutKeyBinding: newBinding, shortcutAction: action)
+      let taken = result.enumerated().contains { offset, shortcut in
+        offset != index && !shortcut.isClearedShortcut() && keys(shortcut) == keys(replacement)
+      }
+      if !taken {
+        result[index] = replacement
+      }
+    }
+    return result
   }
 
   /// `stored` plus the default for every shortcut name it doesn't mention, so shortcuts saved by an

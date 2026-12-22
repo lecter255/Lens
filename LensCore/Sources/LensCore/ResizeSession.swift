@@ -8,9 +8,10 @@
 /// at 1/2. Sizes step through 1/4, 1/3, 1/2, 2/3 and 3/4 and stop at either end; people can turn
 /// off any of them except 1/2 (see `ResizeSizePreference`).
 ///
-/// Center Top and Center Bottom work on their width instead, around the screen's center: the
-/// previous display shortcut (← by default) narrows, the next display shortcut (→) widens, and
-/// pressing Center Top or Center Bottom switches between them at the same width. Their widths are
+/// Center Top and Center Bottom work on their width instead, around the screen's center. While
+/// their modifiers stay held, any press on ← narrows, → widens, ↑ moves to Center Top and ↓ to
+/// Center Bottom at the same width (see `ArrowKey`). Without arrow information, the previous and
+/// next display shortcuts narrow and widen, and Center Top or Center Bottom switch. Their widths are
 /// `CenterBand.widths`, and the session starts at the width chosen in Settings.
 public struct ResizeSession: Equatable {
   /// Every size a session can step through, smallest first. The default set.
@@ -84,10 +85,26 @@ public struct ResizeSession: Equatable {
     return nil
   }
 
-  /// Applies a press of `incoming`. Returns false, leaving the session unchanged, if `incoming`
-  /// isn't part of this session. At either end of `sizes` the size stays where it is.
-  public mutating func apply(_ incoming: WindowAction) -> Bool {
-    guard let step = Self.step(for: incoming, anchor: action) else {
+  /// What a press on `arrow` does during a Center Top or Center Bottom session, whatever shortcut
+  /// the key belongs to. Nil for other sessions.
+  public static func step(for arrow: ArrowKey, anchor: WindowAction) -> Step? {
+    guard anchor.isCenterBand else {
+      return nil
+    }
+    switch arrow {
+    case .left: return .shrink
+    case .right: return .grow
+    case .up: return .switchTo(.centerTop)
+    case .down: return .switchTo(.centerBottom)
+    }
+  }
+
+  /// Applies a press of `incoming`, whose key is `arrow` if it is an arrow key. Returns false,
+  /// leaving the session unchanged, if the press isn't part of this session. At either end of
+  /// `sizes` the size stays where it is.
+  public mutating func apply(_ incoming: WindowAction, arrow: ArrowKey? = nil) -> Bool {
+    let arrowStep = arrow.flatMap { Self.step(for: $0, anchor: action) }
+    guard let step = arrowStep ?? Self.step(for: incoming, anchor: action) else {
       return false
     }
     switch step {
@@ -125,9 +142,11 @@ public struct ResizeSessionTracker: Equatable {
   public init() {}
 
   /// The layout for a press of `action` while `heldModifiers` are down, updating the session.
-  public mutating func layout(for action: WindowAction, heldModifiers: UInt64) -> Layout {
+  /// `arrow` is the pressed key when it is an arrow key, so that a Center Top or Center Bottom
+  /// session can follow ← → ↑ ↓ whichever shortcut they belong to.
+  public mutating func layout(for action: WindowAction, heldModifiers: UInt64, arrow: ArrowKey? = nil) -> Layout {
     modifiersChanged(heldModifiers)
-    if var continuing = session, continuing.apply(action) {
+    if var continuing = session, continuing.apply(action, arrow: arrow) {
       session = continuing
       return Layout(action: continuing.action, fraction: continuing.fraction)
     }
@@ -276,6 +295,32 @@ public enum CenterBandStartWidth: String, CaseIterable {
     case .oneHalf: return "½ of the screen"
     case .twoThirds: return "⅔ of the screen"
     case .lastUsed: return "Last width used"
+    }
+  }
+}
+
+/// An arrow key, for the shortcut that was pressed. Shortcuts on other keys have none.
+public enum ArrowKey: Equatable {
+  case left, right, up, down
+
+  /// The arrow for a macOS virtual key code (Carbon's kVK_ constants), or nil for other keys.
+  public init?(keyCode: Int) {
+    switch keyCode {
+    case 123: self = .left
+    case 124: self = .right
+    case 125: self = .down
+    case 126: self = .up
+    default: return nil
+    }
+  }
+
+  /// The virtual key code for this arrow.
+  public var keyCode: Int {
+    switch self {
+    case .left: return 123
+    case .right: return 124
+    case .down: return 125
+    case .up: return 126
     }
   }
 }
