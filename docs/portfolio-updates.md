@@ -15,6 +15,12 @@ Useful stable links:
 
 ---
 
+## 2026-12-22: v0.5.1, Center Top and Bottom on two keys
+
+1. **New release: v0.5.1.** https://github.com/lecter255/Lens/releases/tag/v0.5.1
+2. Center Top and Center Bottom moved to ⌃⌘↑ and ⌃⌘↓ (Ctrl+Win on a PC keyboard). Holding ⌃⌘, ← and → narrow and widen the window. If the site lists 0.5.0's ⌃⌥⌘↑ / ⌃⌥⌘↓, those are out of date.
+3. Links and screenshots are unchanged.
+
 ## 2026-12-21: v0.5.0, Center Top and Center Bottom
 
 1. **New release: v0.5.0.** https://github.com/lecter255/Lens/releases/tag/v0.5.0

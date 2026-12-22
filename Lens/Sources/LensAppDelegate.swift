@@ -167,26 +167,56 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       guard let self = self else {
         return
       }
-      self.moveFrontmostWindow(action: shortcut.windowAction)
+      self.moveFrontmostWindow(action: shortcut.windowAction, keyCode: shortcut.shortcutKeyCode)
+      self.updateCenterBandSessionKeys(modifiers: shortcut.shortcutModifiers)
       // Lets the first-run tour see the shortcut even when the hot key took the key press first.
       NotificationCenter.default.post(
         name: Notification.Name(LensOnboardingWindowController.shortcutPerformedNotificationName),
         object: self,
         userInfo: [LensOnboardingWindowController.shortcutNameUserInfoKey: shortcut.shortcutName ?? ""])
     }
-    let shortcuts = shortcutStorage.loadShortcuts(action: action) ?? []
+    let shortcuts = LensDefaultShortcuts.replacingRetiredDefaults(
+      shortcutStorage.loadShortcuts(action: action) ?? [], action: action)
     shortcutManager.manageShortcuts(LensDefaultShortcuts.fillingInMissing(shortcuts, action: action))
+    shortcutManager.sessionKeyPressed = { [weak self] keyCode in
+      guard let self = self else {
+        return
+      }
+      guard let centerBand = self.windowPositionManager.activeCenterBandAction else {
+        self.shortcutManager.endSessionKeys()
+        return
+      }
+      self.moveFrontmostWindow(action: centerBand, keyCode: keyCode)
+      if self.windowPositionManager.activeCenterBandAction == nil {
+        self.shortcutManager.endSessionKeys()
+      }
+    }
+    windowPositionManager.resizeSessionDidEnd = { [weak self] in
+      self?.shortcutManager.endSessionKeys()
+    }
   }
 
-  /// Runs a shortcut's action: a Lens command, or a layout for the frontmost window.
-  private func moveFrontmostWindow(action: String) {
+  /// Holds the arrow keys for a Center Top or Center Bottom session that a shortcut just started,
+  /// or gives them back once no such session runs.
+  private func updateCenterBandSessionKeys(modifiers: UInt) {
+    if windowPositionManager.activeCenterBandAction != nil {
+      shortcutManager.beginSessionKeys(modifiers: modifiers)
+    } else {
+      shortcutManager.endSessionKeys()
+    }
+  }
+
+  /// Runs a shortcut's action: a Lens command, or a layout for the frontmost window. `keyCode` is
+  /// the shortcut's key, or -1 when the action doesn't come from a key press.
+  private func moveFrontmostWindow(action: String, keyCode: Int = -1) {
     if action.hasPrefix(LensCommand.prefix) {
       if let command = LensCommand(rawValue: action) {
         perform(command)
       }
       return
     }
-    windowPositionManager.moveFrontmostWindowElement(LensAccessibilityElement.frontmostWindowElement(), action: action)
+    windowPositionManager.moveFrontmostWindowElement(
+      LensAccessibilityElement.frontmostWindowElement(), action: action, keyCode: keyCode)
   }
 
   private func perform(_ command: LensCommand) {

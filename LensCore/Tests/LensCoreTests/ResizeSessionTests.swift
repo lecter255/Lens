@@ -163,6 +163,40 @@ final class CenterBandSessionTests: XCTestCase {
     XCTAssertEqual(tracker.layout(for: .nextDisplay, heldModifiers: held).action, .nextDisplay)
   }
 
+  func testArrowKeysResizeAndSwitchWhicheverShortcutTheyBelongTo() {
+    var tracker = ResizeSessionTracker()
+    func press(_ action: WindowAction, _ arrow: ArrowKey?) -> String {
+      let layout = tracker.layout(for: action, heldModifiers: held, arrow: arrow)
+      return "\(layout.action == .centerTop ? "top" : layout.action == .centerBottom ? "bottom" : "\(layout.action)") \(layout.fraction)"
+    }
+    // Ctrl+Cmd+arrows: Center Top and Bottom on ↑ ↓, the top corners on ← →.
+    XCTAssertEqual(press(.centerTop, .up), "top 1/2")
+    XCTAssertEqual(press(.upperRight, .right), "top 2/3")
+    XCTAssertEqual(press(.upperRight, .right), "top 3/4")
+    XCTAssertEqual(press(.upperLeft, .left), "top 2/3")
+    XCTAssertEqual(press(.centerBottom, .down), "bottom 2/3")
+    XCTAssertEqual(press(.centerTop, .up), "top 2/3")
+    // After letting go, the corner shortcuts are corners again.
+    tracker.modifiersChanged(0)
+    XCTAssertEqual(press(.upperLeft, .left), "upperLeft 1/2")
+  }
+
+  func testArrowKeysDoNotChangeHalfSessions() {
+    var tracker = ResizeSessionTracker()
+    _ = tracker.layout(for: .leftHalf, heldModifiers: held, arrow: .left)
+    XCTAssertEqual(tracker.layout(for: .rightHalf, heldModifiers: held, arrow: .right).fraction, Fraction(numerator: 2, denominator: 3))
+    XCTAssertEqual(tracker.layout(for: .upperLeft, heldModifiers: held, arrow: .left).action, .upperLeft)
+  }
+
+  func testArrowKeyCodes() {
+    XCTAssertEqual(ArrowKey(keyCode: 123), .left)
+    XCTAssertEqual(ArrowKey(keyCode: 126), .up)
+    XCTAssertNil(ArrowKey(keyCode: 0))
+    for arrow in [ArrowKey.left, .right, .up, .down] {
+      XCTAssertEqual(ArrowKey(keyCode: arrow.keyCode), arrow)
+    }
+  }
+
   func testHalfShortcutsEndACenterBandSession() {
     var tracker = ResizeSessionTracker()
     _ = tracker.layout(for: .centerTop, heldModifiers: held)

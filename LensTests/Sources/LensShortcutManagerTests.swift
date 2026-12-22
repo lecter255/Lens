@@ -87,6 +87,36 @@ final class LensShortcutManagerTests: XCTestCase {
     XCTAssertEqual(triggered, ["MoveToRightHalf"])
   }
 
+  func testSessionKeysTakeOnlyArrowsNoShortcutUses() {
+    manager.manageShortcuts([shortcut("MoveToCenterTop", "ctrl+cmd+up"), shortcut("MoveToUpperLeft", "ctrl+cmd+left")])
+    var pressed: [Int] = []
+    manager.sessionKeyPressed = { pressed.append($0) }
+
+    manager.beginSessionKeys(modifiers: UInt(controlKey | cmdKey))
+
+    // Up and left belong to shortcuts already; right and down are held for the session.
+    XCTAssertEqual(registrar.registered.count, 4)
+    registrar.press(keyCode: kVK_RightArrow)
+    registrar.press(keyCode: kVK_LeftArrow)
+    XCTAssertEqual(pressed, [kVK_RightArrow])
+    XCTAssertEqual(triggered, ["MoveToUpperLeft"])
+
+    manager.endSessionKeys()
+    XCTAssertEqual(registrar.registered.count, 2)
+    registrar.press(keyCode: kVK_RightArrow)
+    XCTAssertEqual(pressed, [kVK_RightArrow])
+  }
+
+  func testUnregisteringShortcutsGivesBackSessionKeys() {
+    manager.manageShortcuts([shortcut("MoveToCenterTop", "ctrl+cmd+up")])
+    manager.beginSessionKeys(modifiers: UInt(controlKey | cmdKey))
+    XCTAssertEqual(registrar.registered.count, 4)
+
+    manager.unregisterShortcuts()
+
+    XCTAssertTrue(registrar.registered.isEmpty)
+  }
+
   func testUpdatingAShortcutMovesItsHotKeyAndKeepsItsAction() {
     manager.manageShortcuts([shortcut("MoveToLeftHalf", "alt+cmd+left")])
 

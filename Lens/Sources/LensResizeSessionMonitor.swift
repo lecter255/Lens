@@ -38,6 +38,8 @@ public final class LensResizeSessionMonitor: NSObject {
   static let pollInterval: TimeInterval = 0.05
 
   private var tracker = ResizeSessionTracker()
+  /// Called when a running session ends, whatever ended it.
+  @objc public var sessionDidEnd: (() -> Void)?
   private let modifierFlagsProvider: () -> UInt64
   private var pollTimer: Timer?
 
@@ -63,17 +65,33 @@ public final class LensResizeSessionMonitor: NSObject {
     tracker.session != nil
   }
 
+  /// The `WindowAction` raw value of a running Center Top or Center Bottom session, or nil.
+  @objc public var activeCenterBandAction: String? {
+    guard let action = tracker.session?.action, action.isCenterBand else {
+      return nil
+    }
+    return action.rawValue
+  }
+
   /// The layout for a press of `actionName`, starting, continuing or ending a session as needed.
   /// Actions LensCore doesn't know (undo, redo) pass through at 1/2 and end any session.
   @objc(layoutForAction:)
   public func layout(forAction actionName: String) -> LensResizeLayout {
+    layout(forAction: actionName, keyCode: -1)
+  }
+
+  /// The layout for a press of `actionName` on the key `keyCode` (a virtual key code, or -1 when
+  /// unknown). During a Center Top or Center Bottom session the arrow keys resize or switch, whichever
+  /// shortcut they belong to.
+  @objc(layoutForAction:keyCode:)
+  public func layout(forAction actionName: String, keyCode: Int) -> LensResizeLayout {
     guard let action = WindowAction(rawValue: actionName) else {
       endSession()
       return LensResizeLayout(action: actionName, fraction: .oneHalf)
     }
     tracker.sizes = StoredResizeSizes.current
     tracker.centerWidth = StoredCenterBandWidth.current
-    let layout = tracker.layout(for: action, heldModifiers: heldModifiers())
+    let layout = tracker.layout(for: action, heldModifiers: heldModifiers(), arrow: ArrowKey(keyCode: keyCode))
     updatePolling()
     return LensResizeLayout(action: layout.action.rawValue, fraction: layout.fraction)
   }
@@ -95,8 +113,12 @@ public final class LensResizeSessionMonitor: NSObject {
 
   private func updatePolling() {
     if tracker.session == nil {
+      let wasRunning = pollTimer != nil
       pollTimer?.invalidate()
       pollTimer = nil
+      if wasRunning {
+        sessionDidEnd?()
+      }
     } else if pollTimer == nil {
       let timer = Timer(timeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
         self?.checkModifiers()

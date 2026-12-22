@@ -91,6 +91,42 @@ final class LensShortcutStorageTests: XCTestCase {
     XCTAssertTrue(shortcuts.first { $0.shortcutName == "MoveToNextDisplay" }?.isClearedShortcut() ?? false)
   }
 
+  func testRetiredCenterBandDefaultsMoveToCtrlCmd() {
+    let stored = [
+      LensShortcut(shortcutName: "MoveToCenterTop", shortcutKeyBinding: "ctrl+alt+cmd+up"),
+      LensShortcut(shortcutName: "MoveToCenterBottom", shortcutKeyBinding: "ctrl+alt+cmd+down"),
+      LensShortcut(shortcutName: "MoveToLeftHalf", shortcutKeyBinding: "alt+cmd+left"),
+    ]
+
+    let shortcuts = LensDefaultShortcuts.replacingRetiredDefaults(stored, action: nil)
+
+    XCTAssertEqual(shortcuts.map { $0.shortcutKeyBinding ?? "" }, ["ctrl+cmd+up", "ctrl+cmd+down", "alt+cmd+left"])
+  }
+
+  func testRetiredDefaultsLeaveChangedOrClearedShortcutsAlone() {
+    let stored = [
+      LensShortcut(shortcutName: "MoveToCenterTop", shortcutKeyBinding: "ctrl+alt+shift+up"),
+      LensShortcut(shortcutName: "MoveToCenterBottom", shortcutKeyBinding: nil),
+    ]
+
+    let shortcuts = LensDefaultShortcuts.replacingRetiredDefaults(stored, action: nil)
+
+    XCTAssertEqual(shortcuts[0].shortcutKeyBinding, "ctrl+alt+shift+up")
+    XCTAssertTrue(shortcuts[1].isClearedShortcut())
+  }
+
+  func testRetiredDefaultsNeverTakeKeysAnotherShortcutUses() {
+    let stored = [
+      LensShortcut(shortcutName: "MoveToCenterTop", shortcutKeyBinding: "ctrl+alt+cmd+up"),
+      LensShortcut(shortcutName: "MoveToCenter", shortcutKeyBinding: "ctrl+cmd+up"),
+    ]
+
+    let shortcuts = LensDefaultShortcuts.replacingRetiredDefaults(stored, action: nil)
+
+    XCTAssertEqual(shortcuts[0].shortcutKeyBinding, "ctrl+alt+cmd+up")
+    XCTAssertEqual(shortcuts[1].shortcutKeyBinding, "ctrl+cmd+up")
+  }
+
   func testFillingInMissingNeverTakesKeysAnotherShortcutUses() {
     let stored = [LensShortcut(shortcutName: "MoveToLeftHalf", shortcutKeyBinding: "ctrl+alt+cmd+right")]
 

@@ -121,6 +121,13 @@ final class LensShortcutManager: NSObject {
   private var shortcutNames: [String] = []
   private var lastHotKeyID: UInt32 = 0
   private var areShortcutsEnabled = true
+  /// Arrow keys held in reserve during a Center Top or Center Bottom session, by hot key id.
+  private var sessionKeyCodes: [UInt32: Int] = [:]
+  /// Hot key ids for session keys, well above the ids shortcuts use.
+  private static let firstSessionKeyID: UInt32 = 0x7000_0000
+
+  /// Called with the virtual key code when one of the session keys is pressed.
+  var sessionKeyPressed: ((Int) -> Void)?
 
   init(shortcutStorage: LensShortcutStorage, hotKeyRegistrar: LensHotKeyRegistrar) {
     self.shortcutStorage = shortcutStorage
@@ -232,6 +239,7 @@ final class LensShortcutManager: NSObject {
     guard areShortcutsEnabled else {
       return
     }
+    endSessionKeys()
     for shortcutName in shortcutNames {
       if var registration = registrations[shortcutName] {
         _ = unregister(&registration)
@@ -239,6 +247,36 @@ final class LensShortcutManager: NSObject {
       }
     }
     areShortcutsEnabled = false
+  }
+
+  /// While a Center Top or Center Bottom session runs, makes sure ← → ↑ ↓ with `modifiers` (Carbon
+  /// flags) reach Lens even when no shortcut uses them, so they can resize the window. Keys a
+  /// shortcut already uses are left to that shortcut, whose press carries the key code anyway.
+  func beginSessionKeys(modifiers: UInt) {
+    endSessionKeys()
+    guard areShortcutsEnabled, modifiers != 0 else {
+      return
+    }
+    for arrow in [ArrowKey.left, .right, .up, .down] {
+      let usedByShortcut = registrations.values.contains {
+        $0.isRegistered && $0.shortcut.shortcutKeyCode == arrow.keyCode && $0.shortcut.shortcutModifiers == modifiers
+      }
+      if usedByShortcut {
+        continue
+      }
+      let id = Self.firstSessionKeyID + UInt32(arrow.keyCode)
+      if hotKeyRegistrar.registerHotKey(keyCode: arrow.keyCode, modifiers: modifiers, id: id) {
+        sessionKeyCodes[id] = arrow.keyCode
+      }
+    }
+  }
+
+  /// Gives back the keys taken by `beginSessionKeys`.
+  func endSessionKeys() {
+    for id in sessionKeyCodes.keys {
+      _ = hotKeyRegistrar.unregisterHotKey(id: id)
+    }
+    sessionKeyCodes = [:]
   }
 
   private func storeShortcuts() {
@@ -276,6 +314,10 @@ final class LensShortcutManager: NSObject {
   }
 
   private func hotKeyPressed(id: UInt32) {
+    if let keyCode = sessionKeyCodes[id] {
+      sessionKeyPressed?(keyCode)
+      return
+    }
     guard let registration = registrations.values.first(where: { $0.id == id }) else {
       NSLog("Unable to handle hot key %u: no shortcut is registered under it.", id)
       return
