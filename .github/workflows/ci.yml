@@ -91,6 +91,39 @@ jobs:
             fi
           done
 
+      # The unit tests run inside Lens but skip its normal startup, so start the Release build for real:
+      # it has to stay up, load every default shortcut and put its icon in the menu bar.
+      - name: Check the Release app starts
+        run: |
+          set -euo pipefail
+          "build/Build/Products/Release/Lens.app/Contents/MacOS/Lens" > lens.log 2>&1 &
+          pid=$!
+          sleep 10
+          cat lens.log
+          kill -0 "$pid" || { echo "Lens quit or crashed at launch" >&2; exit 1; }
+          shortcuts="$HOME/Library/Application Support/Lens/Shortcuts.json"
+          jq -e '
+            (map({(.shortcut_name): .shortcut_key_binding}) | add) as $keys
+            | ($keys | length) >= 39
+              and $keys.MoveToLeftHalf == "alt+cmd+left"
+              and $keys.MoveToCenterTop == "ctrl+cmd+up"
+              and $keys.UndoLastMove == "alt+cmd+z"
+              and $keys.RestoreWorkspace1 == "ctrl+alt+cmd+1"' "$shortcuts" || { cat "$shortcuts"; exit 1; }
+          cat > windows.swift <<'SWIFT'
+          import CoreGraphics
+          let pid = Int(CommandLine.arguments[1])!
+          let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
+          let layers = windows.filter { $0[kCGWindowOwnerPID as String] as? Int == pid }
+            .compactMap { $0[kCGWindowLayer as String] as? Int }
+          print("Lens window layers:", layers)
+          // The menu bar icon's window is at the status bar level, the welcome tour's at the normal one.
+          if !layers.contains(Int(CGWindowLevelForKey(.statusWindow))) || !layers.contains(0) {
+            fatalError("Lens is missing its menu bar icon or its first-run tour")
+          }
+          SWIFT
+          swift windows.swift "$pid"
+          kill "$pid"
+
       # Releases are signed with Lens's own self-signed certificate so macOS keeps the Accessibility
       # permission across updates. Check that with a throwaway certificate: two different builds
       # signed by scripts/sign-app.sh must share one designated requirement, which is what macOS
