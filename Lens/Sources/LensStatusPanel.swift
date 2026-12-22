@@ -209,14 +209,10 @@ public final class LensStatusPanel: NSObject {
   }
 
   private func currentMatch() -> LayoutMatch? {
-    guard let axRect = delegate?.statusPanelFrontmostWindowRect(), !axRect.isNull,
-      let primaryScreen = NSScreen.screens.first
-    else {
+    guard let axRect = delegate?.statusPanelFrontmostWindowRect(), !axRect.isNull else {
       return nil
     }
-    // Accessibility frames have a top-left origin on the primary screen; AppKit's are bottom-left.
-    var window = axRect
-    window.origin.y = primaryScreen.frame.height - axRect.maxY
+    let window = LensScreenGeometry.flipped(axRect)
     let center = CGPoint(x: window.midX, y: window.midY)
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(center) }) else {
       return nil

@@ -3,26 +3,12 @@ import XCTest
 
 @testable import Lens
 
-// Hand-written test doubles, so the test target has no third-party dependencies.
-
-private final class FakeScreen: NSScreen {
-  var fakeFrame = NSRect.zero
-  var fakeVisibleFrame = NSRect.zero
-
-  override var frame: NSRect { fakeFrame }
-  override var visibleFrame: NSRect { fakeVisibleFrame }
-}
-
-private final class FakeWorkspace: NSWorkspace {
-  override var frontmostApplication: NSRunningApplication? { .current }
-}
-
 private final class FakeScreenDetector: LensScreenDetector {
   var result: LensScreenDetectionResult?
 
   override func screen(
     withAction action: String,
-    frontmostWindowElement: LensAccessibilityElement?,
+    windowRect: CGRect,
     screens: [NSScreen],
     mainScreen: NSScreen?
   ) -> LensScreenDetectionResult? {
@@ -85,7 +71,6 @@ private final class RecordingWindowMover: LensWindowMover {
 
   func moveWindowRect(
     _ windowRect: CGRect,
-    frameOfScreen: CGRect,
     visibleFrameOfScreen: CGRect,
     frontmostWindowElement: LensAccessibilityElement,
     action: String

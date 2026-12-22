@@ -85,7 +85,7 @@ enum LensFocus {
 
   /// Names the focused app in the snap HUD, with the window's place on its screen.
   private static func showFeedback(appName: String, frame: CGRect) {
-    let appKitFrame = LensWorkspaces.appKitRect(fromAccessibility: frame)
+    let appKitFrame = LensScreenGeometry.flipped(frame)
     let center = CGPoint(x: appKitFrame.midX, y: appKitFrame.midY)
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(center) }) ?? NSScreen.main else {
       return

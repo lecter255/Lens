@@ -44,10 +44,3 @@ enum LensCommand: String, CaseIterable {
 
   static let prefix = "LensCommand"
 }
-
-/// Routes a shortcut's action to whoever handles it. The app delegate installs the handler at
-/// launch; shortcuts set from the settings window use it too, so they run commands as well as
-/// window moves.
-enum LensActionRouter {
-  static var handler: ((String) -> Void)?
-}

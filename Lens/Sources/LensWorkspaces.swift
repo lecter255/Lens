@@ -69,7 +69,7 @@ final class LensWorkspaces {
       let titles = openWindows.map { $0.stringValue(ofAttribute: kAXTitleAttribute) ?? "" }
       for pair in WorkspaceLayout.assign(saved: saved, openTitles: titles) {
         let frame = WorkspaceLayout.frame(for: saved[pair.saved], displays: displays, fallback: fallback)
-        openWindows[pair.open].setRectOfElement(Self.accessibilityRect(fromAppKit: CGRect(frame)))
+        openWindows[pair.open].setRectOfElement(LensScreenGeometry.flipped(CGRect(frame)))
         moved += 1
       }
     }
@@ -119,7 +119,7 @@ final class LensWorkspaces {
         guard !axRect.isNull, axRect.width > 0, axRect.height > 0 else {
           continue
         }
-        let frame = appKitRect(fromAccessibility: axRect)
+        let frame = LensScreenGeometry.flipped(axRect)
         let center = CGPoint(x: frame.midX, y: frame.midY)
         let display = displays.first { CGRect($0.visibleFrame).insetBy(dx: -40, dy: -40).contains(center) }
           ?? mainDisplay() ?? displays.first
@@ -161,7 +161,7 @@ final class LensWorkspaces {
     }
   }
 
-  // MARK: - Displays and coordinates
+  // MARK: - Displays
 
   static func displayID(of screen: NSScreen) -> String {
     guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
@@ -180,23 +180,14 @@ final class LensWorkspaces {
     NSScreen.screens.first.map { WorkspaceDisplay(id: displayID(of: $0), visibleFrame: Rect($0.visibleFrame)) }
   }
 
-  /// Accessibility frames have a top-left origin on the primary screen; AppKit's are bottom-left.
-  static func appKitRect(fromAccessibility rect: CGRect) -> CGRect {
-    let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-    return CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
-  }
-
-  /// The same conversion the other way (it is its own inverse).
-  static func accessibilityRect(fromAppKit rect: CGRect) -> CGRect {
-    appKitRect(fromAccessibility: rect)
-  }
-
   // MARK: - Storage
 
   private func load() {
-    guard let fileURL = fileURL, let data = try? Data(contentsOf: fileURL),
-      let stored = try? JSONDecoder().decode([Workspace?].self, from: data)
-    else {
+    guard let fileURL = fileURL, let data = try? Data(contentsOf: fileURL) else {
+      return
+    }
+    guard let stored = try? JSONDecoder().decode([Workspace?].self, from: data) else {
+      LensSettingsFolder.keepCopyOfUnreadableFile(at: fileURL)
       return
     }
     for (index, workspace) in stored.enumerated() where slots.indices.contains(index) {
