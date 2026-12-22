@@ -1,15 +1,13 @@
 import Cocoa
 
 /// App-wide helpers: the version string, registering default settings, and two confirmation alerts.
-@objc(LensUtilities)
 final class LensUtilities: NSObject {
-  @objc static var applicationVersion: String {
+  static var applicationVersion: String {
     let info = Bundle.main.infoDictionary
     return (info?["CFBundleShortVersionString"] ?? info?["CFBundleVersion"]) as? String ?? ""
   }
 
   /// Registers the settings in the bundle's `Defaults.plist` as user defaults.
-  @objc(registerDefaultsForBundle:)
   static func registerDefaults(for bundle: Bundle) {
     guard let url = bundle.url(forResource: "Defaults", withExtension: "plist"),
       let defaults = NSDictionary(contentsOf: url) as? [String: Any]
@@ -21,7 +19,6 @@ final class LensUtilities: NSObject {
 
   /// Explains that the app keeps running without its menu bar icon. `callback` gets whether the user
   /// confirmed and whether they ticked "Do not show this message again".
-  @objc(displayRunningInBackgroundAlertWithCallback:)
   static func displayRunningInBackgroundAlert(callback: (Bool, Bool) -> Void) {
     let alert = NSAlert()
     alert.alertStyle = .informational
@@ -46,7 +43,6 @@ final class LensUtilities: NSObject {
   }
 
   /// Asks before restoring the default shortcuts, and calls `callback` if the user confirms.
-  @objc(displayRestoreDefaultsAlertWithConfirmationCallback:)
   static func displayRestoreDefaultsAlert(confirmationCallback callback: () -> Void) {
     let alert = NSAlert()
     alert.messageText = NSLocalizedString(

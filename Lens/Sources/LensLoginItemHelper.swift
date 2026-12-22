@@ -7,9 +7,7 @@ import ServiceManagement
 /// On macOS 13 and later this goes through `SMAppService`. On macOS 11 and 12 it falls back to the
 /// session login items shared file list, which has been deprecated since 10.11 but is the only
 /// API there that needs no helper app.
-@objc(LensLoginItemHelper)
 final class LensLoginItemHelper: NSObject {
-  @objc(isLoginItemEnabledForBundle:)
   static func isLoginItemEnabled(for bundle: Bundle) -> Bool {
     if #available(macOS 13.0, *) {
       return SMAppService.mainApp.status == .enabled
@@ -17,7 +15,6 @@ final class LensLoginItemHelper: NSObject {
     return LegacySessionLoginItems.contains(bundle.bundleURL)
   }
 
-  @objc(enableLoginItemForBundle:)
   static func enableLoginItem(for bundle: Bundle) {
     if #available(macOS 13.0, *) {
       do {
@@ -30,7 +27,6 @@ final class LensLoginItemHelper: NSObject {
     LegacySessionLoginItems.add(bundle.bundleURL)
   }
 
-  @objc(disableLoginItemForBundle:)
   static func disableLoginItem(for bundle: Bundle) {
     if #available(macOS 13.0, *) {
       do {

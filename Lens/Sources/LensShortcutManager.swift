@@ -106,7 +106,6 @@ final class LensCarbonHotKeyRegistrar: LensHotKeyRegistrar {
 /// Shortcuts are keyed by name; each holds one hot key id for its lifetime. While shortcuts are
 /// disabled (an app on the disabled list is frontmost, or the user turned them off for an hour),
 /// changes are recorded and registered once they're enabled again.
-@objc(LensShortcutManager)
 final class LensShortcutManager: NSObject {
   /// Posted after any shortcut is added, changed, cleared or registered again, with the manager as
   /// its object. Everything that shows shortcuts listens for this one notification.
@@ -142,13 +141,11 @@ final class LensShortcutManager: NSObject {
     }
   }
 
-  @objc(initWithShortcutStorage:)
   convenience init(shortcutStorage: LensShortcutStorage) {
     self.init(shortcutStorage: shortcutStorage, hotKeyRegistrar: LensCarbonHotKeyRegistrar())
   }
 
   /// Adds shortcuts, skipping any whose name is already managed.
-  @objc(manageShortcuts:)
   func manageShortcuts(_ shortcuts: [LensShortcut]) {
     for shortcut in shortcuts {
       guard let shortcutName = shortcut.shortcutName else {
@@ -200,7 +197,6 @@ final class LensShortcutManager: NSObject {
   }
 
   /// Removes the keys from the managed shortcut with the same name, keeping its action.
-  @objc(clearShortcut:)
   func clearShortcut(_ shortcut: LensShortcut) {
     guard let shortcutName = shortcut.shortcutName, var registration = registrations[shortcutName] else {
       NSLog("Unable to clear shortcut %@ as it does not exist.", shortcut.shortcutName ?? "")
@@ -217,12 +213,11 @@ final class LensShortcutManager: NSObject {
     shortcutsDidChange()
   }
 
-  @objc func shortcuts() -> [LensShortcut] {
+  func shortcuts() -> [LensShortcut] {
     shortcutNames.compactMap { registrations[$0]?.shortcut }
   }
 
   /// The managed shortcut with this name, or nil if there is none or it's cleared.
-  @objc(shortcutForShortcutName:)
   func shortcut(forShortcutName shortcutName: String) -> LensShortcut? {
     guard let shortcut = registrations[shortcutName]?.shortcut, !shortcut.isClearedShortcut() else {
       return nil
@@ -231,12 +226,11 @@ final class LensShortcutManager: NSObject {
   }
 
   /// Whether any managed shortcut uses the same keys.
-  @objc(doesShortcutExist:)
   func doesShortcutExist(_ shortcut: LensShortcut) -> Bool {
     registrations.values.contains { $0.shortcut.isEqual(to: shortcut) }
   }
 
-  @objc func registerShortcuts() {
+  func registerShortcuts() {
     guard !areShortcutsEnabled else {
       return
     }
@@ -246,7 +240,7 @@ final class LensShortcutManager: NSObject {
     NotificationCenter.default.post(name: Self.shortcutsChangedNotification, object: self)
   }
 
-  @objc func unregisterShortcuts() {
+  func unregisterShortcuts() {
     guard areShortcutsEnabled else {
       return
     }

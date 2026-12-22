@@ -2,40 +2,36 @@ import AppKit
 import SwiftUI
 
 /// What the menu bar panel asks of the rest of the app. The app delegate implements it.
-@objc(LensStatusPanelDelegate)
-public protocol LensStatusPanelDelegate: AnyObject {
-  /// Performs a `WindowAction` raw value on the frontmost window, as its shortcut would.
-  func statusPanelPerformAction(_ actionName: String)
-  /// Lays out a half or corner at a specific size.
-  func statusPanelPerformAction(_ actionName: String, fractionNumerator: Double, fractionDenominator: Double)
-  func statusPanelUndo()
-  func statusPanelRedo()
+protocol LensStatusPanelDelegate: AnyObject {
+  /// Does what the target's shortcut would.
+  func statusPanelPerform(_ target: ShortcutTarget)
+  /// Lays out a half, corner or center band at a specific size.
+  func statusPanelPerform(_ action: WindowAction, fraction: Fraction)
   /// Opens Settings on the Layouts tab, where shortcuts are edited.
   func statusPanelShowShortcuts()
   /// Opens Settings on the General tab.
   func statusPanelShowSettings()
   /// The frontmost window's frame in accessibility coordinates (top-left origin), or `CGRect.null`.
   func statusPanelFrontmostWindowRect() -> CGRect
-  /// Display strings for the current shortcuts, keyed by `WindowAction` raw value.
-  func statusPanelShortcutDisplayStrings() -> [String: String]
+  /// Display strings for the current shortcuts, keyed by what they do.
+  func statusPanelShortcutDisplayStrings() -> [ShortcutTarget: String]
 }
 
 /// The panel that drops down from the status item: a grid of every layout for the frontmost window,
 /// its current size, Undo and Redo, and a row of app controls (shortcuts, snap HUD, appearance,
-/// settings, about) above Quit. It replaces the old status menu.
+/// settings, about) above Quit.
 ///
 /// It is a non-activating panel rather than an `NSPopover`, so clicking in it never brings
 /// Lens to the front: the window being moved stays the frontmost one.
-@objc(LensStatusPanel)
-public final class LensStatusPanel: NSObject {
-  @objc public weak var delegate: LensStatusPanelDelegate?
+final class LensStatusPanel: NSObject {
+  weak var delegate: LensStatusPanelDelegate?
 
   private let model = StatusPanelModel()
   private var panel: NSPanel?
   private var eventMonitors: [Any] = []
   private var updaterObserver: NSObjectProtocol?
 
-  public override init() {
+  override init() {
     super.init()
     model.update = UpdateBanner.current
     updaterObserver = NotificationCenter.default.addObserver(
@@ -74,13 +70,12 @@ public final class LensStatusPanel: NSObject {
     }
   }
 
-  @objc public var isShown: Bool {
+  var isShown: Bool {
     panel?.isVisible ?? false
   }
 
   /// Shows the panel below `button`, or hides it if it is already showing.
-  @objc(toggleRelativeToButton:)
-  public func toggle(relativeTo button: NSStatusBarButton) {
+  func toggle(relativeTo button: NSStatusBarButton) {
     if isShown {
       close()
     } else {
@@ -88,7 +83,7 @@ public final class LensStatusPanel: NSObject {
     }
   }
 
-  @objc public func close() {
+  func close() {
     eventMonitors.forEach(NSEvent.removeMonitor)
     eventMonitors.removeAll()
     panel?.orderOut(nil)
@@ -96,7 +91,7 @@ public final class LensStatusPanel: NSObject {
 
   /// Shows the panel at the top of the screen with the mouse, for the keyboard shortcut when there
   /// is no menu bar icon to hang it from. Hides it if it is already showing.
-  @objc public func toggleWithoutButton() {
+  func toggleWithoutButton() {
     if isShown {
       close()
       return
@@ -204,7 +199,7 @@ public final class LensStatusPanel: NSObject {
         slot: slot,
         name: LensWorkspaces.shared.name(slot: slot),
         isEmpty: workspace?.windows.isEmpty ?? true,
-        shortcut: model.shortcuts[LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? ""])
+        shortcut: model.shortcuts[.command(.restoreWorkspace(slot))])
     }
   }
 
@@ -228,22 +223,21 @@ public final class LensStatusPanel: NSObject {
     }
     switch command {
     case .action(let action):
-      delegate.statusPanelPerformAction(action.rawValue)
+      delegate.statusPanelPerform(.layout(action))
     case .size(let action, let fraction):
-      delegate.statusPanelPerformAction(
-        action.rawValue, fractionNumerator: fraction.numerator, fractionDenominator: fraction.denominator)
+      delegate.statusPanelPerform(action, fraction: fraction)
     case .restoreWorkspace(let slot):
       close()
-      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && !$0.isSaveWorkspace }?.rawValue ?? "")
+      delegate.statusPanelPerform(.command(.restoreWorkspace(slot)))
       return
     case .saveWorkspace(let slot):
       close()
-      delegate.statusPanelPerformAction(LensCommand.allCases.first { $0.workspaceSlot == slot && $0.isSaveWorkspace }?.rawValue ?? "")
+      delegate.statusPanelPerform(.command(.saveWorkspace(slot)))
       return
     case .undo:
-      delegate.statusPanelUndo()
+      delegate.statusPanelPerform(.undo)
     case .redo:
-      delegate.statusPanelRedo()
+      delegate.statusPanelPerform(.redo)
     case .shortcuts:
       close()
       delegate.statusPanelShowShortcuts()
@@ -340,8 +334,8 @@ public final class LensStatusPanel: NSObject {
     {
       eventMonitors.append(monitor)
     }
-    // Escape closes it. The panel never becomes key, so watch keys system-wide; this needs the
-    // accessibility access Lens already has.
+    // Escape closes it even when another window has the keyboard. Watching keys system-wide needs
+    // the accessibility access Lens already has.
     if let monitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
       if event.keyCode == 53 {
         self?.close()
@@ -483,7 +477,7 @@ final class StatusPanelModel: ObservableObject {
   @Published var workspaces: [WorkspaceChip] = []
   @Published var appName = ""
   @Published var match: LayoutMatch?
-  @Published var shortcuts: [String: String] = [:]
+  @Published var shortcuts: [ShortcutTarget: String] = [:]
   @Published var snapHUDEnabled = true
   @Published var appearance = AppearancePreference.system
   @Published var update: UpdateBanner?
@@ -522,7 +516,7 @@ struct StatusPanelView: View {
         ForEach(PanelKeyboard.tiles, id: \.self) { action in
           LayoutTile(
             action: action,
-            shortcut: model.shortcuts[action.rawValue],
+            shortcut: model.shortcuts[.layout(action)],
             isCurrent: model.match?.action == action,
             isFocused: model.focusedAction == action,
             isDimmed: !model.matchesFilter(action)
@@ -549,7 +543,7 @@ struct StatusPanelView: View {
       }
 
       if let match = model.match, !match.action.sessionSizes.isEmpty {
-        SizeStrip(match: match, shortcut: model.shortcuts[match.action.rawValue]) { fraction in
+        SizeStrip(match: match, shortcut: model.shortcuts[.layout(match.action)]) { fraction in
           perform(.size(match.action, fraction))
         }
       }
@@ -572,10 +566,10 @@ struct StatusPanelView: View {
       }
 
       HStack(spacing: 6) {
-        PanelButton(title: "Undo", shortcut: model.shortcuts[LensWindowPositionManager.undoAction]) {
+        PanelButton(title: "Undo", shortcut: model.shortcuts[.undo]) {
           perform(.undo)
         }
-        PanelButton(title: "Redo", shortcut: model.shortcuts[LensWindowPositionManager.redoAction]) {
+        PanelButton(title: "Redo", shortcut: model.shortcuts[.redo]) {
           perform(.redo)
         }
       }

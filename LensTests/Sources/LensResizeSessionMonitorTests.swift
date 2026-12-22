@@ -24,7 +24,7 @@ final class LensResizeSessionMonitorTests: XCTestCase {
   }
 
   func testASessionLastsUntilAModifierIsReleased() {
-    _ = monitor.layout(forAction: WindowAction.leftHalf.rawValue)
+    _ = monitor.layout(for: .leftHalf)
     monitor.checkModifiers()
     XCTAssertTrue(monitor.isSessionActive)
     XCTAssertEqual(endCount, 0)
@@ -38,7 +38,7 @@ final class LensResizeSessionMonitorTests: XCTestCase {
 
   func testOtherFlagsDoNotMatter() {
     modifiers = held | CGEventFlags.maskAlphaShift.rawValue | CGEventFlags.maskNumericPad.rawValue
-    _ = monitor.layout(forAction: WindowAction.leftHalf.rawValue)
+    _ = monitor.layout(for: .leftHalf)
 
     modifiers = held
     monitor.checkModifiers()
@@ -47,21 +47,21 @@ final class LensResizeSessionMonitorTests: XCTestCase {
   }
 
   func testTheArrowKeysDriveACenterTopSessionWhateverShortcutTheyBelongTo() {
-    _ = monitor.layout(forAction: WindowAction.centerTop.rawValue, keyCode: kVK_UpArrow)
-    XCTAssertEqual(monitor.activeCenterBandAction, WindowAction.centerTop.rawValue)
+    _ = monitor.layout(for: .centerTop, keyCode: kVK_UpArrow)
+    XCTAssertEqual(monitor.activeCenterBandAction, .centerTop)
 
     // Ctrl+Cmd+Left is Top Left's shortcut, but during the session it narrows Center Top.
-    let layout = monitor.layout(forAction: WindowAction.upperLeft.rawValue, keyCode: kVK_LeftArrow)
-    XCTAssertEqual(layout.action, WindowAction.centerTop.rawValue)
+    let layout = monitor.layout(for: .upperLeft, keyCode: kVK_LeftArrow)
+    XCTAssertEqual(layout.action, .centerTop)
 
-    _ = monitor.layout(forAction: WindowAction.centerBottom.rawValue, keyCode: kVK_DownArrow)
-    XCTAssertEqual(monitor.activeCenterBandAction, WindowAction.centerBottom.rawValue)
+    _ = monitor.layout(for: .centerBottom, keyCode: kVK_DownArrow)
+    XCTAssertEqual(monitor.activeCenterBandAction, .centerBottom)
   }
 
   func testNoSessionStartsWithoutModifiers() {
     modifiers = 0
 
-    _ = monitor.layout(forAction: WindowAction.leftHalf.rawValue)
+    _ = monitor.layout(for: .leftHalf)
 
     XCTAssertFalse(monitor.isSessionActive)
   }

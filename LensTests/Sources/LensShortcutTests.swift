@@ -58,17 +58,12 @@ final class LensShortcutTests: XCTestCase {
       LensShortcut(shortcutName: "MoveToCenter", shortcutKeyBinding: "alt+cmd+c").shortcutKeyBinding, "alt+cmd+c")
   }
 
-  func testProvideTheWindowAction() {
-    XCTAssertEqual(optionCommandC().windowAction, WindowAction.center.rawValue)
-    XCTAssertEqual(optionCommandC(name: "UndoLastMove").windowAction, LensWindowPositionManager.undoAction)
-    XCTAssertEqual(optionCommandC(name: "Unknown").windowAction, LensShortcut.noWindowAction)
-    XCTAssertEqual(optionCommandC(name: nil).windowAction, LensShortcut.noWindowAction)
-  }
-
-  func testEveryShortcutNameHasAWindowAction() {
-    for name in LensShortcutNames.all {
-      XCTAssertNotEqual(optionCommandC(name: name).windowAction, LensShortcut.noWindowAction, name)
-    }
+  func testProvideTheTarget() {
+    XCTAssertEqual(optionCommandC().target, .layout(.center))
+    XCTAssertEqual(optionCommandC(name: "UndoLastMove").target, .undo)
+    XCTAssertEqual(optionCommandC(name: "SaveWorkspace3").target, .command(.saveWorkspace(2)))
+    XCTAssertNil(optionCommandC(name: "Unknown").target)
+    XCTAssertNil(optionCommandC(name: nil).target)
   }
 
   func testSupportEquality() {

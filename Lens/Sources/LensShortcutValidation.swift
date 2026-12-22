@@ -2,14 +2,11 @@ import Carbon
 import Foundation
 
 /// Decides whether a newly recorded shortcut can be used.
-@objc(LensShortcutValidator)
 protocol LensShortcutValidator: NSObjectProtocol {
-  @objc(isShortcutValid:shortcutManager:)
   func isShortcutValid(_ shortcut: LensShortcut, shortcutManager: LensShortcutManager) -> Bool
 }
 
 /// Rejects a shortcut that another Lens action already uses.
-@objc(LensRegisteredShortcutValidator)
 final class LensRegisteredShortcutValidator: NSObject, LensShortcutValidator {
   func isShortcutValid(_ shortcut: LensShortcut, shortcutManager: LensShortcutManager) -> Bool {
     !shortcutManager.doesShortcutExist(shortcut)
@@ -19,7 +16,6 @@ final class LensRegisteredShortcutValidator: NSObject, LensShortcutValidator {
 /// Checks a recorded shortcut against the enabled system-wide shortcuts (System Settings ›
 /// Keyboard › Keyboard Shortcuts) and then against its validators. On failure, the error's
 /// description and recovery suggestion are ready to show in an alert.
-@objc(LensShortcutValidation)
 final class LensShortcutValidation: NSObject {
   private let shortcutManager: LensShortcutManager
   private let validators: [LensShortcutValidator]
@@ -37,7 +33,6 @@ final class LensShortcutValidation: NSObject {
     super.init()
   }
 
-  @objc(initWithShortcutManager:validators:)
   convenience init(shortcutManager: LensShortcutManager, validators: [LensShortcutValidator]) {
     self.init(
       shortcutManager: shortcutManager, validators: validators,
@@ -45,7 +40,6 @@ final class LensShortcutValidation: NSObject {
   }
 
   /// Throws an error ready for an alert if the shortcut can't be used.
-  @objc(isShortcutValid:error:)
   func validate(_ shortcut: LensShortcut) throws {
     if systemShortcuts().contains(where: {
       shortcut.shortcutKeyCode == $0.keyCode && shortcut.containsModifiers($0.modifiers)

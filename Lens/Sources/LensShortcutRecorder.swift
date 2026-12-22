@@ -2,19 +2,15 @@ import Carbon
 import Cocoa
 
 /// Told when a shortcut recorder records a new shortcut or the user clears its shortcut.
-@objc(LensShortcutRecorderDelegate)
 protocol LensShortcutRecorderDelegate: NSObjectProtocol {
-  @objc(shortcutRecorder:didReceiveNewShortcut:)
   func shortcutRecorder(_ shortcutRecorder: LensShortcutRecorder, didReceiveNewShortcut shortcut: LensShortcut)
 
-  @objc(shortcutRecorder:didClearExistingShortcut:)
   func shortcutRecorder(_ shortcutRecorder: LensShortcutRecorder, didClearExistingShortcut shortcut: LensShortcut)
 }
 
 /// The pill-shaped control in the settings window that shows a shortcut and records a new one:
 /// click it, then press the keys. The badge on its right clears the shortcut, or while recording
 /// stops recording.
-@objc(LensShortcutRecorder)
 final class LensShortcutRecorder: NSView {
   private static let trackingAreaOptions: NSTrackingArea.Options = [
     .mouseEnteredAndExited, .activeWhenFirstResponder, .enabledDuringMouseDrag,
@@ -28,11 +24,11 @@ final class LensShortcutRecorder: NSView {
     kVK_F11, kVK_F12, kVK_F13, kVK_F14, kVK_F15, kVK_F16, kVK_F17, kVK_F18, kVK_F19, kVK_F20,
   ]
 
-  @objc var shortcutName: String?
-  @objc var shortcutValidation: LensShortcutValidation?
-  @objc weak var delegate: LensShortcutRecorderDelegate?
+  var shortcutName: String?
+  var shortcutValidation: LensShortcutValidation?
+  weak var delegate: LensShortcutRecorderDelegate?
 
-  @objc var shortcut: LensShortcut? {
+  var shortcut: LensShortcut? {
     didSet {
       updateTrackingArea()
       needsDisplay = true
@@ -51,7 +47,7 @@ final class LensShortcutRecorder: NSView {
   }
   var restoreSystemShortcuts: (UnsafeMutableRawPointer) -> Void = { PopSymbolicHotKeyMode($0) }
 
-  @objc override init(frame frameRect: NSRect) {
+  override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
     updateTrackingArea()
   }

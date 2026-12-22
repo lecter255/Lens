@@ -23,7 +23,8 @@ class LensWindowCalculationTestCase: XCTestCase {
       window,
       visibleFrameOfSourceScreen: visibleFrameSourceScreen,
       visibleFrameOfDestinationScreen: visibleFrameDestinationScreen,
-      action: action.rawValue)
-    XCTAssertEqual(result?.windowRect, expected, "\(action) from \(window)", file: file, line: line)
+      action: action,
+      fraction: .oneHalf)
+    XCTAssertEqual(result, expected, "\(action) from \(window)", file: file, line: line)
   }
 }

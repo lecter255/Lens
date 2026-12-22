@@ -1,33 +1,12 @@
 import Cocoa
 
 /// The app delegate, created by `Lens.xib`: sets up the shortcuts, the status item and its
-/// menu, the settings window and the first-run tour, and turns the shortcuts off in apps where
+/// panel, the settings window and the first-run tour, and turns the shortcuts off in apps where
 /// they shouldn't fire.
 @objc(LensAppDelegate)
-final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  @IBOutlet var statusItemMenu: NSMenu!
-  @IBOutlet var moveToCenterShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToFullscreenShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToLeftShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToRightShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToTopShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToBottomShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToUpperLeftShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToLowerLeftShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToUpperRightShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToLowerRightShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToNextDisplayShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToPreviousDisplayShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToNextThirdShortcutMenuItem: NSMenuItem!
-  @IBOutlet var moveToPreviousThirdShortcutMenuItem: NSMenuItem!
-  @IBOutlet var makeLargerShortcutMenuItem: NSMenuItem!
-  @IBOutlet var makeSmallerShortcutMenuItem: NSMenuItem!
-  @IBOutlet var undoLastMoveShortcutMenuItem: NSMenuItem!
-  @IBOutlet var redoLastMoveShortcutMenuItem: NSMenuItem!
-
+final class LensAppDelegate: NSObject, NSApplicationDelegate {
   private var statusPanel: LensStatusPanel?
   private var onboardingWindowController: LensOnboardingWindowController?
-  private var shortcutMenuItems: [String: NSMenuItem] = [:]
   private var statusItem: NSStatusItem?
   private var shortcutStorage: LensShortcutStorage!
   private var shortcutManager: LensShortcutManager!
@@ -35,7 +14,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var preferencesController: LensPreferencesController!
   private var blacklistedApplications: Set<String> = []
   private var accessibilityDialog: LensAccessibilityDialog?
-  private var displaySettingsMenu: LensDisplaySettingsMenu?
 
   static var isRunningUnitTests: Bool {
     ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
@@ -59,8 +37,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let observers: [(Selector, Notification.Name)] = [
       (#selector(enableStatusItem), Notification.Name("LensStatusItemEnabledNotification")),
       (#selector(disableStatusItem), Notification.Name("LensStatusItemDisabledNotification")),
-      (#selector(updateShortcutMenuItems), LensShortcutManager.shortcutsChangedNotification),
-      (#selector(menuDidSendAction(_:)), NSMenu.didSendActionNotification),
       (#selector(inputSourceSelectionDidChange), NSTextInputContext.keyboardSelectionDidChangeNotification),
     ]
     for (selector, name) in observers {
@@ -75,27 +51,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     LensSettingsFolder.migrate()
     LensUtilities.registerDefaults(for: .main)
     LensAppearance.shared.start()
-    let menuItems: [String: NSMenuItem?] = [
-      "MoveToCenter": moveToCenterShortcutMenuItem,
-      "MoveToFullscreen": moveToFullscreenShortcutMenuItem,
-      "MoveToLeftHalf": moveToLeftShortcutMenuItem,
-      "MoveToRightHalf": moveToRightShortcutMenuItem,
-      "MoveToTopHalf": moveToTopShortcutMenuItem,
-      "MoveToBottomHalf": moveToBottomShortcutMenuItem,
-      "MoveToUpperLeft": moveToUpperLeftShortcutMenuItem,
-      "MoveToLowerLeft": moveToLowerLeftShortcutMenuItem,
-      "MoveToUpperRight": moveToUpperRightShortcutMenuItem,
-      "MoveToLowerRight": moveToLowerRightShortcutMenuItem,
-      "MoveToNextDisplay": moveToNextDisplayShortcutMenuItem,
-      "MoveToPreviousDisplay": moveToPreviousDisplayShortcutMenuItem,
-      "MoveToNextThird": moveToNextThirdShortcutMenuItem,
-      "MoveToPreviousThird": moveToPreviousThirdShortcutMenuItem,
-      "MakeLarger": makeLargerShortcutMenuItem,
-      "MakeSmaller": makeSmallerShortcutMenuItem,
-      "UndoLastMove": undoLastMoveShortcutMenuItem,
-      "RedoLastMove": redoLastMoveShortcutMenuItem,
-    ]
-    shortcutMenuItems = menuItems.compactMapValues { $0 }
     let userDefaults = UserDefaults.standard
     // Always disable shortcuts while Lens itself is frontmost so the shortcut recorder in the
     // preferences window can capture key combinations that are already registered as hot keys.
@@ -111,14 +66,12 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       windowPositionCalculator: LensWindowPositionCalculator(),
       sharedWorkspace: .shared)
     windowPositionManager.showsSnapHUD = true
-    addDisplaySettingsMenuItems()
     preferencesController = LensPreferencesController(shortcutManager: shortcutManager)
     manageShortcuts()
     disableShortcutsIfFrontmostApplicationIsBlacklisted()
     if userDefaults.bool(forKey: "StatusItemEnabled") {
       enableStatusItem()
     }
-    updateShortcutMenuItems()
     notificationCenter.addObserver(
       self, selector: #selector(showOnboarding),
       name: Notification.Name(LensOnboardingWindowController.showNotificationName), object: nil)
@@ -136,7 +89,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-    showPreferencesWindow(self)
+    preferencesController.showWindow(self)
     return true
   }
 
@@ -160,7 +113,9 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       guard let self = self else {
         return
       }
-      self.moveFrontmostWindow(action: shortcut.windowAction, keyCode: shortcut.shortcutKeyCode)
+      if let target = shortcut.target {
+        self.perform(target, keyCode: shortcut.shortcutKeyCode)
+      }
       self.updateCenterBandSessionKeys(modifiers: shortcut.shortcutModifiers)
       // Lets the first-run tour see the shortcut even when the hot key took the key press first.
       NotificationCenter.default.post(
@@ -179,7 +134,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self.shortcutManager.endSessionKeys()
         return
       }
-      self.moveFrontmostWindow(action: centerBand, keyCode: keyCode)
+      self.perform(.layout(centerBand), keyCode: keyCode)
       if self.windowPositionManager.activeCenterBandAction == nil {
         self.shortcutManager.endSessionKeys()
       }
@@ -199,28 +154,23 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
   }
 
-  /// Runs a shortcut's action: a Lens command, or a layout for the frontmost window. `keyCode` is
-  /// the shortcut's key, or -1 when the action doesn't come from a key press.
-  private func moveFrontmostWindow(action: String, keyCode: Int = -1) {
-    if action.hasPrefix(LensCommand.prefix) {
-      if let command = LensCommand(rawValue: action) {
-        perform(command)
-      }
-      return
+  /// Does what a shortcut, tile or button asks for. `keyCode` is the key that was pressed, or nil when
+  /// it wasn't a key press.
+  private func perform(_ target: ShortcutTarget, keyCode: Int? = nil) {
+    switch target {
+    case .layout(let action):
+      windowPositionManager.moveWindow(
+        LensAccessibilityElement.frontmostWindowElement(), action: action, keyCode: keyCode)
+    case .undo:
+      windowPositionManager.undoLastWindowAction()
+    case .redo:
+      windowPositionManager.redoLastWindowAction()
+    case .command(let command):
+      perform(command)
     }
-    windowPositionManager.moveFrontmostWindowElement(
-      LensAccessibilityElement.frontmostWindowElement(), action: action, keyCode: keyCode)
   }
 
-  private func perform(_ command: LensCommand) {
-    if let slot = command.workspaceSlot {
-      performWorkspace(slot: slot, save: command.isSaveWorkspace)
-      return
-    }
-    if let direction = command.focusDirection {
-      LensFocus.focus(direction)
-      return
-    }
+  private func perform(_ command: AppCommand) {
     switch command {
     case .showLayoutPanel:
       if let button = statusItem?.button, let statusPanel = statusPanel {
@@ -246,13 +196,17 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
       }
       overlay.toggle(shortcuts: shortcuts)
-    default:
-      break
+    case .restoreWorkspace(let slot):
+      performWorkspace(slot: slot, save: false)
+    case .saveWorkspace(let slot):
+      performWorkspace(slot: slot, save: true)
+    case .focus(let direction):
+      LensFocus.focus(direction)
     }
   }
 
   /// Saves or restores a workspace and says what happened in the snap HUD.
-  func performWorkspace(slot: Int, save: Bool) {
+  private func performWorkspace(slot: Int, save: Bool) {
     let workspaces = LensWorkspaces.shared
     let name = workspaces.name(slot: slot)
     if save {
@@ -270,42 +224,9 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       "\(name) restored", detail: moved == 1 ? "1 window moved" : "\(moved) windows moved")
   }
 
-  private func moveFrontmostWindow(_ action: WindowAction) {
-    moveFrontmostWindow(action: action.rawValue)
-  }
+  // MARK: - System Settings
 
-  // MARK: - Menu actions
-
-  @IBAction func showPreferencesWindow(_ sender: Any?) {
-    preferencesController.showWindow(sender)
-  }
-
-  @IBAction func moveFrontmostWindowToFullscreen(_ sender: Any?) { moveFrontmostWindow(.fullscreen) }
-  @IBAction func moveFrontmostWindowToCenter(_ sender: Any?) { moveFrontmostWindow(.center) }
-  @IBAction func moveFrontmostWindowToLeftHalf(_ sender: Any?) { moveFrontmostWindow(.leftHalf) }
-  @IBAction func moveFrontmostWindowToRightHalf(_ sender: Any?) { moveFrontmostWindow(.rightHalf) }
-  @IBAction func moveFrontmostWindowToTopHalf(_ sender: Any?) { moveFrontmostWindow(.topHalf) }
-  @IBAction func moveFrontmostWindowToBottomHalf(_ sender: Any?) { moveFrontmostWindow(.bottomHalf) }
-  @IBAction func moveFrontmostWindowToUpperLeft(_ sender: Any?) { moveFrontmostWindow(.upperLeft) }
-  @IBAction func moveFrontmostWindowToLowerLeft(_ sender: Any?) { moveFrontmostWindow(.lowerLeft) }
-  @IBAction func moveFrontmostWindowToUpperRight(_ sender: Any?) { moveFrontmostWindow(.upperRight) }
-  @IBAction func moveFrontmostWindowToLowerRight(_ sender: Any?) { moveFrontmostWindow(.lowerRight) }
-  @IBAction func moveFrontmostWindowToNextDisplay(_ sender: Any?) { moveFrontmostWindow(.nextDisplay) }
-  @IBAction func moveFrontmostWindowToPreviousDisplay(_ sender: Any?) { moveFrontmostWindow(.previousDisplay) }
-  @IBAction func moveFrontmostWindowToNextThird(_ sender: Any?) { moveFrontmostWindow(.nextThird) }
-  @IBAction func moveFrontmostWindowToPreviousThird(_ sender: Any?) { moveFrontmostWindow(.previousThird) }
-  @IBAction func makeFrontmostWindowLarger(_ sender: Any?) { moveFrontmostWindow(.larger) }
-  @IBAction func makeFrontmostWindowSmaller(_ sender: Any?) { moveFrontmostWindow(.smaller) }
-
-  @IBAction func undoLastWindowAction(_ sender: Any?) {
-    windowPositionManager.undoLastWindowAction()
-  }
-
-  @IBAction func redoLastWindowAction(_ sender: Any?) {
-    windowPositionManager.redoLastWindowAction()
-  }
-
-  @IBAction func openSystemPreferences(_ sender: Any?) {
+  private func openSystemPreferences() {
     // This URL opens Privacy & Security > Accessibility in both System Preferences (macOS 12 and
     // earlier) and System Settings (macOS 13+). The dialog stays open as a reminder and closes
     // itself once access is granted.
@@ -323,7 +244,7 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // An ordinary window, not an app-modal one, so the menu bar item and settings keep working;
     // it closes itself as soon as access is granted.
     let dialog = accessibilityDialog ?? LensAccessibilityDialog()
-    dialog.openSettings = { [weak self] in self?.openSystemPreferences(nil) }
+    dialog.openSettings = { [weak self] in self?.openSystemPreferences() }
     accessibilityDialog = dialog
     dialog.showIfNeeded()
   }
@@ -348,25 +269,12 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   // MARK: - Status item
 
-  /// Adds the Appearance submenu and the "Show Snap HUD" toggle just above Preferences.
-  private func addDisplaySettingsMenuItems() {
-    let menu = LensDisplaySettingsMenu()
-    displaySettingsMenu = menu
-    var index = statusItemMenu.items.firstIndex { $0.action == #selector(showPreferencesWindow(_:)) }
-      ?? statusItemMenu.numberOfItems
-    for menuItem in menu.menuItems {
-      statusItemMenu.insertItem(menuItem, at: index)
-      index += 1
-    }
-    statusItemMenu.insertItem(.separator(), at: index)
-  }
-
   @objc private func enableStatusItem() {
     if statusItem != nil {
       return
     }
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    // Any click opens the layout panel, which holds everything the old status menu did.
+    // Any click opens the layout panel.
     item.button?.target = self
     item.button?.action = #selector(statusItemClicked(_:))
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -429,20 +337,6 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   // MARK: - Shortcuts
 
-  /// Shows each shortcut's keys next to its item in the status menu.
-  @objc private func updateShortcutMenuItems() {
-    for (shortcutName, menuItem) in shortcutMenuItems {
-      if let shortcut = shortcutManager.shortcut(forShortcutName: shortcutName) {
-        menuItem.keyEquivalent = LensShortcutTranslations.translateKeyCode(shortcut.shortcutKeyCode).lowercased()
-        menuItem.keyEquivalentModifierMask = NSEvent.ModifierFlags(
-          rawValue: LensShortcutTranslations.convertModifiersToCocoaIfNecessary(shortcut.shortcutModifiers))
-      } else {
-        menuItem.keyEquivalent = ""
-        menuItem.keyEquivalentModifierMask = []
-      }
-    }
-  }
-
   private func shortcutsAreOff(in bundleIdentifier: String?) -> Bool {
     guard let bundleIdentifier = bundleIdentifier else {
       return false
@@ -478,22 +372,8 @@ final class LensAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
   }
 
-  @objc private func menuDidSendAction(_ notification: Notification) {
-    let menuItem = notification.userInfo?["MenuItem"] as? NSMenuItem
-    if menuItem?.tag == -1 {
-      NSApp.activate(ignoringOtherApps: true)
-    }
-  }
-
   @objc private func inputSourceSelectionDidChange() {
     preferencesController.loadRegisteredShortcuts()
-    updateShortcutMenuItems()
-  }
-
-  // MARK: - NSMenuDelegate
-
-  func menuWillOpen(_ menu: NSMenu) {
-    displaySettingsMenu?.refresh()
   }
 }
 
@@ -525,37 +405,31 @@ extension LensAppDelegate: LensOnboardingDelegate {
   }
 
   func onboardingPerformShortcut(named shortcutName: String) {
-    guard let shortcut = shortcutManager.shortcut(forShortcutName: shortcutName) else {
-      return
+    if let target = shortcutManager.shortcut(forShortcutName: shortcutName)?.target {
+      perform(target)
     }
-    moveFrontmostWindow(action: shortcut.windowAction)
   }
 
   func onboardingOpenAccessibilitySettings() {
-    openSystemPreferences(self)
+    openSystemPreferences()
   }
 
   func onboardingShowSettings() {
     NSApp.activate(ignoringOtherApps: true)
-    showPreferencesWindow(self)
+    preferencesController.showWindow(self)
   }
 }
 
 // MARK: - LensStatusPanelDelegate
 
 extension LensAppDelegate: LensStatusPanelDelegate {
-  func statusPanelPerformAction(_ actionName: String) {
-    moveFrontmostWindow(action: actionName)
+  func statusPanelPerform(_ target: ShortcutTarget) {
+    perform(target)
   }
 
-  func statusPanelPerformAction(_ actionName: String, fractionNumerator: Double, fractionDenominator: Double) {
-    windowPositionManager.moveFrontmostWindowElement(
-      LensAccessibilityElement.frontmostWindowElement(), action: actionName,
-      fractionNumerator: fractionNumerator, fractionDenominator: fractionDenominator)
-  }
-
-  func statusPanelUndo() {
-    windowPositionManager.undoLastWindowAction()
+  func statusPanelPerform(_ action: WindowAction, fraction: Fraction) {
+    windowPositionManager.moveWindow(
+      LensAccessibilityElement.frontmostWindowElement(), action: action, fraction: fraction)
   }
 
   func statusPanelShowShortcuts() {
@@ -568,10 +442,6 @@ extension LensAppDelegate: LensStatusPanelDelegate {
     preferencesController.showWindow(tab: .general)
   }
 
-  func statusPanelRedo() {
-    windowPositionManager.redoLastWindowAction()
-  }
-
   func statusPanelFrontmostWindowRect() -> CGRect {
     guard let element = LensAccessibilityElement.frontmostWindowElement(), !element.isSheet(),
       !element.isSystemDialog()
@@ -581,10 +451,12 @@ extension LensAppDelegate: LensStatusPanelDelegate {
     return element.rectOfElement()
   }
 
-  func statusPanelShortcutDisplayStrings() -> [String: String] {
-    var displayStrings: [String: String] = [:]
+  func statusPanelShortcutDisplayStrings() -> [ShortcutTarget: String] {
+    var displayStrings: [ShortcutTarget: String] = [:]
     for shortcut in shortcutManager.shortcuts() where !shortcut.isClearedShortcut() {
-      displayStrings[shortcut.windowAction] = shortcut.displayString()
+      if let target = shortcut.target {
+        displayStrings[target] = shortcut.displayString()
+      }
     }
     return displayStrings
   }

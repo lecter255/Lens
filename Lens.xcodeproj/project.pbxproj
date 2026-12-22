@@ -63,7 +63,6 @@
 		174C92E445F7D202732064C1 /* LensGridOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC890645596005006B8D14D3 /* LensGridOverlay.swift */; };
 		16E37D6DB37BC8D0F86FCCED /* LensWorkspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */; };
 		CB87BC815F22436E7BC791B8 /* LensUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */; };
-		A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F482EC7CA771F07B4889E7B1 /* LensCommands.swift */; };
 		A286B028227B186927866A05 /* LensShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA93C92F5619ECF9D712790 /* LensShortcut.swift */; };
 		C6D2186009460D0A559C4953 /* LensShortcutStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */; };
 		CAF0AB4D470CB989F1A34841 /* LensWindowMovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29407D3695250659A2C61A2C /* LensWindowMovers.swift */; };
@@ -71,8 +70,6 @@
 		7048422470FA91DA9E86439C /* LensWindowPositionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754DE3595F4662C937F87FD9 /* LensWindowPositionCalculator.swift */; };
 		99CC6DED15B3498DFC78FE9B /* LensScreenDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE9F8CF6E6C8493CCCDDE4 /* LensScreenDetector.swift */; };
 		98998727366D58378A7FD632 /* LensAccessibilityElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF618CADC44F10B536BA02F /* LensAccessibilityElement.swift */; };
-		32E92B38A671D2E0C47EF6D4 /* LensWindowPositionCalculationResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA0690D3A97E735A0FD99C0 /* LensWindowPositionCalculationResult.swift */; };
-		288984F618C9053B4326F560 /* LensScreenDetectionResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D95810FF84E123C79D0B3A /* LensScreenDetectionResult.swift */; };
 		E658CE0DB4E1D8C84523930D /* LensHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0514465647802E932E8F27C3 /* LensHistory.swift */; };
 		3CA128B6F943C490E14DBA27 /* SnapFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BC041A2245365E5A06A2CE0 /* SnapFeedback.swift */; };
 		335DEAC1F0ACDF0577A66F69 /* LensSnapHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A57E472E9762C94DE1A2600 /* LensSnapHUD.swift */; };
@@ -108,11 +105,9 @@
 		0706C0431191092B0068F04B /* Defaults.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Defaults.plist; path = "Lens/Resources/Property Lists/Defaults.plist"; sourceTree = "<group>"; };
 		2D1E1AB0147E06AD0021D73D /* Lens.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lens.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D1E1AD2147E07E50021D73D /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "Lens/Supporting Files/Info.plist"; sourceTree = "<group>"; };
-		2D2490DF1C7A5BD900A4282B /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = Lens/Resources/Localizations/fi.lproj/Lens.strings; sourceTree = "<group>"; };
 		2D2490E11C7A5BD900A4282B /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = fi; path = Lens/Resources/Localizations/fi.lproj/Credits.rtf; sourceTree = "<group>"; };
 		2D2490E21C7A5BD900A4282B /* fi */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = fi; path = Lens/Resources/Localizations/fi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2D2490E31C7A5BD900A4282B /* fi */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = fi; path = Lens/Resources/Localizations/fi.lproj/Localizable.strings; sourceTree = "<group>"; };
-		2D2A61A31DC2CD9C00D86193 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Lens/Resources/Localizations/es.lproj/Lens.strings; sourceTree = "<group>"; };
 		2D2A61A51DC2CD9C00D86193 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = es; path = Lens/Resources/Localizations/es.lproj/Credits.rtf; sourceTree = "<group>"; };
 		2D2A61A61DC2CD9C00D86193 /* es */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = es; path = Lens/Resources/Localizations/es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2D2A61A71DC2CD9C00D86193 /* es */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = es; path = Lens/Resources/Localizations/es.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -153,8 +148,6 @@
 		2DA23EFB1B7D736100C9E8EF /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Lens/Resources/Images.xcassets; sourceTree = "<group>"; };
 		2DA23EFD1B80FB6400C9E8EF /* it */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = it; path = Lens/Resources/Localizations/it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2DA23EFE1B80FF6F00C9E8EF /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Lens/Resources/Localizations/Base.lproj/Lens.xib; sourceTree = "<group>"; };
-		2DA23F031B81016B00C9E8EF /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = Lens/Resources/Localizations/fr.lproj/Lens.strings; sourceTree = "<group>"; };
-		2DA23F071B8109D400C9E8EF /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = Lens/Resources/Localizations/it.lproj/Lens.strings; sourceTree = "<group>"; };
 		2DA5B7C619F8BA79007EDE8E /* LensTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DA5B7C919F8BA79007EDE8E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = "Supporting Files/Info.plist"; sourceTree = "<group>"; };
 		2DC4E3CB1AD84E5C0022ABF0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = en; path = Lens/Resources/Localizations/en.lproj/Credits.rtf; sourceTree = "<group>"; };
@@ -162,7 +155,6 @@
 		2DC4E3CF1AD84E5C0022ABF0 /* en */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = en; path = Lens/Resources/Localizations/en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2DC4E3D91AD84E7F0022ABF0 /* it */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = it; path = Lens/Resources/Localizations/it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2DC4E3DA1AD84E7F0022ABF0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = it; path = Lens/Resources/Localizations/it.lproj/Credits.rtf; sourceTree = "<group>"; };
-		574F6A1A1C57BE40001A5679 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = Lens/Resources/Localizations/pt.lproj/Lens.strings; sourceTree = "<group>"; };
 		574F6A1C1C57BE40001A5679 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = pt; path = Lens/Resources/Localizations/pt.lproj/Credits.rtf; sourceTree = "<group>"; };
 		574F6A1D1C57BE40001A5679 /* pt */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = pt; path = Lens/Resources/Localizations/pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		574F6A1E1C57BE40001A5679 /* pt */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = pt; path = Lens/Resources/Localizations/pt.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -184,7 +176,6 @@
 		FC890645596005006B8D14D3 /* LensGridOverlay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensGridOverlay.swift; path = Lens/Sources/LensGridOverlay.swift; sourceTree = "<group>"; };
 		78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWorkspaces.swift; path = Lens/Sources/LensWorkspaces.swift; sourceTree = "<group>"; };
 		8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensUpdater.swift; path = Lens/Sources/LensUpdater.swift; sourceTree = "<group>"; };
-		F482EC7CA771F07B4889E7B1 /* LensCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensCommands.swift; path = Lens/Sources/LensCommands.swift; sourceTree = "<group>"; };
 		5FA93C92F5619ECF9D712790 /* LensShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensShortcut.swift; path = Lens/Sources/LensShortcut.swift; sourceTree = "<group>"; };
 		ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensShortcutStorage.swift; path = Lens/Sources/LensShortcutStorage.swift; sourceTree = "<group>"; };
 		29407D3695250659A2C61A2C /* LensWindowMovers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWindowMovers.swift; path = Lens/Sources/LensWindowMovers.swift; sourceTree = "<group>"; };
@@ -192,8 +183,6 @@
 		754DE3595F4662C937F87FD9 /* LensWindowPositionCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWindowPositionCalculator.swift; path = Lens/Sources/LensWindowPositionCalculator.swift; sourceTree = "<group>"; };
 		E4CE9F8CF6E6C8493CCCDDE4 /* LensScreenDetector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensScreenDetector.swift; path = Lens/Sources/LensScreenDetector.swift; sourceTree = "<group>"; };
 		5FF618CADC44F10B536BA02F /* LensAccessibilityElement.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensAccessibilityElement.swift; path = Lens/Sources/LensAccessibilityElement.swift; sourceTree = "<group>"; };
-		FEA0690D3A97E735A0FD99C0 /* LensWindowPositionCalculationResult.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensWindowPositionCalculationResult.swift; path = Lens/Sources/LensWindowPositionCalculationResult.swift; sourceTree = "<group>"; };
-		85D95810FF84E123C79D0B3A /* LensScreenDetectionResult.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensScreenDetectionResult.swift; path = Lens/Sources/LensScreenDetectionResult.swift; sourceTree = "<group>"; };
 		0514465647802E932E8F27C3 /* LensHistory.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensHistory.swift; path = Lens/Sources/LensHistory.swift; sourceTree = "<group>"; };
 		4BC041A2245365E5A06A2CE0 /* SnapFeedback.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SnapFeedback.swift; path = LensCore/Sources/LensCore/SnapFeedback.swift; sourceTree = "<group>"; };
 		5A57E472E9762C94DE1A2600 /* LensSnapHUD.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LensSnapHUD.swift; path = Lens/Sources/LensSnapHUD.swift; sourceTree = "<group>"; };
@@ -360,7 +349,6 @@
 				FC890645596005006B8D14D3 /* LensGridOverlay.swift */,
 				78C55C5392FFDE7657F8E114 /* LensWorkspaces.swift */,
 				8D344792C6A8B6BFA7AD44F0 /* LensUpdater.swift */,
-				F482EC7CA771F07B4889E7B1 /* LensCommands.swift */,
 				5FA93C92F5619ECF9D712790 /* LensShortcut.swift */,
 				ACC5E82D7DCEA66CCB6CB367 /* LensShortcutStorage.swift */,
 				29407D3695250659A2C61A2C /* LensWindowMovers.swift */,
@@ -368,8 +356,6 @@
 				754DE3595F4662C937F87FD9 /* LensWindowPositionCalculator.swift */,
 				E4CE9F8CF6E6C8493CCCDDE4 /* LensScreenDetector.swift */,
 				5FF618CADC44F10B536BA02F /* LensAccessibilityElement.swift */,
-				FEA0690D3A97E735A0FD99C0 /* LensWindowPositionCalculationResult.swift */,
-				85D95810FF84E123C79D0B3A /* LensScreenDetectionResult.swift */,
 				0514465647802E932E8F27C3 /* LensHistory.swift */,
 				5A57E472E9762C94DE1A2600 /* LensSnapHUD.swift */,
 				E70CDA9811447AFBFF754840 /* LensAppearance.swift */,
@@ -630,7 +616,6 @@
 				174C92E445F7D202732064C1 /* LensGridOverlay.swift in Sources */,
 				16E37D6DB37BC8D0F86FCCED /* LensWorkspaces.swift in Sources */,
 				CB87BC815F22436E7BC791B8 /* LensUpdater.swift in Sources */,
-				A442481221A42CDD5881CCAD /* LensCommands.swift in Sources */,
 				A286B028227B186927866A05 /* LensShortcut.swift in Sources */,
 				C6D2186009460D0A559C4953 /* LensShortcutStorage.swift in Sources */,
 				CAF0AB4D470CB989F1A34841 /* LensWindowMovers.swift in Sources */,
@@ -638,8 +623,6 @@
 				7048422470FA91DA9E86439C /* LensWindowPositionCalculator.swift in Sources */,
 				99CC6DED15B3498DFC78FE9B /* LensScreenDetector.swift in Sources */,
 				98998727366D58378A7FD632 /* LensAccessibilityElement.swift in Sources */,
-				32E92B38A671D2E0C47EF6D4 /* LensWindowPositionCalculationResult.swift in Sources */,
-				288984F618C9053B4326F560 /* LensScreenDetectionResult.swift in Sources */,
 				E658CE0DB4E1D8C84523930D /* LensHistory.swift in Sources */,
 				3CA128B6F943C490E14DBA27 /* SnapFeedback.swift in Sources */,
 				335DEAC1F0ACDF0577A66F69 /* LensSnapHUD.swift in Sources */,
@@ -751,11 +734,6 @@
 			isa = PBXVariantGroup;
 			children = (
 				2DA23EFE1B80FF6F00C9E8EF /* Base */,
-				2DA23F031B81016B00C9E8EF /* fr */,
-				2DA23F071B8109D400C9E8EF /* it */,
-				574F6A1A1C57BE40001A5679 /* pt */,
-				2D2490DF1C7A5BD900A4282B /* fi */,
-				2D2A61A31DC2CD9C00D86193 /* es */,
 			);
 			name = Lens.xib;
 			sourceTree = "<group>";

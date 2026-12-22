@@ -13,8 +13,7 @@ protocol LensWindowMover: AnyObject {
   func moveWindowRect(
     _ windowRect: CGRect,
     visibleFrameOfScreen: CGRect,
-    frontmostWindowElement: LensAccessibilityElement,
-    action: String)
+    frontmostWindowElement: LensAccessibilityElement)
 }
 
 /// Sets the window's frame.
@@ -28,8 +27,7 @@ final class LensStandardWindowMover: LensWindowMover {
   func moveWindowRect(
     _ windowRect: CGRect,
     visibleFrameOfScreen: CGRect,
-    frontmostWindowElement: LensAccessibilityElement,
-    action: String
+    frontmostWindowElement: LensAccessibilityElement
   ) {
     guard !frontmostWindowElement.rectOfElement().isNull else {
       return
@@ -37,7 +35,7 @@ final class LensStandardWindowMover: LensWindowMover {
     frontmostWindowElement.setRectOfElement(windowRect)
     innerWindowMover?.moveWindowRect(
       windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
-      frontmostWindowElement: frontmostWindowElement, action: action)
+      frontmostWindowElement: frontmostWindowElement)
   }
 }
 
@@ -54,8 +52,7 @@ final class LensQuantizedWindowMover: LensWindowMover {
   func moveWindowRect(
     _ windowRect: CGRect,
     visibleFrameOfScreen: CGRect,
-    frontmostWindowElement: LensAccessibilityElement,
-    action: String
+    frontmostWindowElement: LensAccessibilityElement
   ) {
     var movedWindowRect = frontmostWindowElement.rectOfElement()
     guard !movedWindowRect.isNull else {
@@ -87,7 +84,7 @@ final class LensQuantizedWindowMover: LensWindowMover {
     }
     innerWindowMover?.moveWindowRect(
       windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
-      frontmostWindowElement: frontmostWindowElement, action: action)
+      frontmostWindowElement: frontmostWindowElement)
   }
 }
 
@@ -109,12 +106,11 @@ final class LensBestEffortWindowMover: LensWindowMover {
   func moveWindowRect(
     _ windowRect: CGRect,
     visibleFrameOfScreen: CGRect,
-    frontmostWindowElement: LensAccessibilityElement,
-    action: String
+    frontmostWindowElement: LensAccessibilityElement
   ) {
     innerWindowMover?.moveWindowRect(
       windowRect, visibleFrameOfScreen: visibleFrameOfScreen,
-      frontmostWindowElement: frontmostWindowElement, action: action)
+      frontmostWindowElement: frontmostWindowElement)
     let movedWindowRect = frontmostWindowElement.rectOfElement()
     guard !movedWindowRect.isNull else {
       return

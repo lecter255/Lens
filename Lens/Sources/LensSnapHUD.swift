@@ -5,10 +5,9 @@ import SwiftUI
 /// naming the layout and, for halves and corners, its size and what pressing again does.
 ///
 /// It never takes focus or clicks, follows the app's light or dark appearance, and can be turned
-/// off with the `LensSnapHUDEnabled` user default ("Show Snap HUD" in the status menu).
-@objc(LensSnapHUD)
+/// off with the `LensSnapHUDEnabled` user default (the Snap HUD button in the menu bar panel).
 public final class LensSnapHUD: NSObject {
-  @objc public static let shared = LensSnapHUD()
+  public static let shared = LensSnapHUD()
 
   static let enabledDefaultsKey = "LensSnapHUDEnabled"
   static let distanceFromBottom: CGFloat = 40
@@ -18,7 +17,7 @@ public final class LensSnapHUD: NSObject {
   static let fadeDuration: TimeInterval = 0.2
 
   /// Whether the HUD is shown. On unless the user turned it off.
-  @objc public static var isEnabled: Bool {
+  public static var isEnabled: Bool {
     get {
       UserDefaults.standard.object(forKey: enabledDefaultsKey) as? Bool ?? true
     }
@@ -37,25 +36,21 @@ public final class LensSnapHUD: NSObject {
   /// Shows the HUD for a layout that was just applied.
   ///
   /// - Parameters:
-  ///   - actionName: A `WindowAction` raw value. Actions LensCore doesn't lay out
-  ///     (undo, redo) show nothing.
   ///   - windowRect: The window's new frame, in AppKit's bottom-left-origin screen coordinates.
   ///   - visibleFrame: The visible frame of the screen the window is on, in the same coordinates.
-  @objc(showForAction:fractionNumerator:fractionDenominator:sessionActive:windowRect:visibleFrameOfScreen:)
-  public func show(
-    forAction actionName: String,
-    fractionNumerator: Double,
-    fractionDenominator: Double,
+  func show(
+    for action: WindowAction,
+    fraction: Fraction,
     sessionActive: Bool,
     windowRect: CGRect,
     visibleFrameOfScreen visibleFrame: CGRect
   ) {
-    guard Self.isEnabled, let action = WindowAction(rawValue: actionName) else {
+    guard Self.isEnabled else {
       return
     }
     let feedback = SnapFeedback.make(
       action: action,
-      fraction: Fraction(numerator: fractionNumerator, denominator: fractionDenominator),
+      fraction: fraction,
       sessionActive: sessionActive,
       window: Rect(windowRect),
       screen: Rect(visibleFrame),
@@ -162,8 +157,9 @@ public final class LensSnapHUD: NSObject {
   }
 }
 
-/// The HUD's accent: a teal that reads on the dark blur, deepened for the light one.
-private let hudAccent = adaptiveColor(light: 0x148F73, dark: 0x5FD6B6)
+/// The accent of the HUD and the grid overlay: a teal that reads on the dark blur, deepened for the
+/// light one.
+let hudAccent = adaptiveColor(light: 0x148F73, dark: 0x5FD6B6)
 
 struct SnapHUDView: View {
   let feedback: SnapFeedback?

@@ -15,6 +15,12 @@ Useful stable links:
 
 ---
 
+## 2026-12-22 (later): v0.5.2, fixes
+
+1. **New release: v0.5.2.** https://github.com/lecter255/Lens/releases/tag/v0.5.2
+2. Bug fixes and code cleanup, with many more automated tests. No new features, and the shortcuts are the same as in 0.5.1.
+3. Links and screenshots are unchanged.
+
 ## 2026-12-22: v0.5.1, Center Top and Bottom on two keys
 
 1. **New release: v0.5.1.** https://github.com/lecter255/Lens/releases/tag/v0.5.1

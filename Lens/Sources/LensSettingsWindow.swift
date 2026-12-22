@@ -3,37 +3,27 @@ import SwiftUI
 
 /// What the settings window needs from its controller: the shortcut recorders, the shortcut
 /// labels, and the settings that still live there.
-@objc(LensSettingsDataSource)
 public protocol LensSettingsDataSource: AnyObject {
   /// The shortcut recorder view for a stored shortcut name, such as "MoveToLeftHalf".
-  @objc(settingsShortcutRecorderForShortcutName:)
   func settingsShortcutRecorder(forShortcutName shortcutName: String) -> NSView
   /// The shortcut's display string, such as "⌥⌘←", or nil if it has none.
-  @objc(settingsShortcutDisplayStringForShortcutName:)
   func settingsShortcutDisplayString(forShortcutName shortcutName: String) -> String?
   /// Asks for confirmation, then restores every default shortcut.
-  @objc(settingsRestoreDefaultShortcuts)
   func settingsRestoreDefaultShortcuts()
-  @objc(settingsIsLoginItemEnabled)
   func settingsIsLoginItemEnabled() -> Bool
-  @objc(settingsSetLoginItemEnabled:)
   func settingsSetLoginItemEnabled(_ enabled: Bool)
-  @objc(settingsIsStatusItemEnabled)
   func settingsIsStatusItemEnabled() -> Bool
   /// Shows or hides the menu bar icon. Hiding it may ask for confirmation first, so callers read
   /// `settingsIsStatusItemEnabled` again afterwards.
-  @objc(settingsSetStatusItemEnabled:)
   func settingsSetStatusItemEnabled(_ enabled: Bool)
 }
 
 /// The settings window: a Layouts tab with a card for every shortcut and an inspector to change
 /// it, and a General tab for launch, menu bar, appearance and HUD options.
-@objc(LensSettingsWindowController)
 public final class LensSettingsWindowController: NSObject {
-  @objc public let window: NSWindow
+  public let window: NSWindow
   private let model: SettingsModel
 
-  @objc(initWithDataSource:)
   public init(dataSource: LensSettingsDataSource) {
     model = SettingsModel(dataSource: dataSource)
     window = NSWindow(
@@ -57,7 +47,7 @@ public final class LensSettingsWindowController: NSObject {
   }
 
   /// Reads shortcuts and settings again, after they change elsewhere.
-  @objc public func reload() {
+  public func reload() {
     model.reload()
   }
 }
@@ -360,12 +350,12 @@ struct ShortcutIcon: View {
       ZStack {
         RoundedRectangle(cornerRadius: 4)
           .strokeBorder(Color.secondary.opacity(isHighlighted ? 0.9 : 0.5), lineWidth: 1.25)
-        if let symbol = commandSymbol(entry.shortcutName) {
-          Image(systemName: symbol)
+        if case .command(let command) = entry.target {
+          Image(systemName: command.symbol)
             .font(.system(size: 13, weight: .semibold))
             .foregroundColor(isHighlighted ? panelAccent : .secondary)
         } else {
-          Text(entry.shortcutName == "UndoLastMove" ? "↶" : "↷")
+          Text(entry.target == .undo ? "↶" : "↷")
             .font(.system(size: 14, weight: .semibold))
             .foregroundColor(isHighlighted ? panelAccent : .secondary)
         }
@@ -690,16 +680,16 @@ struct CustomRegionEditor: View {
   }
 }
 
-/// The SF Symbol for a command shortcut's card, or nil for undo and redo, which draw arrows.
-func commandSymbol(_ shortcutName: String) -> String? {
-  switch shortcutName {
-  case "ShowLayoutPanel": return "menubar.rectangle"
-  default:
-    if shortcutName.hasPrefix("RestoreWorkspace") { return "rectangle.3.group" }
-    if shortcutName.hasPrefix("SaveWorkspace") { return "square.and.arrow.down" }
-    if shortcutName == "ShowGridOverlay" { return "square.grid.3x2" }
-    if shortcutName.hasPrefix("Focus") { return "scope" }
-    return nil
+extension AppCommand {
+  /// The SF Symbol on the command's card.
+  var symbol: String {
+    switch self {
+    case .showLayoutPanel: return "menubar.rectangle"
+    case .showGridOverlay: return "square.grid.3x2"
+    case .restoreWorkspace: return "rectangle.3.group"
+    case .saveWorkspace: return "square.and.arrow.down"
+    case .focus: return "scope"
+    }
   }
 }
 

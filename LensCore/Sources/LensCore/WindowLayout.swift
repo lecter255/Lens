@@ -1,8 +1,6 @@
 /// Calculates where a window should go for a given action.
 ///
-/// This is a direct port of the JavaScript calculations that used to be bundled with the app
-/// (`Lens/Resources/Window Position Calculations/`), and must produce identical frames: the
-/// tests replay every case from the app's XCTest calculation specs.
+/// The tests replay every case from the app's own calculation tests.
 public enum WindowLayout {
   /// The frame for `window` after performing `action`.
   ///
@@ -53,80 +51,39 @@ public enum WindowLayout {
     if let region = action.region(customRegions: customRegions) {
       return CustomLayouts.frame(for: region, in: screen)
     }
+    // The size a half, corner or center band takes, and where it goes to touch the right or top edge.
+    let width = fraction.of(screen.width)
+    let halfHeight = (screen.height / 2).floored
+    let rightX = screen.x + screen.width - width
+    let topY = screen.y + screen.height - halfHeight
     switch action {
     case .center:
       return centered(window, in: screen)
     case .fullscreen:
       return screen
     case .leftHalf:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        return rect
-      }
+      return Rect(x: screen.x, y: screen.y, width: width, height: screen.height)
     case .rightHalf:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.x = screen.x + screen.width - rect.width
-        return rect
-      }
+      return Rect(x: rightX, y: screen.y, width: width, height: screen.height)
     case .topHalf:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.height = fraction.of(screen.height)
-        rect.y = screen.y + screen.height - rect.height
-        return rect
-      }
+      let height = fraction.of(screen.height)
+      return Rect(x: screen.x, y: screen.y + screen.height - height, width: screen.width, height: height)
     case .bottomHalf:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.height = fraction.of(screen.height)
-        return rect
-      }
+      return Rect(x: screen.x, y: screen.y, width: screen.width, height: fraction.of(screen.height))
     case .centerTop, .centerBottom:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.x = screen.x + ((screen.width - rect.width) / 2).floored
-        rect.height = (screen.height / 2).floored
-        if action == .centerTop {
-          rect.y = screen.y + screen.height - rect.height
-        }
-        return rect
-      }
+      return Rect(
+        x: screen.x + ((screen.width - width) / 2).floored,
+        y: action == .centerTop ? topY : screen.y,
+        width: width,
+        height: halfHeight)
     case .upperLeft:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.height = (screen.height / 2).floored
-        rect.y = screen.y + screen.height - rect.height
-        return rect
-      }
+      return Rect(x: screen.x, y: topY, width: width, height: halfHeight)
     case .upperRight:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.x = screen.x + screen.width - rect.width
-        rect.height = (screen.height / 2).floored
-        rect.y = screen.y + screen.height - rect.height
-        return rect
-      }
+      return Rect(x: rightX, y: topY, width: width, height: halfHeight)
     case .lowerLeft:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.height = (screen.height / 2).floored
-        return rect
-      }
+      return Rect(x: screen.x, y: screen.y, width: width, height: halfHeight)
     case .lowerRight:
-      return place(fraction) { fraction in
-        var rect = screen
-        rect.width = fraction.of(screen.width)
-        rect.x = screen.x + screen.width - rect.width
-        rect.height = (screen.height / 2).floored
-        return rect
-      }
+      return Rect(x: rightX, y: screen.y, width: width, height: halfHeight)
     case .nextDisplay, .previousDisplay:
       // A window that fits keeps its size and is centered; a larger one fills the new screen.
       return window.fits(within: screen) ? centered(window, in: screen) : screen
@@ -151,14 +108,6 @@ public enum WindowLayout {
     rect.x = ((screen.width - window.width) / 2).roundedHalfUp + screen.x
     rect.y = ((screen.height - window.height) / 2).roundedHalfUp + screen.y
     return rect
-  }
-
-  // MARK: - Halves and corners
-
-  /// Builds the rect for `fraction` with `rectForFraction`. A seam for readability: each half and
-  /// corner case above only says how to place a rect of a given size.
-  static func place(_ fraction: Fraction, rectForFraction: (Fraction) -> Rect) -> Rect {
-    rectForFraction(fraction)
   }
 
   // MARK: - Thirds

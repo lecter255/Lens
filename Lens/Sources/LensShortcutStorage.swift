@@ -2,13 +2,10 @@ import Foundation
 
 /// Loads and saves the user's shortcuts. Loading attaches `action` to each shortcut, to run when
 /// its keys are pressed.
-@objc(LensShortcutStorage)
 protocol LensShortcutStorage: NSObjectProtocol {
   /// The stored shortcuts, or nil (or an empty list) if none are stored.
-  @objc(loadShortcutsWithAction:)
   func loadShortcuts(action: LensShortcutAction?) -> [LensShortcut]?
 
-  @objc(storeShortcuts:)
   func storeShortcuts(_ shortcuts: [LensShortcut])
 }
 
@@ -17,54 +14,8 @@ protocol LensShortcutStorageMigrationDestination: LensShortcutStorage {
   var isMigrationNeeded: Bool { get }
 }
 
-/// The shortcut names Lens knows, in the order the settings window lists them.
-enum LensShortcutNames {
-  static let all = [
-    "MoveToCenter",
-    "MoveToFullscreen",
-    "MoveToLeftHalf",
-    "MoveToRightHalf",
-    "MoveToTopHalf",
-    "MoveToBottomHalf",
-    "MoveToCenterTop",
-    "MoveToCenterBottom",
-    "MoveToUpperLeft",
-    "MoveToLowerLeft",
-    "MoveToUpperRight",
-    "MoveToLowerRight",
-    "MoveToNextDisplay",
-    "MoveToPreviousDisplay",
-    "MoveToNextThird",
-    "MoveToPreviousThird",
-    "MakeLarger",
-    "MakeSmaller",
-    "UndoLastMove",
-    "RedoLastMove",
-    "MoveToLeftSixty",
-    "MoveToRightForty",
-    "MoveToCenterSeventy",
-    "MoveToReadingColumn",
-    "MoveToCustom1",
-    "MoveToCustom2",
-    "MoveToCustom3",
-    "ShowLayoutPanel",
-    "RestoreWorkspace1",
-    "RestoreWorkspace2",
-    "RestoreWorkspace3",
-    "SaveWorkspace1",
-    "SaveWorkspace2",
-    "SaveWorkspace3",
-    "ShowGridOverlay",
-    "FocusLeft",
-    "FocusRight",
-    "FocusUp",
-    "FocusDown",
-  ]
-}
-
 /// Reads shortcuts from the legacy store until the new one has been written, then uses only the
 /// new one. Saving always goes to the new store, which completes the migration.
-@objc(LensMigratingShortcutStorage)
 final class LensMigratingShortcutStorage: NSObject, LensShortcutStorage {
   private let shortcutStorage: LensShortcutStorage
   private let migrationDestination: LensShortcutStorageMigrationDestination
@@ -76,7 +27,7 @@ final class LensMigratingShortcutStorage: NSObject, LensShortcutStorage {
   }
 
   /// The app's storage: shortcuts in `Shortcuts.json`, migrated from user defaults on first launch.
-  @objc static func standard() -> LensMigratingShortcutStorage {
+  static func standard() -> LensMigratingShortcutStorage {
     LensMigratingShortcutStorage(
       shortcutStorage: LensShortcutUserDefaultsStorage(),
       migrationDestination: LensShortcutJSONStorage())
@@ -96,7 +47,6 @@ final class LensMigratingShortcutStorage: NSObject, LensShortcutStorage {
 /// Shortcuts in `~/Library/Application Support/Lens/Shortcuts.json`, as a list of
 /// `{"shortcut_name": …, "shortcut_key_binding": …}` objects. A cleared shortcut has a null key
 /// binding.
-@objc(LensShortcutJSONStorage)
 final class LensShortcutJSONStorage: NSObject, LensShortcutStorageMigrationDestination {
   private let fileURLProvider: () throws -> URL
 
@@ -185,7 +135,6 @@ final class LensShortcutJSONStorage: NSObject, LensShortcutStorageMigrationDesti
 ///
 /// The archives predate secure coding, so it stays off. Very old versions archived shortcuts under
 /// other class names, which are mapped to `LensShortcut` here.
-@objc(LensShortcutUserDefaultsStorage)
 final class LensShortcutUserDefaultsStorage: NSObject, LensShortcutStorage {
   private static let registerLegacyClassNames: Void = {
     for className in ["SpectacleShortcut", "SpectacleHotKey", "ZeroKitHotKey", "ZKHotKey"] {
@@ -206,8 +155,8 @@ final class LensShortcutUserDefaultsStorage: NSObject, LensShortcutStorage {
   }
 
   func loadShortcuts(action: LensShortcutAction?) -> [LensShortcut]? {
-    LensShortcutNames.all.compactMap { shortcutName in
-      userDefaults.data(forKey: shortcutName)
+    ShortcutCatalog.entries.compactMap { entry in
+      userDefaults.data(forKey: entry.shortcutName)
         .flatMap(Self.unarchiveShortcut)
         .flatMap { $0.copy(shortcutAction: action) }
     }
@@ -246,56 +195,10 @@ final class LensShortcutUserDefaultsStorage: NSObject, LensShortcutStorage {
 }
 
 /// The shortcuts Lens starts with, and goes back to on "Restore Defaults".
-@objc(LensDefaultShortcuts)
 final class LensDefaultShortcuts: NSObject {
-  /// A nil key binding means the shortcut starts out unset.
-  static let keyBindings: [(name: String, keyBinding: String?)] = [
-    ("MoveToCenter", "alt+cmd+c"),
-    ("MoveToFullscreen", "alt+cmd+f"),
-    ("MoveToLeftHalf", "alt+cmd+left"),
-    ("MoveToRightHalf", "alt+cmd+right"),
-    ("MoveToTopHalf", "alt+cmd+up"),
-    ("MoveToBottomHalf", "alt+cmd+down"),
-    ("MoveToCenterTop", "ctrl+cmd+up"),
-    ("MoveToCenterBottom", "ctrl+cmd+down"),
-    ("MoveToUpperLeft", "ctrl+cmd+left"),
-    ("MoveToLowerLeft", "ctrl+shift+cmd+left"),
-    ("MoveToUpperRight", "ctrl+cmd+right"),
-    ("MoveToLowerRight", "ctrl+shift+cmd+right"),
-    ("MoveToNextDisplay", "ctrl+alt+cmd+right"),
-    ("MoveToPreviousDisplay", "ctrl+alt+cmd+left"),
-    ("MoveToNextThird", "ctrl+alt+right"),
-    ("MoveToPreviousThird", "ctrl+alt+left"),
-    ("MakeLarger", "ctrl+alt+shift+right"),
-    ("MakeSmaller", "ctrl+alt+shift+left"),
-    ("UndoLastMove", "alt+cmd+z"),
-    ("RedoLastMove", "alt+shift+cmd+z"),
-    ("MoveToLeftSixty", "ctrl+alt+cmd+6"),
-    ("MoveToRightForty", "ctrl+alt+cmd+4"),
-    ("MoveToCenterSeventy", "ctrl+alt+cmd+c"),
-    ("MoveToReadingColumn", "ctrl+alt+cmd+r"),
-    ("MoveToCustom1", nil),
-    ("MoveToCustom2", nil),
-    ("MoveToCustom3", nil),
-    ("ShowLayoutPanel", "ctrl+alt+cmd+space"),
-    ("RestoreWorkspace1", "ctrl+alt+cmd+1"),
-    ("RestoreWorkspace2", "ctrl+alt+cmd+2"),
-    ("RestoreWorkspace3", "ctrl+alt+cmd+3"),
-    ("SaveWorkspace1", "ctrl+alt+shift+cmd+1"),
-    ("SaveWorkspace2", "ctrl+alt+shift+cmd+2"),
-    ("SaveWorkspace3", "ctrl+alt+shift+cmd+3"),
-    ("ShowGridOverlay", "ctrl+alt+cmd+g"),
-    ("FocusLeft", "ctrl+shift+left"),
-    ("FocusRight", "ctrl+shift+right"),
-    ("FocusUp", "ctrl+shift+up"),
-    ("FocusDown", "ctrl+shift+down"),
-  ]
-
-  @objc(shortcutsWithAction:)
   static func shortcuts(action: LensShortcutAction?) -> [LensShortcut] {
-    keyBindings.map {
-      LensShortcut(shortcutName: $0.name, shortcutKeyBinding: $0.keyBinding, shortcutAction: action)
-        as LensShortcut
+    ShortcutCatalog.entries.map {
+      LensShortcut(shortcutName: $0.shortcutName, shortcutKeyBinding: $0.defaultKeyBinding, shortcutAction: action)
     }
   }
 
@@ -310,11 +213,10 @@ final class LensDefaultShortcuts: NSObject {
   /// another stored shortcut already uses the current default's keys. Shortcuts people changed
   /// themselves are left alone.
   static func replacingRetiredDefaults(_ stored: [LensShortcut], action: LensShortcutAction?) -> [LensShortcut] {
-    let current = Dictionary(keyBindings.map { ($0.name, $0.keyBinding) }, uniquingKeysWith: { first, _ in first })
     var result = stored
     for retired in retiredKeyBindings {
       guard let index = result.firstIndex(where: { $0.shortcutName == retired.name }),
-        let newBinding = current[retired.name] ?? nil
+        let newBinding = ShortcutCatalog.entry(named: retired.name)?.defaultKeyBinding
       else {
         continue
       }
