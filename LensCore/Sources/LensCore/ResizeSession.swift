@@ -245,6 +245,7 @@ public enum CenterBand {
 
   /// Every width, narrowest first.
   public static let widths: [Fraction] = [
+    Fraction(numerator: 1, denominator: 4),
     Fraction(numerator: 1, denominator: 3),
     .oneHalf,
     Fraction(numerator: 2, denominator: 3),

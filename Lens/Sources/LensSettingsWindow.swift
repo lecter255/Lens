@@ -471,7 +471,7 @@ struct ShortcutInspector: View {
           }
           .labelsHidden()
           .frame(width: 200)
-          Text("Keep the keys held and press ← to narrow or → to widen, through ⅓, ½, ⅔, ¾ and full width. Press ↑ or ↓ to switch between top and bottom. Applies to Center Top and Center Bottom.")
+          Text("Keep the keys held and press ← to narrow or → to widen, through ¼, ⅓, ½, ⅔, ¾ and full width. Press ↑ or ↓ to switch between top and bottom. Applies to Center Top and Center Bottom.")
             .font(.system(size: 11))
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)

@@ -4,6 +4,11 @@ All notable changes to Lens are documented here.
 
 ## Unreleased
 
+### Center Top and Center Bottom
+
+- Both can now be narrowed to 1/4 of the screen's width, like halves and corners. They used to stop
+  at 1/3.
+
 ### Update checks
 
 - With update checks on, Lens also checks each time the menu bar panel opens, not only when it starts,
